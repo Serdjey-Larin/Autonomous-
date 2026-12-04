@@ -89,8 +89,8 @@ function prepareCommand(cmd){
  <a id="runCmd" class="modalbtn strong" href="${esc(goUrl)}">Открыть «Команды»</a>
  </div>
  <button id="confirmActuallySent" class="modalbtn full">✓ ${action==='CALL'?'Я действительно совершил звонок':'SMS действительно отправлено'}</button>
- <p>Наличие ссылки и нажатие кнопки не подтверждают отправку или выполнение команды. Номера хранятся только в локальной Apple «Команде».</p>`);
- $('runCmd').addEventListener('click',()=>log('Запущена локальная команда',`Слот ${c.slot}; действие ${action}; SMS не подтверждено`,c));
+ <p>Нажатие на ссылку не подтверждает отправку SMS, звонок или выполнение команды. Номера хранятся только в локальной Apple «Команде».</p>`);
+ $('runCmd').addEventListener('click',()=>log('Запущена локальная команда',`Слот ${c.slot}; действие ${action}; выполнение не подтверждено`,c));
  $('confirmActuallySent').onclick=()=>confirmSent();
  $('cancelSend').onclick=closeModal;
 }
@@ -123,7 +123,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
    const isAfterAction=c.requestedAt&&c.requestedAt>s.at;
    if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning='Ответ STATUS вставлен вручную и не проверен по номеру отправителя.';}
    else{text=`Запрошена команда ${c.requested} · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
- }else if(c?.requested&&c?.paired){text=`${c.requested} · SMS отмечено пользователем`;warning='Новый STATUS ещё не введён. Отправка не подтверждает выполнение.';}
+ }else if(c?.requested&&c?.paired){text=`${c.requested} · ${c.requested==='CALL'?'звонок':'SMS'} отмечено пользователем`;warning='Новый STATUS ещё не введён. Действие не подтверждает выполнение.';}
  if(c?.lastStatus&&!fresh&&!c.requested&&c?.paired){text='STATUS устарел · проверь состояние';}
  if(!c){text='Добавьте автомобиль';warning='Сначала настрой локальный слот GSM START.';}
  $('stateText').textContent=text;$('warningText').textContent=warning;
