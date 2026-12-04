@@ -38,7 +38,7 @@ jobs:
               assert (root/f).exists(), f
           assert m['display']=='standalone'
           html=(root/'index.html').read_text()
-          assert 'shortcuts' in (root/'app.js').read_text()
+          assert 'shortcutActionUrl' in (root/'app.js').read_text()
           assert re.search(r'rel="manifest"',html)
           print('PWA manifest and source files: verified')
           PY
