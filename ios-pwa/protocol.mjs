@@ -18,7 +18,7 @@ export function isAllowedSms(command) { return typeof command==='string' && comm
 // IMPORTANT: Shortcuts independently owns and verifies its fixed numbers and
 // fixed SMS text. PWA-side validation is UX only, not a security boundary.
 export const ACTION_CODES=Object.freeze({
- START:'S',STOP:'O',STATUS:'Q',BALANCE:'B',IMEI:'I',ACCLIMLIST:'L',TIME:'T'
+ START:'S',STOP:'O',STATUS:'Q',BALANCE:'B',CALL:'C',IMEI:'I',ACCLIMLIST:'L',TIME:'T'
 });
 export const MAX_LOCAL_SLOT=50;
 export function actionToken(action,slot,minutes=null) {
@@ -40,6 +40,8 @@ export function shortcutActionUrl(action,slot,minutes=null,name='LARIN GSM'){
  return `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(payload)}`;
 }
 // Link content never contains phone numbers, master numbers, or literal SMS bodies.
+// CALL is the cellular voice call action: only Apple Shortcuts knows the fixed destination.
+// Caller must confirm since the module toggles heater state on authorized calls.
 export function parseReply(body='') {
   const t=String(body).replace(/\r/g,'').trim();
   if(t.toUpperCase()==='OK') return {kind:'ok'};
