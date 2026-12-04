@@ -1,1 +1,27 @@
-{"id":"./","name":"LARIN COLD GSM START","short_name":"GSM START","description":"Личный пульт управления GSM START с iPhone","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","theme_color":"#061a38","background_color":"#061a38","lang":"ru","icons":[{"src":"./icon-192.png","sizes":"any","type":"image/png","purpose":"any"},{"src":"./icon-512.png","sizes":"any","type":"image/png","purpose":"any"}]}
+{
+  "id": "./",
+  "name": "LARIN COLD GSM START",
+  "short_name": "GSM START",
+  "description": "Личный пульт управления GSM START с iPhone",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#061a38",
+  "background_color": "#061a38",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
