@@ -8,6 +8,8 @@ test('PWA has no direct SMS or phone deep links',()=>{
   assert.equal(/\bsmsHref\s*\(/.test(app),false);
   assert.equal(/\bshortcutUrl\s*\(/.test(app),false);
   assert.equal(/sms:\+|tel:\+/.test(app),false);
+  assert.match(index,/data-action="CALL"/);
+  assert.match(app,/prepareCommand\('TIME:'\+c\.duration\)/);
   assert.equal(/sendMethod|shortcutName|copyCmd/.test(index),false);
 });
 test('PWA never stores recipient in current car objects',()=>{
