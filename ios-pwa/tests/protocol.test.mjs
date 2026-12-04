@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizePhone,validPhone,commandTime,commandMaster,commandAdd,commandDel,commandBalanceCode,isAllowedSms,shortcutUrl,parseReply} from '../protocol.mjs';
-test('phone validation matches Android',()=>{assert.equal(normalizePhone('+7 (999) 123-45-67'),'+79991234567');assert.equal(validPhone('+79991234567'),true);assert.equal(validPhone('89991234567'),false);});
-test('exact firmware commands copied from Dart',()=>{assert.equal(commandTime(30),'TIME:30');assert.equal(commandAdd('+79991234567'),'ACCLIMADD:+79991234567');assert.equal(commandDel('+79991234567'),'ACCLIMDEL:+79991234567');assert.equal(commandMaster('+79991234567'),'ACCLIM:+79991234567');assert.equal(commandBalanceCode('*100#'),'BALCODE:*100#');assert.throws(()=>commandTime(14));assert.throws(()=>commandTime(121));});
-test('safe shortcut URL and command allowlist',()=>{const u=shortcutUrl('START','+79991234567');assert.equal(new URL(u).searchParams.get('text'),'START|+79991234567');assert.equal(new URL(u).searchParams.get('name'),'LARIN GSM');assert.equal(isAllowedSms('STOP'),true);assert.equal(isAllowedSms('START\nSTOP'),false);assert.equal(isAllowedSms('ACCLIM:+79991234567'),true);assert.throws(()=>shortcutUrl('DROP TABLE','+79991234567'));});
+import {normalizePhone,validPhone,commandTime,commandMaster,commandAdd,commandDel,commandBalanceCode,isAllowedSms,actionToken,shortcutActionUrl,parseReply} from '../protocol.mjs';
+test('phone validation matches Android reference',()=>{assert.equal(normalizePhone('+7 (999) 123-45-67'),'+79991234567');assert.equal(validPhone('+79991234567'),true);assert.equal(validPhone('89991234567'),false);});
+test('exact GSM firmware commands remain referenced only for protocol and local Shortcut setup',()=>{assert.equal(commandTime(30),'TIME:30');assert.equal(commandAdd('+79991234567'),'ACCLIMADD:+79991234567');assert.equal(commandDel('+79991234567'),'ACCLIMDEL:+79991234567');assert.equal(commandMaster('+79991234567'),'ACCLIM:+79991234567');assert.equal(commandBalanceCode('*100#'),'BALCODE:*100#');assert.throws(()=>commandTime(14));assert.throws(()=>commandTime(121));});
+test('PWA deep links never include recipient or literal SMS',()=>{for(const [action,token] of [['START','7|S'],['STOP','7|O'],['STATUS','7|Q'],['BALANCE','7|B'],['IMEI','7|I'],['ACCLIMLIST','7|L']]){assert.equal(actionToken(action,7),token);const url=shortcutActionUrl(action,7);assert.equal(new URL(url).searchParams.get('text'),token);assert.equal(new URL(url).searchParams.get('name'),'LARIN GSM');assert.equal(url.includes('7999'),false);assert.equal(url.includes('START'),false);}
+ assert.equal(actionToken('TIME',2,45),'2|T|45');
+ assert.equal(new URL(shortcutActionUrl('TIME',2,45)).searchParams.get('text'),'2|T|45');
+ assert.throws(()=>actionToken('START',0));
+ assert.throws(()=>actionToken('STOP',51));
+ assert.throws(()=>actionToken('PAIR',1));
+ assert.throws(()=>actionToken('ACCLIM:+79991234567',1));
+ assert.throws(()=>actionToken('TIME',1,14));
+ assert.throws(()=>actionToken('TIME',1,121));
+ assert.throws(()=>actionToken('START',1,60));
+ assert.equal(isAllowedSms('START\nSTOP'),false);
+});
 test('STATUS parses firmware reply',()=>{assert.deepEqual(parseReply('LARIN COLD\nHeater: ON\nLeft: 14 min\nBattery: 14.6 V\nTime: 30 min'),{kind:'status',on:true,leftMinutes:14,timeMinutes:30,battery:14.6,already:false,ignored:false});assert.equal(parseReply('OK').kind,'ok');assert.equal(parseReply('Heater: ON').kind,'invalid');assert.equal(parseReply('DENIED').kind,'error');});
