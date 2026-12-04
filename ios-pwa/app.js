@@ -47,10 +47,10 @@ function normalizedData(raw){
    // independently in Apple Shortcuts first.
    paired:!oldHasRecipient&&item.paired===true,
    duration:Number.isInteger(Number(item.duration))&&Number(item.duration)>=15&&Number(item.duration)<=120?Number(item.duration):30,
-   estimateUntil:Number.isFinite(item.estimateUntil)?item.estimateUntil:null,
-   lastStatus:item.lastStatus&&typeof item.lastStatus==='object'&&item.lastStatus.kind==='status'?item.lastStatus:null,
-   requested:typeof item.requested==='string'?item.requested:null,
-   requestedAt:Number.isFinite(item.requestedAt)?item.requestedAt:null
+   estimateUntil:!oldHasRecipient&&Number.isFinite(item.estimateUntil)?item.estimateUntil:null,
+   lastStatus:!oldHasRecipient&&item.lastStatus&&typeof item.lastStatus==='object'&&item.lastStatus.kind==='status'?item.lastStatus:null,
+   requested:!oldHasRecipient&&typeof item.requested==='string'?item.requested:null,
+   requestedAt:!oldHasRecipient&&Number.isFinite(item.requestedAt)?item.requestedAt:null
   });
  }
  const selected=cars.find(c=>c.id===raw.selected)?.id||cars[0]?.id||null;
@@ -117,13 +117,14 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  const fresh=c?.lastStatus&&Date.now()-c.lastStatus.at < 5*60*60*1000;
  const state=$('currentState');state.className='state';
  let text='Нет данных от модуля';let warning='Ожидаемое время не означает подтверждение работы отопителя.';
- if(fresh){
+ if(c&&!c.paired){text='Слот ещё не привязан на iPhone';warning='Закрепи номер модуля в Apple «Командах», прежде чем отправлять SMS.';}
+ if(fresh&&c?.paired){
    const s=c.lastStatus;
    const isAfterAction=c.requestedAt&&c.requestedAt>s.at;
    if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning='Ответ STATUS вставлен вручную и не проверен по номеру отправителя.';}
    else{text=`Запрошена команда ${c.requested} · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
- }else if(c?.requested){text=`${c.requested} · SMS отмечено пользователем`;warning='Новый STATUS ещё не введён. Отправка не подтверждает выполнение.';}
- if(c?.lastStatus&&!fresh&&!c.requested){text='STATUS устарел · проверь состояние';}
+ }else if(c?.requested&&c?.paired){text=`${c.requested} · SMS отмечено пользователем`;warning='Новый STATUS ещё не введён. Отправка не подтверждает выполнение.';}
+ if(c?.lastStatus&&!fresh&&!c.requested&&c?.paired){text='STATUS устарел · проверь состояние';}
  if(!c){text='Добавьте автомобиль';warning='Сначала укажи номер SIM-карты GSM START.';}
  $('stateText').textContent=text;$('warningText').textContent=warning;
  $('lastConfirmed').textContent=c?.lastStatus?`${c.lastStatus.on?'Выход ON':'Выход OFF'} · ${dateLabel(c.lastStatus.at)}`:'Нет STATUS';
@@ -157,8 +158,8 @@ function editCar(carId){
   if(!name||name.length>80){toast('Укажи название автомобиля');return;}
   if(!Number.isInteger(slot)||slot<1||slot>MAX_LOCAL_SLOT||data.cars.some(x=>x.id!==carId&&x.slot===slot)){toast('Этот слот уже занят');return;}
   if(!Number.isInteger(duration)||duration<15||duration>120){toast('Время 15–120 мин');return;}
-  if(c){const changed=c.slot!==slot;c.name=name;c.slot=slot;c.duration=duration;c.paired=paired&&!changed;
-   if(changed){c.estimateUntil=null;c.lastStatus=null;c.requested=null;c.requestedAt=null;}
+  if(c){const changed=c.slot!==slot,unpaired=c.paired&&!paired;c.name=name;c.slot=slot;c.duration=duration;c.paired=paired&&!changed;
+   if(changed||unpaired){c.estimateUntil=null;c.lastStatus=null;c.requested=null;c.requestedAt=null;}
   }else{
    const newCar={id:id(),name,slot,paired,duration,estimateUntil:null,lastStatus:null,requested:null,requestedAt:null};
    data.cars.push(newCar);data.selected=newCar.id;
