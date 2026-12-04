@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061a38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GSM START">
+<meta name="description" content="LARIN COLD GSM START — управление отопителем по SMS с iPhone">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<link rel="stylesheet" href="./styles.css">
+<title>LARIN COLD · GSM START</title>
+</head>
+<body>
+<div id="app">
+<header class="header">
+ <div class="brand">
+  <div class="brand-pict"><img src="https://raw.githubusercontent.com/Serdjey-Larin/Autonomous-/larin-gsm-next/gsm_updates/assets/larin_cold_logo.png" alt="" onerror="this.style.display='none'"/></div>
+  <div class="brand-name"><b>LARIN <span>COLD</span></b><small>GSM START · iPhone</small></div>
+ </div>
+ <button class="iconbtn" id="menuSettings" aria-label="Настройки">⚙</button>
+</header>
+<main class="container">
+ <section id="pageHome" class="page active" aria-label="Главная">
+  <div class="car-switch card" id="selectedCarCard"><div><div class="eyebrow">ВЫБРАННЫЙ АВТОМОБИЛЬ</div><h2 id="homeCarName">Добавьте автомобиль</h2><p id="homeCarNumber">Личная настройка на этом iPhone</p></div><button class="tiny-button" id="switchCar">Сменить ▾</button></div>
+  <section class="ring-section" aria-label="Таймер">
+    <div class="ring" id="progressRing" style="--progress:0"><div class="ring-inside"><span class="ring-flake">✳</span><span class="ring-caption">РАСЧЁТНЫЙ ТАЙМЕР</span><strong id="timeRemaining">60:00</strong><span class="ring-units">мин : сек</span></div></div>
+    <div class="state" id="currentState"><span class="state-dot"></span><span id="stateText">Выберите автомобиль</span></div>
+    <p class="status-warning" id="warningText">Состояние отопителя не подтверждается без SMS-ответа модуля.</p>
+  </section>
+  <div class="actions"><button class="action start" data-action="START"><span class="action-icon">⏻</span><b>START</b><small>Запустить</small></button><button class="action stop" data-action="STOP"><span class="action-icon">■</span><b>STOP</b><small>Остановить</small></button></div>
+  <div class="card duration-card"><div><div class="eyebrow">ВРЕМЯ ПРОГРЕВА</div><strong id="durationLabel">60 минут</strong><small>Изменение времени отправляет отдельное SMS</small></div><div class="duration-control"><button id="minusDuration" class="roundsmall" aria-label="Минус 15 минут">−</button><button id="plusDuration" class="roundsmall" aria-label="Плюс 15 минут">+</button></div></div>
+  <button id="syncDuration" class="widebutton secondary" style="margin-top:12px">Отправить время в модуль · TIME:60</button>
+  <div class="feature-grid"><button class="feature card" data-action="STATUS"><span>⌁</span><strong>STATUS</strong><small>Узнать состояние</small></button><button class="feature card" data-action="BALANCE"><span>₽</span><strong>Баланс</strong><small>Баланс SIM</small></button></div>
+  <div class="confirmation card"><div><div class="eyebrow">ПОСЛЕДНИЙ STATUS</div><strong id="lastConfirmed">Нет данных</strong><small id="batteryValue">Напряжение: —</small></div><button class="tiny-button" id="showPaste">Вставить ответ</button></div>
+ </section>
+ <section id="pageCars" class="page" aria-label="Автомобили"><div class="pagehead"><div class="eyebrow">МОЙ ГАРАЖ</div><h1>Автомобили</h1><p>Данные каждого пользователя хранятся только на его устройстве.</p></div><div id="carList" class="car-list"></div><button id="addCar" class="widebutton primary">＋ Добавить автомобиль</button></section>
+ <section id="pageHistory" class="page" aria-label="История"><div class="pagehead"><div class="eyebrow">ЛОКАЛЬНЫЙ ЖУРНАЛ</div><h1>История запросов</h1><p>Записаны нажатия и отметки пользователя. Это не журнал событий SIM800L.</p></div><div id="historyList"></div><button id="clearHistory" class="widebutton secondary">Очистить историю</button></section>
+ <section id="pageSettings" class="page" aria-label="Настройки"><div class="pagehead"><div class="eyebrow">LARIN COLD</div><h1>Настройки</h1><p>Без учётной записи, облака и ежемесячной подписки.</p></div>
+  <div class="card settings-card"><label for="shortcutName">Имя Apple «Команды»</label><input id="shortcutName" value="LARIN GSM" autocomplete="off" maxlength="60"><small>Название должно совпадать с названием команды в приложении «Команды».</small></div>
+  <div class="card settings-card"><label for="sendMethod">Способ отправки</label><select id="sendMethod"><option value="shortcuts">Apple «Команды» (проверочный режим)</option><option value="manual">Ручной SMS — запасной способ</option></select><small>После запуска «Команды» приложение не получает уведомление о доставке SMS.</small></div>
+  <div class="card settings-card"><h3>Настройка Apple «Команд»</h3><p>Одна команда получает строку <code>START|+79990000000</code>, проверяет её и отправляет SMS на номер модуля.</p><a class="plainlink" href="./SHORTCUTS_SETUP.html" target="_blank" rel="noopener">Пошаговая инструкция →</a></div>
+  <div class="card settings-card"><h3>Команды модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button><button class="pill" data-action="BALCODE?">Код баланса</button></div><p class="hint">Смена мастер-номера и список доступа доступны в настройках автомобиля.</p></div>
+  <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
+  <div class="card settings-card"><h3>Конфиденциальность</h3><p>Номера телефонов и история не отправляются на сайт. На сервере находятся только файлы интерфейса. Safari и установленная PWA могут иметь разные локальные хранилища.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.1.0<br>На основе Android-протокола GSM START</div>
+ </section>
+</main>
+<nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home"><span>⌂</span><small>Главная</small></button><button class="navitem" data-page="Cars"><span>▣</span><small>Авто</small></button><button class="navitem" data-page="History"><span>◷</span><small>История</small></button><button class="navitem" data-page="Settings"><span>⚙</span><small>Настройки</small></button></nav>
+<div id="modalBackdrop" class="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-label="Действие"><button class="dialog-close" id="closeDialog" aria-label="Закрыть">✕</button><div id="dialogBody"></div></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+<script type="module" src="./app.js"></script>
+</body></html>
