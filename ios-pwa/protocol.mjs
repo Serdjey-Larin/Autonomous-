@@ -13,13 +13,33 @@ export function commandDel(phone) { const p=normalizePhone(phone);if(!validPhone
 export function commandBalanceCode(code) { if (!/^\*[0-9*#]{1,14}#$/.test(code) || code.length>16)throw Error('Неверный USSD-код');return `BALCODE:${code}`; }
 export const ALLOWED_SMS = /^(?:START|STOP|STATUS|BALANCE|BALCODE\?|BALCODE:OFF|ACCLIMLIST|IMEI|TIME:(?:1[5-9]|[2-9]\d|1[01]\d|120)|ACCLIM(?:ADD|DEL)?:\+[0-9]{10,15}|BALCODE:\*[0-9*#]{1,14}#)$/;
 export function isAllowedSms(command) { return typeof command==='string' && command.length<=50 && ALLOWED_SMS.test(command); }
-export function shortcutUrl(command, phone, name='LARIN GSM') {
-  const p=normalizePhone(phone);
-  if (!isAllowedSms(command) || !validPhone(p))throw Error('Недопустимая команда или номер');
-  const data=`${command}|${p}`;
-  return `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(data)}`;
+// SAFE V2 BRIDGE: this PWA never sends the SMS body or recipient to Shortcuts.
+// Only a constrained action code and a local vehicle slot are passed.
+// IMPORTANT: Shortcuts independently owns and verifies its fixed numbers and
+// fixed SMS text. PWA-side validation is UX only, not a security boundary.
+export const ACTION_CODES=Object.freeze({
+ START:'S',STOP:'O',STATUS:'Q',BALANCE:'B',IMEI:'I',ACCLIMLIST:'L',TIME:'T'
+});
+export const MAX_LOCAL_SLOT=50;
+export function actionToken(action,slot,minutes=null) {
+ const n=Number(slot);
+ if(!Number.isInteger(n)||n<1||n>MAX_LOCAL_SLOT)throw Error('Номер локального слота 1–50');
+ const code=ACTION_CODES[action];
+ if(!code)throw Error('Действие не разрешено локальным контроллером');
+ if(action==='TIME'){
+   const m=Number(minutes);
+   if(!Number.isInteger(m)||m<15||m>120)throw Error('Время 15–120 минут');
+   return `${n}|T|${m}`;
+ }
+ if(minutes!==null)throw Error('Для этого действия время не допускается');
+ return `${n}|${code}`;
 }
-export function smsHref(phone) { const p=normalizePhone(phone);if(!validPhone(p))throw Error('Неверный номер');return `sms:${p}`; }
+export function shortcutActionUrl(action,slot,minutes=null,name='LARIN GSM'){
+ const payload=actionToken(action,slot,minutes);
+ if(typeof name!=='string'||!name.trim()||name.length>60)throw Error('Неверное имя локальной команды');
+ return `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(payload)}`;
+}
+// Link content never contains phone numbers, master numbers, or literal SMS bodies.
 export function parseReply(body='') {
   const t=String(body).replace(/\r/g,'').trim();
   if(t.toUpperCase()==='OK') return {kind:'ok'};
