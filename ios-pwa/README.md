@@ -1,4 +1,4 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.2.0
+# LARIN COLD GSM START — iPhone PWA prototype 0.3.0
 **Security update: fixed SMS numbers and command bodies are owned by Apple Shortcuts on the iPhone, NOT by the PWA or site.**
 
 QA prototype only. Not deployed on larin-cold.ru. No real-iPhone tests have been performed. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
@@ -7,8 +7,8 @@ QA prototype only. Not deployed on larin-cold.ru. No real-iPhone tests have been
 - Hosting is required only to install/update the PWA shell, which can later open from offline cache.
 - Phone numbers of GSM START modules are entered independently by the owner in a local Apple Shortcuts **Dictionary**: key = slot number, value = SIM module number in international format, e.g. `1` -> `+79991234567`.
 - The PWA stores only **vehicle name**, **slot ID 1..50**, duration, manual status and local history. It never needs a module phone number.
-- The PWA may request ONLY a restricted action code like `1|S`, `1|O`, `1|Q`, `1|T|60` by Apple’s `shortcuts://run-shortcut` URL.
-- Apple Shortcuts must **independently** validate the input, look up the recipient in its local Dictionary, build a literal SMS body from its own fixed table, display the full recipient/body in a confirmation dialog and only then use native **Send Message**.
+- The PWA may request ONLY a restricted action code like `1|S`, `1|O`, `1|Q`, `1|C`, `1|T|60` by Apple’s `shortcuts://run-shortcut` URL.
+- Apple Shortcuts must **independently** validate the input, look up the recipient in its local Dictionary, build a literal SMS body from its own fixed table, display the full recipient/body in a confirmation dialog and only then use native **Send Message** (or native **Call** for `C`).
 - Under no circumstances must Shortcuts pass raw PWA input as the SMS body or recipient. Unknown or invalid action/slot must abort.
 - Only native GSM SMS/phone calls reach SIM800L. The heater module remains independent.
 - SIM800L firmware continues enforcing approved caller/SMS sender numbers.
@@ -23,6 +23,7 @@ QA prototype only. Not deployed on larin-cold.ru. No real-iPhone tests have been
 | `1|I` | `IMEI` |
 | `1|L` | `ACCLIMLIST` |
 | `1|T|60` | `TIME:60` |
+| `1|C` | GSM voice call to fixed recipient; NOT an SMS; heater state toggles |
 
 Slots 1..50; TIME 15..120 minutes. Other values MUST fail closed. Only setup in the trusted Apple Shortcuts app can change recipients.
 
@@ -46,7 +47,7 @@ Read [SHORTCUTS_SETUP.html](SHORTCUTS_SETUP.html) for the actual on-device confi
 cd ios-pwa
 npm test
 ```
-Node.js tests validate token generation, exact Android protocol reference, and STATUS parsing. GitHub Actions also checks source syntax and PWA assets. Real iPhone + real GSM module testing is required for URL launch, Shortcuts dictionary lookup, prompts, Send Message, offline launch and parsing.
+Node.js tests validate token generation, exact Android protocol reference, and STATUS parsing. GitHub Actions also checks source syntax and PWA assets. Real iPhone + real GSM module testing is required for URL launch, Shortcuts dictionary lookup, prompts, Send Message, cellular Call, offline launch and parsing.
 
 ## Source lineage
 - Android repo: `Serdjey-Larin/Autonomous-`, branch `larin-gsm-next`.
