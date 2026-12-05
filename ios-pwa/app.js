@@ -5,6 +5,7 @@ const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
 let data={version:2,cars:[],selected:null,history:[]};
 let queued=null;
+const PENDING_KEY='larin_gsm_ios_pending_v1';
 let toastTimer;
 const durations=[15,30,45,60,75,90,105,120];
 const dateLabel=at=>new Date(at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -65,42 +66,57 @@ function toast(message){const t=$('toast');t.textContent=message;t.classList.add
 function log(action,note='',car=activeCar()){data.history.unshift({at:Date.now(),car:car?.name||'Не выбран',action,note});data.history=data.history.slice(0,150);persist();}
 function nav(page){for(const p of document.querySelectorAll('.page'))p.classList.toggle('active',p.id==='page'+page);for(const b of document.querySelectorAll('.navitem'))b.classList.toggle('active',b.dataset.page===page);window.scrollTo(0,0);if(page==='Cars')renderCars();if(page==='History')renderHistory();if(page==='Settings')renderSettings();if(page==='Home')renderHome();}
 function openModal(html){$('dialogBody').innerHTML=html;$('modalBackdrop').hidden=false;document.body.style.overflow='hidden';}
-function closeModal(){$('modalBackdrop').hidden=true;document.body.style.overflow='';queued=null;}
+function closeModal(){$('modalBackdrop').hidden=true;document.body.style.overflow='';}
 function ask(title,body,yesLabel,yesAction){openModal(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="dialog-actions"><button class="modalbtn" id="askNo">Отмена</button><button class="modalbtn danger" id="askYes">${esc(yesLabel)}</button></div>`);$('askNo').onclick=closeModal;$('askYes').onclick=()=>{closeModal();yesAction()};}
 function requireCar(){const c=activeCar();if(!c){nav('Cars');toast('Добавь автомобиль и настрой номер модуля в Apple «Командах»');return null;}if(!c.paired){nav('Cars');toast('Сначала закрепи номер этого слота в Apple «Командах»');return null;}return c;}
+// Command actions bypass the full-screen web prompt. The trusted local Shortcut
+// independently validates slot, recipient and message, and shows confirmation.
+function hidePending(){
+ queued=null;
+ try{sessionStorage.removeItem(PENDING_KEY)}catch(_){}
+ $('pendingBar').hidden=true;
+}
+function renderPending(){
+ const bar=$('pendingBar');
+ if(!queued){bar.hidden=true;return;}
+ const c=data.cars.find(x=>x.id===queued.carId);
+ if(!c||!c.paired||c.slot!==queued.slot){hidePending();return;}
+ $('pendingTitle').textContent=c.name+' · '+queued.cmd;
+ $('pendingInfo').textContent='Отправка не подтверждена. Проверь номер и действие в Apple «Командах».';
+ $('pendingConfirm').textContent=queued.cmd==='CALL'?'Отметить звонок':'Отметить отправку SMS';
+ bar.hidden=false;
+}
+function restorePending(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(PENDING_KEY)||'null');
+  if(saved&&typeof saved.cmd==='string'&&typeof saved.carId==='string'&&Number.isInteger(saved.slot)&&Number.isFinite(saved.at)&&Date.now()-saved.at>=0&&Date.now()-saved.at<30*60*1000){queued=saved;}
+  else sessionStorage.removeItem(PENDING_KEY);
+ }catch(_){}
+ renderPending();
+}
 function prepareCommand(cmd){
  const c=requireCar();if(!c)return;
  const action=cmd.startsWith('TIME:')?'TIME':cmd;
  const minutes=action==='TIME'?Number(cmd.slice(5)):null;
- let goUrl,token;
+ let goUrl;
  try{
-  token=actionToken(action,c.slot,minutes);
+  actionToken(action,c.slot,minutes);
   goUrl=shortcutActionUrl(action,c.slot,minutes,SHORTCUT_NAME);
  }catch(e){toast(e.message||'Запрещённое действие');return;}
- queued={cmd,carId:c.id,slot:c.slot};
- const actionTitle={START:'Запуск отопителя',STOP:'Остановка отопителя',STATUS:'Запрос состояния',BALANCE:'Запрос баланса',CALL:'Звонок на отопитель',TIME:'Настройка таймера',IMEI:'Запрос IMEI',ACCLIMLIST:'Список номеров'}[action];
- openModal(`<div class="eyebrow">ЛОКАЛЬНЫЙ SMS-КОНТРОЛЛЕР</div>
- <h2>${esc(actionTitle||'Действие')}</h2>
- <p>Автомобиль: <b>${esc(c.name)}</b><br>Слот на iPhone: <b>№${c.slot}</b></p>
- <code>${esc(token)}</code>
- <div class="notice">Сайт НЕ передаёт номер получателя. Apple «Команда» LARIN GSM сама выбирает номер слота №${c.slot} и выполняет нужное действие. Проверь номер и действие перед подтверждением! При звонке модуль переключает состояние — повторный вызов может остановить отопитель.</div>
- <div class="dialog-actions">
- <button id="cancelSend" class="modalbtn">Отмена</button>
- <a id="runCmd" class="modalbtn strong" href="${esc(goUrl)}">Открыть «Команды»</a>
- </div>
- <button id="confirmActuallySent" class="modalbtn full">✓ ${action==='CALL'?'Я действительно совершил звонок':'SMS действительно отправлено'}</button>
- <p>Нажатие на ссылку не подтверждает отправку SMS, звонок или выполнение команды. Номера хранятся только в локальной Apple «Команде».</p>`);
- $('runCmd').addEventListener('click',()=>log('Запущена локальная команда',`Слот ${c.slot}; действие ${action}; выполнение не подтверждено`,c));
- $('confirmActuallySent').onclick=()=>confirmSent();
- $('cancelSend').onclick=closeModal;
+ queued={cmd,carId:c.id,slot:c.slot,at:Date.now()};
+ try{sessionStorage.setItem(PENDING_KEY,JSON.stringify(queued))}catch(_){}
+ renderPending();
+ log('Открыта локальная команда',`Слот ${c.slot}; действие ${action}; отправка не подтверждена`,c);
+ // Keep navigation within the user tap so iOS can handle the shortcuts:// scheme.
+ window.location.href=goUrl;
 }
-function confirmSent(){const item=queued;if(!item)return;const c=data.cars.find(x=>x.id===item.carId);if(!c){closeModal();return;}
+function confirmSent(){const item=queued;if(!item)return;const c=data.cars.find(x=>x.id===item.carId);if(!c){hidePending();return;}
  c.requested=item.cmd;c.requestedAt=Date.now();
  // Start is only a prediction, never confirmed output state.
  if(item.cmd==='START')c.estimateUntil=Date.now()+c.duration*60000;
  if(item.cmd==='STOP')c.estimateUntil=null;
  log(`Пользователь отметил ${item.cmd==='CALL'?'звонок':'SMS'} ${item.cmd}`,'Не подтверждено модулем',c);
- persist();closeModal();renderHome();toast(item.cmd==='CALL'?'Звонок отмечен. Запроси STATUS для проверки состояния.':'Записано как отправленное. Проверь ответ модуля.');
+ persist();hidePending();renderHome();toast(item.cmd==='CALL'?'Звонок отмечен. Запроси STATUS для проверки состояния.':'Записано как отправленное. Проверь ответ модуля.');
 }
 function renderHome(){const c=activeCar();$('homeCarName').textContent=c?.name||'Добавьте автомобиль';$('homeCarNumber').textContent=c?'Слот '+c.slot+' · получатель сохранён в iPhone':'У каждого владельца свои локальные настройки';$('durationLabel').textContent=(c?.duration||60)+' минут';$('syncDuration').textContent='Отправить время в модуль · TIME:'+(c?.duration||60);
  for(const b of document.querySelectorAll('[data-action]'))b.disabled=!c;
@@ -183,9 +199,9 @@ function pasteStatus(){const c=requireCar();if(!c)return;openModal(`<div class="
 }
 async function exportData(){const output=JSON.stringify(data,null,2);const blob=new Blob([output],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LARIN-GSM-START-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Сохрани резервную копию в «Файлы»');}
 async function importData(file){if(file.size>200000){toast('Файл слишком большой');return;}try{const content=await file.text();const parsed=normalizedData(JSON.parse(content));if(!parsed||!Array.isArray(parsed.cars)){toast('Неподдерживаемый файл');return;}ask('Восстановить настройки?','Все текущие автомобили и история на этом iPhone будут заменены данными из файла.', 'Восстановить',()=>{data=parsed;persist();renderSettings();renderHome();toast('Данные восстановлены');});}catch(e){toast('Не удалось прочитать файл JSON');}}
-function registerEvents(){document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('showPaste').onclick=pasteStatus;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{data={version:2,cars:[],selected:null,history:[]};persist();nav('Home')});
+function registerEvents(){$('pendingDismiss').onclick=hidePending;$('pendingConfirm').onclick=confirmSent;document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('showPaste').onclick=pasteStatus;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{hidePending();data={version:2,cars:[],selected:null,history:[]};persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCountdown()});
 }
-async function boot(){await loadData();await persist();registerEvents();renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
+async function boot(){await loadData();await persist();registerEvents();restorePending();renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
  if(!data.cars.length){setTimeout(()=>toast('Для начала добавь свой GSM-модуль в разделе «Авто»'),800);}}
 boot();
