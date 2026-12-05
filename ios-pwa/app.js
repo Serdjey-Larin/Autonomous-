@@ -3,7 +3,7 @@ import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,v
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.3.4';
+const APP_VERSION='0.3.5';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -285,6 +285,37 @@ async function installUpdate(){
  location.replace(u.href);
 }
 
+
+// Apple Shortcuts can open the installed PWA with a URL-fragment payload.
+// Fragment data is not sent to Netlify; the sender still cannot be authenticated
+// by this PWA, and opening webapp:// from Shortcuts is an undocumented iOS behavior.
+function importStatusFromLink(){
+ const hash=location.hash;
+ if(!hash.startsWith('#gsm-slot='))return;
+ // Remove sensitive reply from location as soon as possible. Avoid browsing history.
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+ if(hash.length>2500){toast('Ответ слишком большой');return;}
+ try{
+  const args=new URLSearchParams(hash.slice(1));
+  const rawSlot=args.get('gsm-slot');
+  const body=args.get('gsm-status');
+  const slot=Number(rawSlot);
+  if(!/^(?:[1-9]|[1-4]\d|50)$/.test(rawSlot||'')||!body||body.length>1500){
+   toast('Некорректный ответ из автоматизации');return;
+  }
+  const car=data.cars.find(c=>c.slot===slot);
+  if(!car){toast('Нет автомобиля для слота №'+slot);return;}
+  const parsed=parseReply(body);
+  if(parsed.kind!=='status'){toast('Автоматизация передала не STATUS');return;}
+  car.lastStatus={...parsed,at:Date.now(),source:'shortcut_link_unverified'};
+  car.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;
+  car.requested=null;car.requestedAt=null;
+  log('STATUS импортирован из Apple «Команд»','Автоматизация SMS; номер отправителя не проверен приложением.',car);
+  persist();
+  if(data.selected===car.id)renderHome();
+  toast('Получен STATUS для '+car.name+' (источник не проверен).');
+ }catch(_){toast('Не удалось прочитать STATUS из ссылки');}
+}
 async function readStatusClipboard(){
  const c=requireCar();if(!c)return;
  if(!navigator.clipboard||typeof navigator.clipboard.readText!=='function'){
@@ -355,6 +386,6 @@ function registerEvents(){
  $('pendingDismiss').onclick=hidePending;$('pendingConfirm').onclick=confirmSent;document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('showPaste').onclick=pasteStatus;$('readStatusClipboard').onclick=readStatusClipboard;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{hidePending();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCountdown()});
 }
-async function boot(){await loadData();loadDirectSettings();await persist();registerEvents();restorePending();renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
+async function boot(){await loadData();loadDirectSettings();await persist();registerEvents();restorePending();importStatusFromLink();window.addEventListener('hashchange',importStatusFromLink);renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
  if(!data.cars.length){setTimeout(()=>toast('Для начала добавь свой GSM-модуль в разделе «Авто»'),800);}}
 boot();
