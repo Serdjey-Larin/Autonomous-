@@ -48,3 +48,12 @@ test('In-app update checks fresh release metadata without resetting cars',()=>{
  assert.ok(app.includes("const DIRECT_STORE='larin_gsm_ios_direct_v1'"));
  assert.ok(app.includes('localStorage.removeItem(DIRECT_STORE)'));
 });
+
+test('Status-from-clipboard reads only via explicit user tap and marks source unverified',()=>{
+ assert.match(index,/id="readStatusClipboard"/);
+ assert.match(app,/function readStatusClipboard\(\)/);
+ assert.match(app,/navigator\.clipboard\.readText\(\)/);
+ assert.match(app,/source:'clipboard_manual'/);
+ assert.match(app,/Отправитель не проверен/);
+ assert.match(app,/\$\('readStatusClipboard'\)\.onclick=readStatusClipboard/);
+});
