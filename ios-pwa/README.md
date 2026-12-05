@@ -1,19 +1,19 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.3.0
-**Security update: fixed SMS numbers and command bodies are owned by Apple Shortcuts on the iPhone, NOT by the PWA or site.**
+# LARIN COLD GSM START — iPhone PWA prototype 0.3.3
+**By default, phone numbers and SMS commands are owned by Apple Shortcuts, not the PWA. An optional, explicitly enabled direct-SMS mode also exists; it stores a recipient locally in the PWA and is less secure.**
 
-QA prototype only. Not deployed on larin-cold.ru. No real-iPhone tests have been performed. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
 
-## Requirement: ZERO servers / internet for SMS control
+## Default protected mode: ZERO servers / internet for SMS control
 - Hosting is required only to install/update the PWA shell, which can later open from offline cache.
 - Phone numbers of GSM START modules are entered independently by the owner in a local Apple Shortcuts **Dictionary**: key = slot number, value = SIM module number in international format, e.g. `1` -> `+79991234567`.
-- The PWA stores only **vehicle name**, **slot ID 1..50**, duration, manual status and local history. It never needs a module phone number.
-- The PWA may request ONLY a restricted action code like `1|S`, `1|O`, `1|Q`, `1|C`, `1|T|60` by Apple’s `shortcuts://run-shortcut` URL.
+- In protected Shortcuts mode, the PWA stores only **vehicle name**, **slot ID 1..50**, duration, manual status and local history. It never needs a module phone number.
+- In protected mode, the PWA may request ONLY a restricted action code like `1|S`, `1|O`, `1|Q`, `1|C`, `1|T|60` by Apple’s `shortcuts://run-shortcut` URL.
 - Apple Shortcuts must **independently** validate the input, look up the recipient in its local Dictionary, build a literal SMS body from its own fixed table, display the full recipient/body in a confirmation dialog and only then use native **Send Message** (or native **Call** for `C`).
 - Under no circumstances must Shortcuts pass raw PWA input as the SMS body or recipient. Unknown or invalid action/slot must abort.
 - Only native GSM SMS/phone calls reach SIM800L. The heater module remains independent.
 - SIM800L firmware continues enforcing approved caller/SMS sender numbers.
 
-## Action protocol — browser requests are NOT SMS
+## Shortcuts action protocol — browser requests are NOT SMS
 | Input token | Local iPhone SMS |
 |---|---|
 | `1|S` | `START` |
@@ -27,7 +27,7 @@ QA prototype only. Not deployed on larin-cold.ru. No real-iPhone tests have been
 
 Slots 1..50; TIME 15..120 minutes. Other values MUST fail closed. Only setup in the trusted Apple Shortcuts app can change recipients.
 
-The PWA **does not** generate administration SMS such as ACCLIM, ACCLIMADD, ACCLIMDEL or BALCODE. Customers should use the built-in Messages app and instructions to register a master number. This is intentionally separate from the website.
+Neither mode generates administration SMS such as ACCLIM, ACCLIMADD, ACCLIMDEL or BALCODE. Customers should use the built-in Messages app and instructions to register a master number. This is intentionally separate from the website.
 
 ## Installation and safety
 Read [SHORTCUTS_SETUP.html](SHORTCUTS_SETUP.html) for the actual on-device configuration. No existing pre-signed shortcut has been provided: initial setup is manual until tested on an iPhone.
@@ -60,3 +60,14 @@ Node.js tests validate token generation, exact Android protocol reference, and S
 Deploy static `ios-pwa/` directory on an isolated HTTPS test URL, not into the current live website without staging. Open in Safari, Add to Home Screen, then configure the **Larin GSM** shortcut with local numbers, map cars to slots, and test STATUS before START/STOP.
 
 No App Store, developer signing, server or internet needed during GSM SMS use; the PWA installation and updating require internet.
+
+## Optional native Messages mode (v0.3.3, EXPERIMENTAL)
+
+Settings → 'Как открывать SMS' → 'Сразу в Сообщения'. Add the verified module SIM number for the selected vehicle slot **on that iPhone** and explicitly accept the privacy warning. Do not turn this on silently for existing installations.
+
+- PWA constructs sms:+...&body=STATUS (or START / STOP / TIME etc.) and opens the iOS Messages compose screen **directly**, avoiding an intermediate Shortcuts screen. The user must inspect recipient and exact text and tap Send manually. Body prefill is not guaranteed by Apple's official URL scheme docs; test it on the target iPhone.
+- CALL uses tel:+... and should invoke iOS confirmation. CALL toggles the module heater state, so always verify before calling.
+- The module number is stored separately in localStorage under larin_gsm_ios_direct_v1, keyed by local slot. It is not uploaded by intended app code or included in JSON export; **any JavaScript served to this PWA origin could read or exfiltrate it if the site is compromised**. This mode is less secure than Shortcuts-only mode.
+- You can switch back to Shortcuts without removing that saved local number, or delete it explicitly in Settings. Deleting all application data clears these numbers too. Reassigning/removing a car slot clears the corresponding saved number.
+- No mode can verify SMS delivery or parse incoming replies automatically. Never mark SMS as sent when iOS shows 'Not Delivered'.
+- The in-app update checker reads version.json over the network and reloads the new app shell. Local vehicles remain in IndexedDB/localStorage. You must still open the app with internet at least once to upgrade from pre-0.3.3 versions.
