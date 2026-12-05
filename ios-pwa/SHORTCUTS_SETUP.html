@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#061a38"><title>LARIN GSM — защищённый локальный SMS-контроллер</title><link rel="stylesheet" href="./styles.css">
+<meta name="theme-color" content="#061a38"><title>Larin GSM — защищённый локальный SMS-контроллер</title><link rel="stylesheet" href="./styles.css">
 <style>body{font-size:16px}.doc{max-width:680px;padding:35px 20px 70px;margin:auto;line-height:1.55}.doc h1{font-size:28px}.doc h2{font-size:19px;margin-top:30px}.doc ol li{margin-bottom:13px}.doc code,.doc pre{background:#103259;border:1px solid #356a98;border-radius:8px;color:#bcecff;padding:5px;white-space:pre-wrap;overflow-wrap:anywhere}.doc .warn{padding:16px;border-radius:13px;background:#47351b;color:#ffdfa8}.doc .good{padding:16px;background:#123d3a;color:#b3ffcf}.doc table{border-collapse:collapse;width:100%;margin:16px 0}.doc th,.doc td{border-bottom:1px solid #2d5985;padding:9px;text-align:left}a{color:#91e1ff}</style>
 </head><body><article class="doc">
 <a href="./">← GSM START</a>
-<h1>Безопасная настройка LARIN GSM на iPhone</h1>
+<h1>Безопасная настройка Larin GSM на iPhone</h1>
 <p>Версия PWA 0.3.0. Для управления через SMS/звонки <b>без интернета и серверов</b>. Это экспериментальная инструкция: готовой проверенной на iPhone команды <code>.shortcut</code> пока нет.</p>
 <div class="good"><b>Основной принцип:</b> номер SIM-карты каждого GSM START хранится в штатном приложении Apple «Команды» на iPhone. <b>PWA не знает номер модуля и не передаёт текст SMS.</b> Веб-интерфейс передаёт только обозначение слота и код действия, например <code>1|S</code>. Локальная команда самостоятельно собирает SMS и спрашивает подтверждение.</div>
 <h2>1. Назначить номера слотов на самом iPhone</h2>
 <ol>
-<li>Открой приложение iPhone <b>«Команды»</b> и создай новую команду с точным названием <b>LARIN GSM</b>.</li>
+<li>Открой приложение iPhone <b>«Команды»</b> и создай новую команду с точным названием <b>Larin GSM</b>.</li>
 <li>Добавь действие <b>«Словарь» (Dictionary)</b>. Создай записи типа «Текст»: ключ <code>1</code> — номер SIM-карты первого GSM-модуля в формате <code>+79991234567</code>; ключ <code>2</code> — номер второго и т. д. Эти значения вводятся <b>на самом iPhone</b>, а не на сайте.</li>
 <li>В нашем PWA открой «Авто», задай машине тот же номер слота. После внесения номера в «Словарь» поставь галочку, что номер закреплён. Галочка подтверждает только действие пользователя, а не результат проверки модуля.</li>
 </ol>
