@@ -6,7 +6,7 @@ self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);
  if(req.method!=='GET'||u.origin!==self.location.origin)return;
- const fresh=req.mode==='navigate'||/\\/(?:index\\.html|app\\.js|styles\\.css|sw\\.js)$/.test(u.pathname);
+ const fresh=req.mode==='navigate'||/\/(?:index\.html|app\.js|styles\.css|sw\.js)$/.test(u.pathname);
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   if(fresh){
