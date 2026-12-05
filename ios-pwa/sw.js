@@ -1,12 +1,12 @@
 // Versioned assets and network-first updates prevent old app code from staying in iOS/Chrome caches.
-const CACHE='larin-gsm-ios-v032';
-const ASSETS=['./','./index.html','./styles.css?v=032','./app.js?v=032','./protocol.mjs','./manifest.webmanifest','./larin-cold-logo.png','./icon-192.png','./icon-512.png','./SHORTCUTS_SETUP.html'];
+const CACHE='larin-gsm-ios-v033';
+const ASSETS=['./','./index.html','./styles.css?v=033','./app.js?v=033','./protocol.mjs','./manifest.webmanifest','./larin-cold-logo.png','./icon-192.png','./icon-512.png','./SHORTCUTS_SETUP.html','./version.json'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>x.startsWith('larin-gsm-ios-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);
  if(req.method!=='GET'||u.origin!==self.location.origin)return;
- const fresh=req.mode==='navigate'||/\/(?:index\.html|app\.js|styles\.css|sw\.js)$/.test(u.pathname);
+ const fresh=req.mode==='navigate'||/\/(?:index\.html|app\.js|styles\.css|sw\.js|version\.json)$/.test(u.pathname);
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   if(fresh){
