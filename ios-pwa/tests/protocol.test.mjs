@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizePhone,validPhone,commandTime,commandMaster,commandAdd,commandDel,commandBalanceCode,isAllowedSms,actionToken,shortcutActionUrl,parseReply} from '../protocol.mjs';
+import {normalizePhone,validPhone,commandTime,commandMaster,commandAdd,commandDel,commandBalanceCode,isAllowedSms,actionToken,shortcutActionUrl,nativeSmsUrl,nativeCallUrl,parseReply} from '../protocol.mjs';
 test('phone validation matches Android reference',()=>{assert.equal(normalizePhone('+7 (999) 123-45-67'),'+79991234567');assert.equal(validPhone('+79991234567'),true);assert.equal(validPhone('89991234567'),false);});
 test('exact GSM firmware commands remain referenced only for protocol and local Shortcut setup',()=>{assert.equal(commandTime(30),'TIME:30');assert.equal(commandAdd('+79991234567'),'ACCLIMADD:+79991234567');assert.equal(commandDel('+79991234567'),'ACCLIMDEL:+79991234567');assert.equal(commandMaster('+79991234567'),'ACCLIM:+79991234567');assert.equal(commandBalanceCode('*100#'),'BALCODE:*100#');assert.throws(()=>commandTime(14));assert.throws(()=>commandTime(121));});
 test('PWA deep links never include recipient or literal SMS',()=>{for(const [action,token] of [['START','7|S'],['STOP','7|O'],['STATUS','7|Q'],['BALANCE','7|B'],['CALL','7|C'],['IMEI','7|I'],['ACCLIMLIST','7|L']]){assert.equal(actionToken(action,7),token);const url=shortcutActionUrl(action,7);assert.equal(new URL(url).searchParams.get('text'),token);assert.equal(new URL(url).searchParams.get('name'),'Larin GSM');assert.equal(url.includes('7999'),false);assert.equal(url.includes('START'),false);}
@@ -17,3 +17,11 @@ test('PWA deep links never include recipient or literal SMS',()=>{for(const [act
  assert.equal(isAllowedSms('START\nSTOP'),false);
 });
 test('STATUS parses firmware reply',()=>{assert.deepEqual(parseReply('LARIN COLD\nHeater: ON\nLeft: 14 min\nBattery: 14.6 V\nTime: 30 min'),{kind:'status',on:true,leftMinutes:14,timeMinutes:30,battery:14.6,already:false,ignored:false});assert.equal(parseReply('OK').kind,'ok');assert.equal(parseReply('Heater: ON').kind,'invalid');assert.equal(parseReply('DENIED').kind,'error');});
+
+test('optional direct iOS links validate recipients and allow only user SMS commands',()=>{
+ assert.equal(nativeSmsUrl('STATUS','+7 (999) 123-45-67'),'sms:+79991234567&body=STATUS');
+ assert.equal(nativeSmsUrl('TIME:30','+79991234567'),'sms:+79991234567&body=TIME%3A30');
+ assert.equal(nativeCallUrl('+79991234567'),'tel:+79991234567');
+ for(const command of ['ACCLIM:+79991234567','START\nSTOP','TIME:121','TEST',''])assert.throws(()=>nativeSmsUrl(command,'+79991234567'));
+ for(const number of ['+7999&body=START','89991234567','+7abc',''])assert.throws(()=>nativeSmsUrl('STATUS',number));
+});
