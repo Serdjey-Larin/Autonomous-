@@ -3,7 +3,7 @@ import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,v
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.3.3';
+const APP_VERSION='0.3.4';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -284,6 +284,34 @@ async function installUpdate(){
  u.searchParams.set('reload',Date.now().toString());
  location.replace(u.href);
 }
+
+async function readStatusClipboard(){
+ const c=requireCar();if(!c)return;
+ if(!navigator.clipboard||typeof navigator.clipboard.readText!=='function'){
+  pasteStatus();
+  toast('Чтение буфера недоступно. Вставь ответ вручную.');
+  return;
+ }
+ try{
+  // Must run in a direct user tap for iOS Safari clipboard permission.
+  const text=await navigator.clipboard.readText();
+  if(!text.trim()){toast('Буфер обмена пустой. Скопируй ответ STATUS из SMS.');return;}
+  const parsed=parseReply(text);
+  if(parsed.kind!=='status'){
+   toast(parsed.kind==='invalid'?(parsed.reason||'Неверный STATUS'):'В буфере нет ответа STATUS от GSM START.');
+   return;
+  }
+  c.lastStatus={...parsed,at:Date.now(),source:'clipboard_manual'};
+  c.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;
+  c.requested=null;c.requestedAt=null;
+  log('STATUS вставлен из буфера обмена','Введён пользователем. Отправитель не проверен.',c);
+  persist();renderHome();
+  toast('STATUS обновлён из SMS. Номер отправителя не проверен.');
+ }catch(_){
+  pasteStatus();
+  toast('iOS не разрешила прочитать буфер. Вставь ответ вручную.');
+ }
+}
 function pasteStatus(){const c=requireCar();if(!c)return;openModal(`<div class="eyebrow">ПРОВЕРКА SMS-ОТВЕТА</div><h2>Вставить STATUS</h2><p>Скопируй ответ из «Сообщений», сверь отправителя с номером, закреплённым за этим слотом в Apple «Командах», и вставь сюда.</p><textarea id="replyText" placeholder="LARIN COLD\nHeater: ON\nLeft: 14 min\nBattery: 14.6 V\nTime: 30 min" maxlength="1500"></textarea><div class="notice">Приложение не умеет доказать, что вставленный текст действительно получен от нужного номера. Введённый STATUS помечается как ручной.</div><button class="modalbtn strong full" id="checkReply">Прочитать ответ</button>`);
  $('checkReply').onclick=()=>{const parsed=parseReply($('replyText').value);if(parsed.kind==='invalid'||parsed.kind==='other'){toast(parsed.reason||'Не найден корректный ответ STATUS');return;}
  if(parsed.kind==='status'){c.lastStatus={...parsed,at:Date.now(),source:'manual'};c.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;c.requested=null;c.requestedAt=null;log('Введён STATUS вручную',parsed.on?'Heater: ON':'Heater: OFF',c);}
@@ -324,7 +352,7 @@ function registerEvents(){
   if(!saveDirectSettings()){directSettings=old;return;}
   directEditorOpen=false;renderSettings();renderHome();toast('Номер прямого SMS удалён.');
  };
- $('pendingDismiss').onclick=hidePending;$('pendingConfirm').onclick=confirmSent;document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('showPaste').onclick=pasteStatus;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{hidePending();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
+ $('pendingDismiss').onclick=hidePending;$('pendingConfirm').onclick=confirmSent;document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('showPaste').onclick=pasteStatus;$('readStatusClipboard').onclick=readStatusClipboard;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{hidePending();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCountdown()});
 }
 async function boot(){await loadData();loadDirectSettings();await persist();registerEvents();restorePending();renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
