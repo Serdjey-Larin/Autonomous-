@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="./styles.css?v=032">
+<link rel="stylesheet" href="./styles.css?v=033">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -42,11 +42,35 @@
  <section id="pageHistory" class="page" aria-label="История"><div class="pagehead"><div class="eyebrow">ЛОКАЛЬНЫЙ ЖУРНАЛ</div><h1>История запросов</h1><p>Записаны нажатия и отметки пользователя. Это не журнал событий SIM800L.</p></div><div id="historyList"></div><button id="clearHistory" class="widebutton secondary">Очистить историю</button></section>
  <section id="pageSettings" class="page" aria-label="Настройки"><div class="pagehead"><div class="eyebrow">LARIN COLD</div><h1>Настройки</h1><p>Без учётной записи, облака и ежемесячной подписки.</p></div>
   <div class="card settings-card"><h3>Как установить PWA</h3><p>Первоначально нужен интернет: открой страницу в Safari → «Поделиться» → «На экран Домой» → «Добавить». После первого открытия проверь, что интерфейс запускается без Wi-Fi и мобильных данных. Телефонная GSM-сеть для SMS и звонков должна оставаться доступна.</p><p>Для безопасного управления создай локальную Apple «Команду» LARIN GSM и закрепи номер каждого модуля в её словаре. Сначала протестируй STATUS, затем START / STOP или звонок.</p></div>
-  <div class="card settings-card"><h3>Локальный SMS-контроллер</h3><p>Отправку SMS и GSM-звонков выполняет установленная на iPhone Apple «Команда» <b>LARIN GSM</b>. Веб-приложение передаёт только слот и код действия, например <code>1|S</code> или <code>1|C</code>. Номер SIM-карты и текст SMS <b>не передаются сайтом</b>.</p><a class="plainlink" href="./SHORTCUTS_SETUP.html">Настроить безопасный SMS-контроллер →</a><p>Отправку опасных команд подтверждай непосредственно на iPhone. Данные и номера не синхронизируются с сервером.</p></div>
+  <div class="card settings-card">
+   <h3>Обновление приложения</h3>
+   <p>Текущая версия: <strong id="appVersion">0.3.3</strong></p>
+   <button id="checkUpdate" class="widebutton primary" type="button">Проверить обновления</button>
+   <p id="updateStatus" role="status" aria-live="polite">Проверка обновлений требует интернета. Автомобили сохраняются.</p>
+  </div>
+  <div class="card settings-card">
+   <h3>Как открывать SMS</h3>
+   <p id="modeStatus">Используется Apple «Команда» Larin GSM.</p>
+   <div class="button-row">
+    <button id="modeShortcuts" class="pill chosen" type="button">Через «Команды»</button>
+    <button id="modeDirect" class="pill" type="button">Сразу в «Сообщения»</button>
+   </div>
+   <div id="directConfig" hidden>
+    <p id="directNumberCar"></p>
+    <label for="directNumber">Номер SIM-карты GSM START</label>
+    <input id="directNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="+79991234567">
+    <p class="hint">Экспериментальный режим: SMS открывается напрямую, без «Команд». iOS может не заполнить текст автоматически — перед отправкой проверь получателя и SMS.</p>
+    <p class="hint">Номер сохраняется в памяти этого приложения на iPhone, но его сможет прочитать код сайта при следующем обновлении. Такой режим менее защищён, чем Apple «Команды». Номер не включён в экспорт настроек.</p>
+    <label class="direct-consent"><input id="directConsent" type="checkbox"> Понимаю риск и буду проверять номер и текст перед отправкой.</label>
+    <button id="saveDirect" class="widebutton primary" type="button">Сохранить номер и включить прямые SMS</button>
+    <button id="removeDirect" class="widebutton secondary" type="button">Удалить сохранённый номер</button>
+   </div>
+  </div>
+  <div class="card settings-card"><h3>Локальный SMS-контроллер</h3><p>Отправку SMS и GSM-звонков выполняет установленная на iPhone Apple «Команда» <b>LARIN GSM</b>. Веб-приложение передаёт только слот и код действия, например <code>1|S</code> или <code>1|C</code>. В режиме «Команды» сайт не хранит номер модуля. В дополнительном режиме «Прямое SMS» номер сохраняется локально в PWA и доступен её JavaScript-коду.</p><a class="plainlink" href="./SHORTCUTS_SETUP.html">Настроить безопасный SMS-контроллер →</a><p>Отправку опасных команд подтверждай непосредственно на iPhone. Данные и номера не синхронизируются с сервером.</p></div>
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
-  <div class="card settings-card"><h3>Конфиденциальность</h3><p>Номер SIM-карты GSM START задаётся только в Apple «Командах». PWA хранит локально названия автомобилей, слоты, таймеры и историю; сервер не участвует в отправке SMS. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.3.2<br>На основе Android-протокола GSM START</div>
+  <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.3.3<br>На основе Android-протокола GSM START</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home"><span>⌂</span><small>Главная</small></button><button class="navitem" data-page="Cars"><span>▣</span><small>Авто</small></button><button class="navitem" data-page="History"><span>◷</span><small>История</small></button><button class="navitem" data-page="Settings"><span>⚙</span><small>Настройки</small></button></nav>
@@ -61,5 +85,5 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
-<script type="module" src="./app.js?v=032"></script>
+<script type="module" src="./app.js?v=033"></script>
 </body></html>
