@@ -4,9 +4,13 @@ import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const docs=readFileSync(new URL('../SHORTCUTS_SETUP.html',import.meta.url),'utf8');
-test('PWA has no direct SMS or phone deep links',()=>{
+test('Default flow uses Shortcuts; optional direct SMS requires explicit consent',()=>{
   assert.equal(/\bsmsHref\s*\(/.test(app),false);
   assert.equal(/\bshortcutUrl\s*\(/.test(app),false);
+  assert.match(app,/directSettings\.mode==='direct'/);
+  assert.match(index,/id="directConsent"/);
+  assert.ok(app.includes("$('directConsent').checked"));
+  assert.ok(app.includes('nativeSmsUrl(cmd,selectedDirectNumber(c))'));
   assert.equal(/sms:\+|tel:\+/.test(app),false);
   assert.match(index,/data-action="CALL"/);
   assert.match(app,/prepareCommand\('TIME:'\+c\.duration\)/);
@@ -30,6 +34,17 @@ test('Control actions open local Shortcuts immediately, without a full-screen wi
  assert.ok(action);
  assert.equal(action.includes('openModal('),false);
  assert.ok(action.includes('window.location.href=goUrl;'));
+ assert.ok(action.includes("directSettings.mode==='direct'"));
  assert.match(index,/id="pendingBar"/);
  assert.ok(app.includes('sessionStorage.setItem(PENDING_KEY,'));
+});
+
+test('In-app update checks fresh release metadata without resetting cars',()=>{
+ assert.match(index,/id="checkUpdate"/);
+ assert.match(index,/id="appVersion"/);
+ assert.ok(app.includes("fetch('./version.json?check='"));
+ assert.ok(app.includes('reg.update()'));
+ assert.ok(app.includes('location.replace(u.href)'));
+ assert.ok(app.includes("const DIRECT_STORE='larin_gsm_ios_direct_v1'"));
+ assert.ok(app.includes('localStorage.removeItem(DIRECT_STORE)'));
 });
