@@ -34,7 +34,7 @@ export function actionToken(action,slot,minutes=null) {
  if(minutes!==null)throw Error('Для этого действия время не допускается');
  return `${n}|${code}`;
 }
-export function shortcutActionUrl(action,slot,minutes=null,name='LARIN GSM'){
+export function shortcutActionUrl(action,slot,minutes=null,name='Larin GSM'){
  const payload=actionToken(action,slot,minutes);
  if(typeof name!=='string'||!name.trim()||name.length>60)throw Error('Неверное имя локальной команды');
  return `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(payload)}`;
