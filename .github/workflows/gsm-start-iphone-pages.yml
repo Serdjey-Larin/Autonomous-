@@ -1,0 +1,47 @@
+name: GSM START iPhone - GitHub Pages staging
+on:
+  push:
+    branches:
+      - prototype/gsm-start-iphone-pwa
+    paths:
+      - 'ios-pwa/**'
+      - '.github/workflows/gsm-start-iphone-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: gsm-start-iphone-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+      - name: Verify iPhone PWA files
+        run: |
+          test -f ios-pwa/index.html
+          test -f ios-pwa/version.json
+          test -f ios-pwa/sw.js
+          node --check ios-pwa/app.js
+          node --check ios-pwa/sw.js
+          node --test ios-pwa/tests/*.test.mjs
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload only isolated iPhone PWA directory
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./ios-pwa
+      - name: Deploy iPhone PWA to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
