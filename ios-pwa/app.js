@@ -2,7 +2,7 @@ import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply} from './protoco
 
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
-const SHORTCUT_NAME='LARIN GSM';
+const SHORTCUT_NAME='Larin GSM';
 let data={version:2,cars:[],selected:null,history:[]};
 let queued=null;
 let toastTimer;
