@@ -57,6 +57,6 @@ Node.js tests validate token generation, exact Android protocol reference, and S
 - The PWA does NOT modify Android or firmware source.
 
 ## Installation
-Deploy static `ios-pwa/` directory on an isolated HTTPS test URL, not into the current live website without staging. Open in Safari, Add to Home Screen, then configure the **LARIN GSM** shortcut with local numbers, map cars to slots, and test STATUS before START/STOP.
+Deploy static `ios-pwa/` directory on an isolated HTTPS test URL, not into the current live website without staging. Open in Safari, Add to Home Screen, then configure the **Larin GSM** shortcut with local numbers, map cars to slots, and test STATUS before START/STOP.
 
 No App Store, developer signing, server or internet needed during GSM SMS use; the PWA installation and updating require internet.
