@@ -1,5 +1,29 @@
-const CACHE='larin-gsm-ios-v031';
-const ASSETS=['./','./index.html','./styles.css','./app.js','./protocol.mjs','./manifest.webmanifest','./larin-cold-logo.png','./icon-192.png','./icon-512.png','./SHORTCUTS_SETUP.html'];
+// Versioned assets and network-first updates prevent old app code from staying in iOS/Chrome caches.
+const CACHE='larin-gsm-ios-v032';
+const ASSETS=['./','./index.html','./styles.css?v=032','./app.js?v=032','./protocol.mjs','./manifest.webmanifest','./larin-cold-logo.png','./icon-192.png','./icon-512.png','./SHORTCUTS_SETUP.html'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>x.startsWith('larin-gsm-ios-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{const u=new URL(event.request.url);if(event.request.method!=='GET'||u.origin!==self.location.origin)return;event.respondWith(caches.match(event.request).then(hit=>hit||fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}return response;})));});
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==self.location.origin)return;
+ const fresh=req.mode==='navigate'||/\\/(?:index\\.html|app\\.js|styles\\.css|sw\\.js)$/.test(u.pathname);
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  if(fresh){
+   try{
+    const response=await fetch(req);
+    if(response.ok)cache.put(req,response.clone()).catch(()=>{});
+    return response;
+   }catch(_){
+    return (await caches.match(req))||(req.mode==='navigate'?await caches.match('./index.html'):undefined)||Response.error();
+   }
+  }
+  const cached=await caches.match(req);
+  if(cached)return cached;
+  try{
+   const response=await fetch(req);
+   if(response.ok)cache.put(req,response.clone()).catch(()=>{});
+   return response;
+  }catch(_){return Response.error();}
+ })());
+});
