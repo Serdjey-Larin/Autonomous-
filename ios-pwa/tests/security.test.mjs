@@ -24,3 +24,12 @@ test('Native Shortcut requires fixed local dictionary and confirmation',()=>{
   assert.match(docs,/значение локального словаря/);
   assert.match(docs,/Shortcut Input как текст SMS/);
 });
+
+test('Control actions open local Shortcuts immediately, without a full-screen window',()=>{
+ const action=app.split('function prepareCommand(cmd){')[1].split('function confirmSent(){')[0];
+ assert.ok(action);
+ assert.equal(action.includes('openModal('),false);
+ assert.match(action,/window\\.location\\.href=goUrl/);
+ assert.match(index,/id="pendingBar"/);
+ assert.match(app,/sessionStorage\\.setItem\\(PENDING_KEY/);
+});
