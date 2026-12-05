@@ -20,3 +20,10 @@
 .settings-card .direct-consent{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.45;margin:13px 0}
 .settings-card .direct-consent input{flex:0 0 19px;width:19px;height:19px;margin:0}
 .settings-card #updateStatus{min-height:20px}
+
+/* SMS response actions stay compact on narrow iPhone screens */
+.confirmation{gap:9px}
+.confirmation>div:first-child{min-width:0;flex:1}
+.status-actions{display:flex;flex-direction:column;gap:7px;flex-shrink:0;max-width:45%}
+.status-actions .tiny-button{white-space:normal;line-height:1.2;padding:10px 8px;min-height:39px}
+.status-actions .status-read{background:#08775f;color:#eafff8;border-color:#32ae8b}
