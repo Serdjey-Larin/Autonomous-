@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="./styles.css?v=034">
+<link rel="stylesheet" href="./styles.css?v=035">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -70,13 +70,13 @@
    <h3>Получение ответа STATUS</h3>
    <p>iPhone не разрешает сайту напрямую читать входящие SMS. Когда придёт ответ, скопируй текст в «Сообщениях», вернись в GSM START и нажми <b>«Из буфера SMS»</b>. На запрос iOS нажми «Вставить». Мы покажем состояние, время и напряжение.</p>
    <p>Можно создать автоматизацию Apple «Команды»: при получении сообщения <b>от контакта SIM-карты GSM START</b>, содержащего <code>Heater:</code>, выполнить <b>«Копировать в буфер обмена»</b> с переменной <b>«Входные данные команды» → «Содержимое сообщения»</b>. Включить «Запускать немедленно». Тогда копирование будет происходить автоматически, а обновление статуса — одним нажатием.</p>
-   <p>Это экспериментальный локальный способ. Новое SMS может заменить скопированный текст. Сообщение и отправитель не проверяются приложением криптографически: перед использованием проверь, от какого номера пришёл ответ.</p>
+   <p>Это экспериментальный локальный способ. Новое SMS может заменить скопированный текст. Сообщение и отправитель не проверяются приложением криптографически: перед использованием проверь, от какого номера пришёл ответ.</p><p><b>Эксперимент: передача ответа ссылкой без буфера.</b> В автоматизации входящего SMS от GSM START настрой действие «URL» со строкой <code>webapp://jovial-bubblegum-c3d76c.netlify.app/#gsm-slot=1&amp;gsm-status=</code>, добавь к ней URL-кодированный текст входящего SMS и действие «Открыть URL». Для другого автомобиля измени номер слота. Это неофициальная схема открытия установленной PWA: на некоторых версиях iOS не работает, особенно при заблокированном экране. Если откроется Safari вместо GSM START, данные в установленном приложении не обновятся.</p>
   </div>
   <div class="card settings-card"><h3>Локальный SMS-контроллер</h3><p>Отправку SMS и GSM-звонков выполняет установленная на iPhone Apple «Команда» <b>LARIN GSM</b>. Веб-приложение передаёт только слот и код действия, например <code>1|S</code> или <code>1|C</code>. В режиме «Команды» сайт не хранит номер модуля. В дополнительном режиме «Прямое SMS» номер сохраняется локально в PWA и доступен её JavaScript-коду.</p><a class="plainlink" href="./SHORTCUTS_SETUP.html">Настроить безопасный SMS-контроллер →</a><p>Отправку опасных команд подтверждай непосредственно на iPhone. Данные и номера не синхронизируются с сервером.</p></div>
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.3.4<br>На основе Android-протокола GSM START</div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.3.5<br>На основе Android-протокола GSM START</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home"><span>⌂</span><small>Главная</small></button><button class="navitem" data-page="Cars"><span>▣</span><small>Авто</small></button><button class="navitem" data-page="History"><span>◷</span><small>История</small></button><button class="navitem" data-page="Settings"><span>⚙</span><small>Настройки</small></button></nav>
@@ -91,5 +91,5 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
-<script type="module" src="./app.js?v=034"></script>
+<script type="module" src="./app.js?v=035"></script>
 </body></html>
