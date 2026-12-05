@@ -12,3 +12,11 @@
 /* Compact post-handoff status; never blocks navigation or dispatch. */
 .pending-bar{position:fixed;z-index:20;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(484px,calc(100vw - 24px));padding:11px 12px;border:1px solid #356c9c;border-radius:17px;background:#0e3158f7;box-shadow:0 10px 24px #0007;backdrop-filter:blur(16px)}
 .pending-bar[hidden]{display:none}.pending-row{display:flex;align-items:center;gap:10px}.pending-symbol{flex:0 0 29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#195c8e;color:#b1e6ff;font-size:19px}.pending-copy{flex:1;min-width:0}.pending-copy strong{display:block;color:#f0f8ff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pending-copy small{display:block;margin-top:3px;color:#a8c9dd;font-size:10px;line-height:1.35}.pending-dismiss{width:28px;height:28px;flex-shrink:0;border-radius:9px;color:#d0e7f8;background:#244a72;font-size:21px;line-height:1}.pending-confirm{display:block;width:100%;margin-top:10px;padding:10px 12px;border-radius:11px;background:#205f8d;color:#eef8ff;font-weight:700;font-size:12px}
+
+/* Settings: local-only optional SMS transport and update controls. */
+.settings-card .pill.chosen{background:#08775f;box-shadow:inset 0 0 0 1px #54dcb0}
+.settings-card #directConfig[hidden]{display:none}
+.settings-card .hint{font-size:12px;line-height:1.55}
+.settings-card .direct-consent{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.45;margin:13px 0}
+.settings-card .direct-consent input{flex:0 0 19px;width:19px;height:19px;margin:0}
+.settings-card #updateStatus{min-height:20px}
