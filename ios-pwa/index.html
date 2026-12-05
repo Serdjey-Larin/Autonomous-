@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=032">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -46,7 +46,7 @@
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>Номер SIM-карты GSM START задаётся только в Apple «Командах». PWA хранит локально названия автомобилей, слоты, таймеры и историю; сервер не участвует в отправке SMS. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.3.1<br>На основе Android-протокола GSM START</div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.3.2<br>На основе Android-протокола GSM START</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home"><span>⌂</span><small>Главная</small></button><button class="navitem" data-page="Cars"><span>▣</span><small>Авто</small></button><button class="navitem" data-page="History"><span>◷</span><small>История</small></button><button class="navitem" data-page="Settings"><span>⚙</span><small>Настройки</small></button></nav>
@@ -61,5 +61,5 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=032"></script>
 </body></html>
