@@ -65,3 +65,19 @@ export function parseReply(body='') {
   if(voltage!==null&&(voltage<5||voltage>18))return {kind:'invalid',reason:'Некорректное напряжение'};
   return {kind:'status',on,leftMinutes:on?remaining:0,timeMinutes:mins,battery:voltage,already:/already|уже/i.test(t),ignored:/old command ignored/i.test(t)};
 }
+
+// Optional direct-iOS mode: website code can read locally stored recipient.
+// Sending still requires confirmation in native Messages or Phone. The SMS
+// body query is commonly supported but not guaranteed by Apple's URL docs.
+export function nativeSmsUrl(command,phone){
+ const recipient=normalizePhone(phone);
+ if(!validPhone(recipient))throw Error('Номер GSM START должен быть в формате +7...');
+ const allowed=/^(?:START|STOP|STATUS|BALANCE|IMEI|ACCLIMLIST|TIME:(?:1[5-9]|[2-9]\d|1[01]\d|120))$/;
+ if(typeof command!=='string'||!allowed.test(command))throw Error('Недопустимая SMS-команда');
+ return 'sms:'+recipient+'&body='+encodeURIComponent(command);
+}
+export function nativeCallUrl(phone){
+ const recipient=normalizePhone(phone);
+ if(!validPhone(recipient))throw Error('Номер GSM START должен быть в формате +7...');
+ return 'tel:'+recipient;
+}
