@@ -184,3 +184,130 @@ body:has(#pageHome.active) .status-paste-inline textarea{background:#f3f9ff;colo
 #pageHome .android-quick-links .android-quick-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;color:#0b57c4}
 #pageHome .android-quick-links .android-quick-icon .android-material-icon{width:24px;height:24px}
 @media(max-width:350px){#pageHome .android-call-icon{width:46px;height:46px}}
+
+/* Android LARIN COLD settings, v0.5.0. Entirely style-scoped. */
+body:has(#pageSettings.active){background:#f3f9ff;color:#08306e}
+body:has(#pageSettings.active) .header{display:none}
+body:has(#pageSettings.active) .container{padding:0 14px calc(120px + env(safe-area-inset-bottom))}
+#pageSettings{
+ --as-text:#08366f;--as-sub:#55718f;--as-blue:#0b57c4;--as-card:#fff;--as-border:#cfe7fa;
+ --as-soft:#f3f9ff;--as-line:#e0edf8;
+ font-family:Exo2,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:var(--as-text);padding-top:18px;position:relative;
+}
+#pageSettings::before{content:"";position:absolute;top:0;left:-14px;right:-14px;height:7px;background:#d2edff;border-radius:0 0 25px 0;pointer-events:none}
+#pageSettings .as-icon-sprite{width:0;height:0;position:absolute;overflow:hidden}
+#pageSettings .as-icon,#pageSettings .as-chevron{width:24px;height:24px;display:inline-block;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#pageSettings .as-page-title{padding:10px 4px 16px}
+#pageSettings .as-page-title h1{font-size:clamp(29px,8vw,38px);font-style:italic;line-height:1.15;font-weight:900;color:var(--as-text);margin:0}
+#pageSettings .as-card{border:2px solid var(--as-border);background:var(--as-card);border-radius:26px;padding:22px 18px;margin:0 0 13px;color:var(--as-text);box-shadow:none}
+#pageSettings .as-card h2{display:flex;align-items:center;gap:12px;color:var(--as-text);font-size:clamp(17px,5vw,23px);font-style:italic;font-weight:900;line-height:1.24;margin:0 0 22px}
+#pageSettings .as-card h2 .as-icon{color:var(--as-blue);width:25px;height:25px}
+#pageSettings .as-detail-grid{display:grid;grid-template-columns:47% 53%;column-gap:5px;row-gap:14px;font-size:15px;line-height:1.32;margin:14px 0 22px}
+#pageSettings .as-detail-grid>span{color:var(--as-sub);font-weight:500;overflow-wrap:anywhere}
+#pageSettings .as-detail-grid>strong{font-weight:800;color:var(--as-text);overflow-wrap:anywhere;padding-right:6px}
+#pageSettings .as-main-button{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:53px;padding:11px 15px;border-radius:14px;background:var(--as-blue);color:#fff;font-size:17px;font-family:inherit;font-weight:800;font-style:italic}
+#pageSettings .as-main-button:disabled{opacity:.55}
+#pageSettings .as-main-button .as-icon{width:21px;height:21px}
+#pageSettings .as-plain-action{display:block;background:transparent;color:var(--as-blue);width:100%;padding:14px 6px;font-size:17px;font-weight:800;font-family:inherit;text-align:center;line-height:1.3}
+#pageSettings .as-delete-label{font-size:15px}
+#pageSettings .as-menu{display:grid;gap:3px}
+#pageSettings .as-menu>button,#pageSettings .as-static-row{display:flex;align-items:center;gap:14px;width:100%;background:transparent;border:none;text-align:left;color:var(--as-text);padding:12px 1px;min-height:56px;font-family:inherit}
+#pageSettings .as-menu>button>.as-icon,#pageSettings .as-static-row>.as-icon{color:var(--as-blue);width:24px;height:24px}
+#pageSettings .as-menu>button>span,#pageSettings .as-static-row>span{flex:1;min-width:0}
+#pageSettings .as-menu strong,#pageSettings .as-static-row strong{display:block;color:var(--as-text);font-size:15px;font-weight:800;line-height:1.3}
+#pageSettings .as-menu small,#pageSettings .as-static-row small{display:block;color:var(--as-sub);font-size:12px;font-weight:500;line-height:1.35;margin-top:3px}
+#pageSettings .as-menu .as-chevron{color:var(--as-sub);width:20px;height:20px;stroke-width:2.6}
+#pageSettings .as-menu-with-lines>button,#pageSettings .as-menu-with-lines>.as-static-row{border-bottom:1px solid var(--as-line)}
+#pageSettings .as-menu-with-lines>button:last-child{border-bottom:0}
+#pageSettings .as-description{font-size:14px;color:var(--as-sub);font-weight:500;line-height:1.5;margin:6px 0 15px}
+#pageSettings .as-help{font-size:12px;color:var(--as-sub);margin:14px 0 0;line-height:1.45}
+#pageSettings .as-health{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0 16px;border-bottom:1px solid var(--as-line);font-size:12px;color:var(--as-sub)}
+#pageSettings .as-health-indicator{font-weight:900;color:#178545;border:1px solid #bce3cd;background:#e8f7ed;padding:6px 11px;border-radius:99px;white-space:nowrap}
+#pageSettings .as-health span:last-child{text-align:right}
+#pageSettings .as-notice{margin:18px 0 13px;display:flex;align-items:flex-start;gap:10px;padding:11px 12px;background:#e8f7ed;color:#14633a;border:1px solid #b7e5c7;border-radius:17px}
+#pageSettings .as-notice .as-icon{width:21px;height:21px;flex:0 0 21px}
+#pageSettings .as-notice p{margin:0;font-size:12px;line-height:1.45}
+#pageSettings .as-last-status{background:var(--as-soft);border-radius:16px;padding:12px 13px;margin:14px 0}
+#pageSettings .as-last-status small{display:block;font-size:12px;color:var(--as-sub);margin-bottom:7px}
+#pageSettings .as-last-status pre{color:var(--as-text);font-family:Exo2,monospace;font-size:14px;line-height:1.42;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:160px;overflow:auto}
+#pageSettings .as-secondary{font-size:14px;font-style:normal;background:#f0f8ff;color:#0b57c4;border:2px solid #cfe7fa;min-height:46px}
+#pageSettings .as-theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 16px}
+#pageSettings .as-theme-choice{border:2px solid var(--as-border);border-radius:16px;background:var(--as-card);color:var(--as-text);padding:9px 5px 11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:0}
+#pageSettings .as-theme-choice[aria-pressed="true"]{border-color:var(--as-blue);background:color-mix(in srgb,var(--as-card) 80%,#bfd5ff 20%);box-shadow:inset 0 0 0 1px var(--as-blue)}
+#pageSettings .as-theme-choice strong{text-align:center;font-size:clamp(10px,2.9vw,13px);line-height:1.3;color:var(--as-text);font-weight:800}
+#pageSettings .as-theme-choice[aria-pressed="true"] strong{font-style:italic;color:var(--as-blue)}
+#pageSettings .as-theme-preview{width:60px;height:90px;max-width:100%;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;padding:9px 7px;background:#f3f9ff}
+#pageSettings .as-theme-dark{background:#071b39}
+#pageSettings .as-theme-system{background:linear-gradient(90deg,#f3f9ff 50%,#071b39 50%)}
+#pageSettings .as-preview-ring{height:28px;width:28px;border:4px solid #d5ebff;border-radius:50%}
+#pageSettings .as-theme-dark .as-preview-ring{border-color:#205181}
+#pageSettings .as-theme-system .as-preview-ring{border-color:#9bbfdf}
+#pageSettings .as-preview-actions{display:flex;gap:3px}
+#pageSettings .as-preview-actions i{display:block;width:17px;height:9px;border-radius:2px;background:#1fa54a}
+#pageSettings .as-preview-actions i+ i{background:#c8323c}
+#pageSettings .as-preview-footer{width:36px;height:10px;border:2px solid #d5eafa;border-radius:2px}
+#pageSettings .as-theme-dark .as-preview-footer{border-color:#205181}
+#pageSettings .as-product-name{color:var(--as-text);font-size:16px;font-weight:900;font-style:italic;margin:5px 0 10px}
+#pageSettings .as-card a{color:var(--as-blue)}
+#pageSettings .as-update-area{margin-top:16px;padding-top:12px;border-top:1px solid var(--as-line)}
+#pageSettings .as-update-area>.settings-card{margin:0;padding:0;box-shadow:none;border:0;background:transparent}
+#pageSettings .as-update-area .settings-card h3{font-size:15px;font-style:italic;color:var(--as-text);margin-bottom:8px}
+#pageSettings .as-update-area .settings-card p{color:var(--as-sub);font-size:12px}
+#pageSettings .as-update-area .widebutton{background:var(--as-blue);color:#fff}
+#pageSettings .as-advanced{margin:14px 0;border:2px solid var(--as-border);border-radius:20px;background:var(--as-card);color:var(--as-text);overflow:hidden}
+#pageSettings .as-advanced>summary{list-style:none;padding:17px;cursor:pointer;font-size:14px;font-weight:800;color:var(--as-blue)}
+#pageSettings .as-advanced>summary::-webkit-details-marker{display:none}
+#pageSettings .as-advanced>summary::after{content:"⌄";float:right;font-size:18px}
+#pageSettings .as-advanced[open]>summary::after{content:"⌃"}
+#pageSettings .as-advanced-inner{padding:0 12px 13px}
+#pageSettings .as-advanced-inner .settings-card{box-shadow:none;background:var(--as-soft);border:1px solid var(--as-border);color:var(--as-text);padding:15px;border-radius:16px}
+#pageSettings .as-advanced-inner .settings-card h3{color:var(--as-text)}
+#pageSettings .as-advanced-inner .settings-card p,#pageSettings .as-advanced-inner .settings-card small{color:var(--as-sub)}
+#pageSettings .as-advanced-inner .settings-card label{color:var(--as-text)}
+#pageSettings .as-advanced-inner .settings-card input:not([type=checkbox]){background:var(--as-card);color:var(--as-text);border-color:var(--as-border)}
+#pageSettings .as-advanced-inner .pill{background:#dcecff;color:#08366f}
+#pageSettings .as-advanced-inner .pill.chosen{background:#0b57c4;color:white}
+#pageSettings .as-advanced-inner .plainlink{color:var(--as-blue)}
+#pageSettings .as-advanced-inner .text-danger{color:#c12e40}
+#pageSettings .as-version{color:var(--as-sub);text-align:center;font-size:11px;padding:15px 0 20px}
+body:has(#pageSettings.active) .bottomnav{background:#fff;max-width:var(--max);border:1px solid #e2f0fc;border-radius:0;box-shadow:0 -3px 10px #0b57c40b;grid-template-columns:repeat(2,1fr);height:calc(75px + env(safe-area-inset-bottom))}
+body:has(#pageSettings.active) .navitem{background:transparent;color:#4e6a8e;font-family:Exo2,sans-serif;font-weight:700;gap:0}
+body:has(#pageSettings.active) .navitem.active{color:#0b57c4;background:transparent;font-style:italic}
+body:has(#pageSettings.active) .navitem span{font-size:26px;line-height:29px}
+body:has(#pageSettings.active) .navitem small{font-size:14px}
+
+/* Android-style bottom sheet for switching cars. Other dialogs are untouched. */
+body.as-sheet-open .modal-backdrop{align-items:flex-end}
+body.as-sheet-open .dialog{width:min(100%,510px);max-height:min(80vh,680px);border-radius:26px 26px 0 0;padding:20px 19px calc(24px + env(safe-area-inset-bottom));background:#fff;border:0;color:#08366f}
+body.as-sheet-open .dialog h2{color:#08366f;font-weight:500;font-size:22px}
+body.as-sheet-open .dialog .as-sheet-list{display:grid;gap:8px;margin-top:17px}
+body.as-sheet-open .dialog .as-sheet-list button{display:flex;gap:13px;align-items:center;width:100%;background:transparent;text-align:left;padding:13px 2px;color:#08366f}
+body.as-sheet-open .dialog .as-sheet-list button .as-icon{color:#0b57c4;flex:none;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+body.as-sheet-open .dialog .as-sheet-list button span{flex:1;min-width:0}
+body.as-sheet-open .dialog .as-sheet-list button small{display:block;color:#55718f;font-size:12px;margin-top:3px}
+body.as-sheet-open .dialog .as-sheet-list button b{font-size:16px;overflow-wrap:anywhere}
+body.as-sheet-open .dialog .as-sheet-selected{color:#0b57c4;font-size:24px;font-weight:900}
+
+/* Actual dark theme for Android main screen and settings. */
+body[data-ui-mode="dark"]:has(#pageSettings.active),body[data-ui-mode="dark"]:has(#pageHome.active){background:#061a38;color:#eef8ff}
+body[data-ui-mode="dark"] #pageSettings{--as-text:#e4f2ff;--as-sub:#a8c4de;--as-blue:#74b9ff;--as-card:#0c2b50;--as-border:#285986;--as-soft:#123862;--as-line:#25547f}
+body[data-ui-mode="dark"] #pageSettings .as-main-button:not(.as-secondary){background:#0b57c4}
+body[data-ui-mode="dark"] #pageSettings .as-secondary{background:#113a69;color:#d6eafe;border-color:#285986}
+body[data-ui-mode="dark"] #pageSettings .as-health-indicator{background:#174d3c;color:#b5edcb;border-color:#2b7a56}
+body[data-ui-mode="dark"] #pageSettings .as-notice{background:#123d34;color:#b2e8c5;border-color:#2b6b53}
+body[data-ui-mode="dark"] #pageSettings .as-advanced-inner .pill{background:#123d69;color:#dceeff}
+body[data-ui-mode="dark"] #pageSettings .as-advanced-inner .settings-card input:not([type=checkbox]){color:#e4f2ff}
+body[data-ui-mode="dark"]:has(#pageSettings.active) .bottomnav,body[data-ui-mode="dark"]:has(#pageHome.active) .bottomnav{background:#081d39;border-color:#285986}
+body[data-ui-mode="dark"]:has(#pageSettings.active) .navitem,body[data-ui-mode="dark"]:has(#pageHome.active) .navitem{color:#a1bbd4}
+body[data-ui-mode="dark"]:has(#pageSettings.active) .navitem.active,body[data-ui-mode="dark"]:has(#pageHome.active) .navitem.active{color:#82bdff}
+body[data-ui-mode="dark"] #pageHome{color:#e4f2ff}
+body[data-ui-mode="dark"] #pageHome .android-main-control,body[data-ui-mode="dark"] #pageHome .android-info-card,body[data-ui-mode="dark"] #pageHome .android-quick-links button{background:#0c2b50;border-color:#285986;color:#e4f2ff}
+body[data-ui-mode="dark"] #pageHome .ring-inside{background:#0c2b50}
+body[data-ui-mode="dark"] #pageHome .timer-ring-track{stroke:#20456b}
+body[data-ui-mode="dark"] #pageHome .ring-caption,body[data-ui-mode="dark"] #pageHome .ring-units,body[data-ui-mode="dark"] #pageHome .android-card-label,body[data-ui-mode="dark"] #pageHome .android-info-card small,body[data-ui-mode="dark"] #pageHome .android-duration h2,body[data-ui-mode="dark"] #pageHome .android-duration-hint,body[data-ui-mode="dark"] #pageHome .android-home-note{color:#b4cfe6}
+body[data-ui-mode="dark"] #pageHome .android-car-picker,body[data-ui-mode="dark"] #pageHome .android-duration-options button:not(.active){background:#12385f;color:#e4f2ff;border-color:#285986}
+body[data-ui-mode="dark"] #pageHome #currentState.off{background:#12385f;border-color:#285986;color:#d6e6f3}
+body[data-ui-mode="dark"] #pageHome .status-warning{color:#bed1e3}
+body[data-ui-mode="dark"] #pageHome .android-info-card strong{color:#87beff}
+@media(max-width:350px){#pageSettings .as-card{padding:17px 13px}#pageSettings .as-detail-grid{font-size:13px}#pageSettings .as-menu strong{font-size:14px}#pageSettings .as-menu>button{gap:10px}#pageSettings .as-theme-preview{height:78px}}
