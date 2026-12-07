@@ -15,7 +15,6 @@ let toastTimer;
 const LINK_DIAG_STORE='larin_gsm_ios_linkdiag_v1';
 let linkDiag={opened:'Ещё не проверено',openedAt:null,result:'Ответ по ссылке пока не получен',resultAt:null};
 let lastLinkSeenAt=0;
-let lastStatusGateClick=0;
 let appBackgroundSince=0;
 const SMS_RESPONSE_PENDING_KEY='larin_gsm_ios_sms_response_pending_v1';
 const SMS_RESPONSE_WINDOW_MS=5*60*1000;
@@ -74,7 +73,6 @@ function hideStatusEntryGate(){
  $('app').inert=false;
  $('app').removeAttribute('aria-hidden');
  document.body.classList.remove('status-entry-active');
- lastStatusGateClick=Date.now();
 }
 function statusEntryUpdateClick(){
  // Restore the flow proven on the iPhone in v0.3.9. The UI is unlocked
@@ -527,8 +525,10 @@ function registerEvents(){
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){appBackgroundSince=Date.now();return;}
    updateCountdown();importStatusFromLink('foreground');
-   // Skip transient clipboard permission prompts immediately after the button tap.
-   if(appBackgroundSince&&Date.now()-lastStatusGateClick>30000&&getSmsResponseExpected())showStatusEntryGate();
+   // A new SMS request should always open its STATUS gate, including rapid
+   // repeat requests. The clipboard prompt cannot re-open the gate because
+   // the pending marker is cleared synchronously in statusEntryUpdateClick.
+   if(appBackgroundSince&&getSmsResponseExpected())showStatusEntryGate();
    appBackgroundSince=0;
  });
 }
