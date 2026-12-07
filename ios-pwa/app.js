@@ -1,9 +1,10 @@
 import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,nativeSmsUrl,nativeCallUrl} from './protocol.mjs';
+import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './status-freshness.mjs';
 
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.3.9';
+const APP_VERSION='0.4.0';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -140,6 +141,8 @@ function normalizedData(raw){
    duration:Number.isInteger(Number(item.duration))&&Number(item.duration)>=15&&Number(item.duration)<=120?Number(item.duration):30,
    estimateUntil:!oldHasRecipient&&Number.isFinite(item.estimateUntil)?item.estimateUntil:null,
    lastStatus:!oldHasRecipient&&item.lastStatus&&typeof item.lastStatus==='object'&&item.lastStatus.kind==='status'?item.lastStatus:null,
+   recentStatusSignatures:!oldHasRecipient&&Array.isArray(item.recentStatusSignatures)?item.recentStatusSignatures.filter(x=>typeof x==='string'&&x.length<=80).slice(-24):[],
+   lastDuplicateAttemptAt:!oldHasRecipient&&Number.isFinite(item.lastDuplicateAttemptAt)?item.lastDuplicateAttemptAt:null,
    requested:!oldHasRecipient&&typeof item.requested==='string'?item.requested:null,
    requestedAt:!oldHasRecipient&&Number.isFinite(item.requestedAt)?item.requestedAt:null
   });
@@ -205,6 +208,14 @@ function prepareCommand(cmd){
  // iOS navigation must happen directly within the button tap.
  window.location.href=goUrl;
 }
+function rejectRepeatedStatus(car,parsed){
+ if(!statusAlreadyProcessed(car,parsed))return false;
+ car.lastDuplicateAttemptAt=Date.now();
+ log('Повтор STATUS отклонён','Содержимое совпало с обработанным ранее ответом. Время статуса не обновлено.',car);
+ renderHome();
+ toast('Этот STATUS уже обработан. Дата обновления не изменилась.');
+ return true;
+}
 function renderHome(){const c=activeCar();$('homeCarName').textContent=c?.name||'Добавьте автомобиль';$('homeCarNumber').textContent=c?('Слот '+c.slot+(directSettings.mode==='direct'?' · прямое SMS (локально)':' · номер в Apple «Командах»')):'У каждого владельца свои локальные настройки';$('durationLabel').textContent=(c?.duration||60)+' минут';$('syncDuration').textContent='Отправить время в модуль · TIME:'+(c?.duration||60);
  for(const b of document.querySelectorAll('[data-action]'))b.disabled=!c;
  for(const x of ['minusDuration','plusDuration','syncDuration'])$(x).disabled=!c;
@@ -218,7 +229,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  const percent=sec?Math.min(100,Math.max(0,(sec/(d*60))*100)):0;
  $('progressRing').style.setProperty('--progress',percent.toFixed(2));
  const linked=directSettings.mode==='direct'?validPhone(selectedDirectNumber(c)):!!c?.paired;
- const fresh=c?.lastStatus&&Date.now()-c.lastStatus.at < 5*60*60*1000;
+ const fresh=statusIsRecent(c?.lastStatus);
  const state=$('currentState');state.className='state';
  let text='Нет данных от модуля';let warning='Ожидаемое время не означает подтверждение работы отопителя.';
  if(c&&!linked){text='Номер модуля не настроен';warning=directSettings.mode==='direct'?'Укажи номер в настройках прямых SMS.':'Закрепи номер в Apple «Командах».';}
@@ -228,10 +239,18 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
    if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning=s.source==='shortcut_link_unverified'?'STATUS передан из Apple «Команд». Отправитель не проверен приложением.':'Ответ STATUS вставлен вручную и не проверен по номеру отправителя.';}
    else{text=`Запрошена команда ${c.requested} · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
  }else if(c?.requested&&linked){text=`${c.requested} · ${c.requested==='CALL'?'звонок':'SMS'} отмечено пользователем`;warning='Новый STATUS ещё не введён. Действие не подтверждает выполнение.';}
- if(c?.lastStatus&&!fresh&&!c.requested&&linked){text='STATUS устарел · проверь состояние';}
+ if(c?.lastStatus&&!fresh&&!c.requested&&linked){
+   text='STATUS устарел · запроси новый';
+   warning='Последний STATUS введён '+dateLabel(c.lastStatus.at)+'. Это не подтверждает текущее состояние отопителя.';
+ }
+ if(c?.lastDuplicateAttemptAt&&(!c?.lastStatus||c.lastDuplicateAttemptAt>c.lastStatus.at)&&linked){
+   state.className='state';
+   text='Повтор STATUS · проверь SMS';
+   warning='Этот ответ уже обрабатывался. Время последней проверки не обновлено; совпадающие реальные ответы также считаются повтором.';
+ }
  if(!c){text='Добавьте автомобиль';warning='Сначала настрой локальный слот GSM START.';}
  $('stateText').textContent=text;$('warningText').textContent=warning;
- $('lastConfirmed').textContent=c?.lastStatus?`${c.lastStatus.on?'Выход ON':'Выход OFF'} · ${dateLabel(c.lastStatus.at)}`:'Нет STATUS';
+ $('lastConfirmed').textContent=c?.lastStatus?`${c.lastStatus.on?'Выход ON':'Выход OFF'} · введено ${dateLabel(c.lastStatus.at)}${fresh?'':' · УСТАРЕЛ'}`:'Нет STATUS';
  $('batteryValue').textContent='Напряжение: '+(c?.lastStatus?.battery===null||c?.lastStatus?.battery===undefined?'—':`${c.lastStatus.battery.toFixed(1)} В`);
 }
 function changeDuration(diff){const c=requireCar();if(!c)return;const next=Math.min(120,Math.max(15,c.duration+diff));if(next===c.duration)return;c.duration=next;persist();renderHome();toast('Изменено локально. Для модуля отправь TIME:'+next);}
@@ -263,9 +282,9 @@ function editCar(carId){
   if(!Number.isInteger(slot)||slot<1||slot>MAX_LOCAL_SLOT||data.cars.some(x=>x.id!==carId&&x.slot===slot)){toast('Этот слот уже занят');return;}
   if(!Number.isInteger(duration)||duration<15||duration>120){toast('Время 15–120 мин');return;}
   if(c){const changed=c.slot!==slot,unpaired=c.paired&&!paired;c.name=name;c.slot=slot;c.duration=duration;c.paired=paired&&!changed;
-   if(changed||unpaired){c.estimateUntil=null;c.lastStatus=null;c.requested=null;c.requestedAt=null;if(changed){delete directSettings.numbers[chosen];saveDirectSettings();}}
+   if(changed||unpaired){c.estimateUntil=null;c.lastStatus=null;c.recentStatusSignatures=[];c.lastDuplicateAttemptAt=null;c.requested=null;c.requestedAt=null;if(changed){delete directSettings.numbers[chosen];saveDirectSettings();}}
   }else{
-   const newCar={id:id(),name,slot,paired,duration,estimateUntil:null,lastStatus:null,requested:null,requestedAt:null};
+   const newCar={id:id(),name,slot,paired,duration,estimateUntil:null,lastStatus:null,recentStatusSignatures:[],lastDuplicateAttemptAt:null,requested:null,requestedAt:null};
    data.cars.push(newCar);data.selected=newCar.id;
   }
   persist();closeModal();nav('Cars');toast(paired?'Настройки сохранены. Проверь STATUS.':'Сначала настрой номер в Apple «Командах».');
@@ -375,6 +394,9 @@ function importStatusFromLink(trigger='open'){
    recordLinkDiagnostic('result','Отклонено: не распознан STATUS');
    toast('Автоматизация передала не STATUS');return;
   }
+  if(rejectRepeatedStatus(car,parsed)){recordLinkDiagnostic('result','Повтор совпадающего STATUS');return;}
+  rememberStatusSignature(car,parsed);
+  car.lastDuplicateAttemptAt=null;
   car.lastStatus={...parsed,at:Date.now(),source:'shortcut_link_unverified'};
   car.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;
   car.requested=null;car.requestedAt=null;
@@ -405,6 +427,9 @@ async function readStatusClipboard(){
    toast(parsed.kind==='invalid'?(parsed.reason||'Неверный STATUS'):'В буфере нет ответа STATUS от GSM START.');
    return;
   }
+  if(rejectRepeatedStatus(c,parsed))return;
+  rememberStatusSignature(c,parsed);
+  c.lastDuplicateAttemptAt=null;
   c.lastStatus={...parsed,at:Date.now(),source:'clipboard_manual'};
   c.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;
   c.requested=null;c.requestedAt=null;
@@ -419,7 +444,7 @@ async function readStatusClipboard(){
 }
 function pasteStatus(){const c=requireCar();if(!c)return;openModal(`<div class="eyebrow">ПРОВЕРКА SMS-ОТВЕТА</div><h2>Вставить STATUS</h2><p>Скопируй ответ из «Сообщений», сверь отправителя с номером, закреплённым за этим слотом в Apple «Командах», и вставь сюда.</p><textarea id="replyText" placeholder="LARIN COLD\nHeater: ON\nLeft: 14 min\nBattery: 14.6 V\nTime: 30 min" maxlength="1500"></textarea><div class="notice">Приложение не умеет доказать, что вставленный текст действительно получен от нужного номера. Введённый STATUS помечается как ручной.</div><button class="modalbtn strong full" id="checkReply">Прочитать ответ</button>`);
  $('checkReply').onclick=()=>{const parsed=parseReply($('replyText').value);if(parsed.kind==='invalid'||parsed.kind==='other'){toast(parsed.reason||'Не найден корректный ответ STATUS');return;}
- if(parsed.kind==='status'){c.lastStatus={...parsed,at:Date.now(),source:'manual'};c.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;c.requested=null;c.requestedAt=null;clearSmsResponseExpected();log('Введён STATUS вручную',parsed.on?'Heater: ON':'Heater: OFF',c);}
+ if(parsed.kind==='status'){if(rejectRepeatedStatus(c,parsed))return;rememberStatusSignature(c,parsed);c.lastDuplicateAttemptAt=null;c.lastStatus={...parsed,at:Date.now(),source:'manual'};c.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;c.requested=null;c.requestedAt=null;clearSmsResponseExpected();log('Введён STATUS вручную',parsed.on?'Heater: ON':'Heater: OFF',c);}
  else if(parsed.kind==='ok'){log('Введён ответ OK','OK не подтверждает состояние выхода',c);}
  else if(parsed.kind==='error'){log('Введён отказ модуля',parsed.reason,c);}
  else if(parsed.kind==='balance'){log('Введён баланс',String(parsed.rub??'сумма не распознана'),c);}

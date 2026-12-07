@@ -120,3 +120,17 @@ test('STATUS overlay appears only following outbound SMS request, not on normal 
  assert.match(index,/После отправки SMS дождись ответного сообщения GSM START/);
  assert.match(index,/id="statusEntryUpdate"/);
 });
+
+test('Repeated STATUS never resets received-at date or heater estimate; stale state is explicit',()=>{
+ assert.match(app,/import \{statusAlreadyProcessed,rememberStatusSignature,statusIsRecent\} from '\.\/status-freshness\.mjs'/);
+ assert.match(app,/const fresh=statusIsRecent\(c\?\.lastStatus\)/);
+ assert.match(app,/if\(rejectRepeatedStatus\(c,parsed\)\)return/);
+ assert.match(app,/if\(rejectRepeatedStatus\(car,parsed\)\)/);
+ assert.match(app,/rememberStatusSignature\(c,parsed\)/);
+ assert.match(app,/rememberStatusSignature\(car,parsed\)/);
+ assert.match(app,/STATUS устарел · запроси новый/);
+ assert.match(app,/Время последней проверки не обновлено/);
+ assert.match(index,/ПОСЛЕДНИЙ ВВЕДЁННЫЙ SMS · НЕ ОНЛАЙН/);
+ assert.match(app,/lastDuplicateAttemptAt/);
+ assert.match(app,/recentStatusSignatures/);
+});
