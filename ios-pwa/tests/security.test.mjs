@@ -461,3 +461,19 @@ test('Home duration selection goes directly to native Messages with TIME:XX and 
  assert.match(fn,/prepareCommand\('TIME:'\+minutes\)/); // protected mode is retained
  assert.match(app,/\$\('homeBalance'\)\.onclick=openHomeBalanceSms/);
 });
+
+test('Home STATUS launches Messages immediately with selected GSM module, no PWA popup',()=>{
+ assert.match(index,/id="currentState" type="button" data-action="STATUS"/);
+ assert.match(app,/\$\('currentState'\)\.onclick=openHomeStatusSms/);
+ const action=app.split('function openHomeStatusSms(){')[1].split('function prepareCommand(cmd){')[0];
+ assert.ok(action);
+ assert.match(action,/nativeSmsUrl\('STATUS',phone\)/);
+ assert.match(action,/selectedDirectNumber\(car\)/);
+ assert.match(action,/validPhone\(phone\)/);
+ assert.match(action,/markSmsResponseExpected\(car,'STATUS'\)/);
+ assert.match(action,/window\.location\.href=goUrl/);
+ assert.doesNotMatch(action,/openModal\(|showSmsComposer\(|showAdminCopyModal\(|await /);
+ assert.match(action,/prepareCommand\('STATUS'\)/); // protected transport fallback
+ assert.match(app,/\$\('homeBalance'\)\.onclick=openHomeBalanceSms/);
+ assert.match(app,/function selectDurationAndSend\(minutes\)/);
+});

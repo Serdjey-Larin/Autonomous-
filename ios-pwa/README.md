@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.11
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.12
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Direct STATUS home control (v0.5.12)
+- The Home STATUS state tile now directly opens a Messages draft for the selected GSM module with the literal `STATUS` via `nativeSmsUrl` without any PWA dialog in direct SMS mode.
+- The existing pending STATUS import prompt on return is preserved, to process a real user-copied SMS; no promise of automatic iOS SMS reading.
+- Previously selected protected Apple Shortcuts mode retains its prior command routing.
+- SMS draft recipient and body must be verified by the user in Messages, and the sender manually taps Send. The body parameter is not guaranteed by iOS.
 
 ## Direct TIME duration tiles (v0.5.11)
 - Tapping any of the Home time-choice buttons (15, 30, 45, 60, 90, 120 minutes) immediately opens the iOS Messages draft to the current module with `TIME:XX` without an intermediate PWA dialog in direct SMS mode.
