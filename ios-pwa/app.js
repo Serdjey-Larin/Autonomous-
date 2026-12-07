@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.9';
+const APP_VERSION='0.5.10';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -284,6 +284,30 @@ function showSmsComposer(car,cmd){
   closeModal();
   window.location.href=goUrl;
  };
+}
+// Home-screen BALANCE: exactly one tap opens native Messages with the selected
+// module as recipient and BALANCE as the draft. No intermediate PWA dialog.
+// Safari/iOS may ignore the SMS body parameter; actual sending is always manual.
+function openHomeBalanceSms(){
+ const car=activeCar();
+ if(!car){nav('Cars');toast('Сначала добавь автомобиль');return;}
+ if(directSettings.mode!=='direct'){
+  nav('Settings');
+  toast('Для открытия SMS напрямую включи «Сразу в Сообщения» и сохрани номер модуля.');
+  return;
+ }
+ const phone=selectedDirectNumber(car);
+ if(!validPhone(phone)){
+  editCar(car.id);
+  toast('Укажи номер SIM-карты GSM START для этого автомобиля.');
+  return;
+ }
+ try{
+  const goUrl=nativeSmsUrl('BALANCE',phone);
+  log('Запрос баланса подготовлен','Слот '+car.slot+' · BALANCE · отправка не подтверждена',car);
+  // Stay inside the original tap so iOS will honor the sms: URL handoff.
+  window.location.href=goUrl;
+ }catch(error){toast(error.message||'Не удалось открыть «Сообщения».');}
 }
 function prepareCommand(cmd){
  const c=requireCar();if(!c)return;
@@ -881,7 +905,7 @@ function registerEvents(){
  document.querySelectorAll('[data-ui-choice]').forEach(btn=>btn.onclick=()=>chooseUiTheme(btn.dataset.uiChoice));
 
  document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>selectDurationAndSend(Number(b.dataset.duration)));
- $('androidMessages').onclick=()=>{const c=requireCar();if(!c)return;window.location.href=directSettings.mode==='direct'?nativeSmsRecipientUrl(selectedDirectNumber(c)):'sms:';};$('switchCar').onclick=openCarsSheet;$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=()=>readStatusClipboard().then(handled=>{if(!handled)showStatusPasteFallback()});$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'direct',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
+ $('androidMessages').onclick=()=>{const c=requireCar();if(!c)return;window.location.href=directSettings.mode==='direct'?nativeSmsRecipientUrl(selectedDirectNumber(c)):'sms:';};$('switchCar').onclick=openCarsSheet;$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('homeBalance').onclick=openHomeBalanceSms;$('readStatusClipboard').onclick=()=>readStatusClipboard().then(handled=>{if(!handled)showStatusPasteFallback()});$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'direct',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){appBackgroundSince=Date.now();return;}
    updateCountdown();importStatusFromLink('foreground');

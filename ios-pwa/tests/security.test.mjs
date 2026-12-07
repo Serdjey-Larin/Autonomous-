@@ -432,3 +432,17 @@ test('Administrative SMS and BALANCE never create a STATUS-only entry overlay',(
  assert.match(app,/if\(cmd==='CALL'\)return/);
  assert.match(app,/function markSmsResponseExpected\(car,cmd\)/);
 });
+
+test('Single tap on Home Balance opens Messages directly with BALANCE and selected module',()=>{
+ assert.match(index,/class="android-info-card android-balance" id="homeBalance" type="button" data-action="BALANCE"/);
+ assert.match(app,/\$\('homeBalance'\)\.onclick=openHomeBalanceSms/);
+ const action=app.split('function openHomeBalanceSms(){')[1].split('function prepareCommand(cmd){')[0];
+ assert.ok(action);
+ assert.match(action,/nativeSmsUrl\('BALANCE',phone\)/);
+ assert.match(action,/window\.location\.href=goUrl/);
+ assert.match(action,/selectedDirectNumber\(car\)/);
+ assert.match(action,/validPhone\(phone\)/);
+ assert.match(action,/directSettings\.mode!=='direct'/);
+ assert.doesNotMatch(action,/openModal\(|showSmsComposer\(|showAdminCopyModal\(|shortcutActionUrl\(/);
+ assert.match(app,/\$\('settingsCheckBalance'\)\.onclick=\(\)=>showAdminCopyModal/);
+});

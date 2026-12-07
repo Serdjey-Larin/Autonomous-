@@ -1,7 +1,12 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.9
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.10
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Direct BALANCE home tile (v0.5.10)
+- A single tap on Home > Balance uses the direct native `sms:<stored-device-number>&body=BALANCE` URL with no intermediate modal, while preserving the general SMS compose flow for other actions and compact Android-style admin screens in Settings.
+- Recipient uses the selected car's locally stored and validated SIM number. Shortcuts-only mode cannot open a direct SMS without a locally saved recipient and redirects to settings instead.
+- No automatic SMS transmission or success claim. iOS does not officially guarantee the body parameter; verify draft text and recipient before manually sending. Hardware and native iPhone test is still required.
 
 ## Compact Android-style administration (v0.5.9)
 - Settings > Add user / Delete user / Transfer master use a centered Android-style dialog with one telephone input, Cancel and Prepare SMS. The first step has no SMS preview, verbose copy guidance or extra buttons.
