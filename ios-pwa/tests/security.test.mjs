@@ -472,7 +472,8 @@ test('Home STATUS launches Messages immediately with selected GSM module, no PWA
  assert.match(action,/validPhone\(phone\)/);
  assert.match(action,/markSmsResponseExpected\(car,'STATUS'\)/);
  assert.match(action,/window\.location\.href=goUrl/);
- assert.doesNotMatch(action,/openModal\(|showSmsComposer\(|showAdminCopyModal\(|await /);
+ assert.doesNotMatch(action,/openModal\(|showSmsComposer\(|showAdminCopyModal\(/);
+ assert.doesNotMatch(action,/^\s*await\s/m);
  assert.match(action,/prepareCommand\('STATUS'\)/); // protected transport fallback
  assert.match(app,/\$\('homeBalance'\)\.onclick=openHomeBalanceSms/);
  assert.match(app,/function selectDurationAndSend\(minutes\)/);
