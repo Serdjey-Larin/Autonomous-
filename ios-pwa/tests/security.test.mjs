@@ -358,7 +358,7 @@ test('Reminder setup acknowledges PWA cannot schedule native daily alerts',()=>{
  assert.match(app,/type="time" required/);
  assert.match(app,/Повтор.*Ежедневно/);
  assert.match(app,/Сайт не может установить системный сигнал самостоятельно/);
- assert.match(app,/Новые SMS не читаются PWA автоматически/);
+ assert.match(index,/Новые SMS не читаются PWA автоматически/);
  assert.match(app,/navigator\.clipboard\.writeText\(text\)/);
  assert.match(app,/id="reminderCreatedCheck"/);
  assert.match(app,/id="reminderRepeatCheck"/);
