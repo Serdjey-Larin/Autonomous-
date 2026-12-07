@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.20
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.21
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## iPhone touch and selection behavior (v0.5.21)
+- Prevent accidental long-press selection/callouts on interface labels and buttons; editable fields, paste and user input remain selectable.
+- Disable double-tap zoom on interactive controls. In standalone Home Screen mode, suppress pinch-zoom where WebKit allows it, without blocking ordinary scrolling.
+- Browser Safari retains accessibility pinch zoom. Apple may override gesture prevention on some iOS versions; verify on device.
+- No changes to SMS commands, heater logic, or stored vehicle data.
 
 ## Customer onboarding and simplified Settings (v0.5.20)
 - Added "Первое подключение" customer card for a new unregistered GSM module. The customer buys/activates their own SIM, adds the car with module SIM number, enters the **sender iPhone's** number, confirms this is an unregistered module, and manually sends the validated `ACCLIM:+phone` via native Messages. The app does not access incoming SMS, verify registration, or send messages automatically. Existing authorized module-side firmware checks still govern permissions.

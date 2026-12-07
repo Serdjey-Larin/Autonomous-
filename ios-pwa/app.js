@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.20';
+const APP_VERSION='0.5.21';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -1035,7 +1035,17 @@ function registerEvents(){
    appBackgroundSince=0;
  });
 }
-async function boot(){await loadData();loadDirectSettings();loadUiTheme();
+// Installed iOS home-screen PWA: suppress WebKit pinch gesture when supported.
+// Leave Safari browser zoom alone and never intercept input or scrolling taps.
+function protectInstalledAppGestures(){
+ const installed=window.navigator.standalone===true||
+   (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+ if(!installed)return;
+ const stopPinch=event=>{if(event.cancelable)event.preventDefault();};
+ document.addEventListener('gesturestart',stopPinch,{passive:false});
+ document.addEventListener('gesturechange',stopPinch,{passive:false});
+}
+async function boot(){protectInstalledAppGestures();await loadData();loadDirectSettings();loadUiTheme();
  if(window.matchMedia){
   const media=window.matchMedia('(prefers-color-scheme: dark)');
   if(media.addEventListener)media.addEventListener('change',()=>{if(uiThemeChoice==='system')applyUiTheme();});

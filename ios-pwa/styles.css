@@ -532,3 +532,15 @@ body[data-ui-mode="dark"].first-master-open .dialog{background:#0c2b50;border-co
 body[data-ui-mode="dark"].first-master-open .dialog h2,body[data-ui-mode="dark"].first-master-open .dialog label{color:#e4f2ff}
 body[data-ui-mode="dark"].first-master-open .dialog p{color:#b4cfe6}
 body[data-ui-mode="dark"].first-master-open .dialog input:not([type=checkbox]){background:#123862;color:#e4f2ff;border-color:#285986}
+
+/* iPhone app gestures: prevent accidental selection and double-tap enlargement.
+   Preserve input/editing, clipboard paste, and normal vertical scrolling. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"],[data-allow-select]{
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default
+}
+button,a,[role="button"],.navitem{touch-action:manipulation}
+/* Scope pinch-zoom protection to the installed PWA, not to Safari web browsing. */
+@media (display-mode:standalone){
+  html,body{touch-action:pan-x pan-y}
+}
