@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="./styles.css?v=040">
+<link rel="stylesheet" href="./styles.css?v=041">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -36,7 +36,7 @@
   <div class="card duration-card"><div><div class="eyebrow">ВРЕМЯ ПРОГРЕВА</div><strong id="durationLabel">60 минут</strong><small>Изменение времени отправляет отдельное SMS</small></div><div class="duration-control"><button id="minusDuration" class="roundsmall" aria-label="Минус 15 минут">−</button><button id="plusDuration" class="roundsmall" aria-label="Плюс 15 минут">+</button></div></div>
   <button id="syncDuration" class="widebutton secondary" style="margin-top:12px">Отправить время в модуль · TIME:60</button>
   <div class="feature-grid"><button class="feature card" data-action="STATUS"><span>⌁</span><strong>STATUS</strong><small>Узнать состояние</small></button><button class="feature card" data-action="BALANCE"><span>₽</span><strong>Баланс</strong><small>Баланс SIM</small></button></div>
-  <div class="confirmation card"><div><div class="eyebrow">ПОСЛЕДНИЙ ВВЕДЁННЫЙ SMS · НЕ ОНЛАЙН</div><strong id="lastConfirmed">Нет данных</strong><small id="batteryValue">Напряжение: —</small></div><div class="status-actions"><button class="tiny-button status-read" id="readStatusClipboard" type="button">↻ Из буфера SMS</button><button class="tiny-button" id="showPaste" type="button">Вставить вручную</button></div></div>
+  <div class="confirmation card"><div><div class="eyebrow">ПОСЛЕДНИЙ ВВЕДЁННЫЙ SMS · НЕ ОНЛАЙН</div><strong id="lastConfirmed">Нет данных</strong><small id="batteryValue">Напряжение: —</small></div><div class="status-actions"><button class="tiny-button status-read" id="readStatusClipboard" type="button">↻ Из буфера SMS</button></div></div>
  </section>
  <section id="pageCars" class="page" aria-label="Автомобили"><div class="pagehead"><div class="eyebrow">МОЙ ГАРАЖ</div><h1>Автомобили</h1><p>Данные каждого пользователя хранятся только на его устройстве.</p></div><div id="carList" class="car-list"></div><button id="addCar" class="widebutton primary">＋ Добавить автомобиль</button></section>
  <section id="pageHistory" class="page" aria-label="История"><div class="pagehead"><div class="eyebrow">ЛОКАЛЬНЫЙ ЖУРНАЛ</div><h1>История запросов</h1><p>Записаны нажатия и отметки пользователя. Это не журнал событий SIM800L.</p></div><div id="historyList"></div><button id="clearHistory" class="widebutton secondary">Очистить историю</button></section>
@@ -81,7 +81,7 @@
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.4.0<br>На основе Android-протокола GSM START</div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.4.1<br>На основе Android-протокола GSM START</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home"><span>⌂</span><small>Главная</small></button><button class="navitem" data-page="Cars"><span>▣</span><small>Авто</small></button><button class="navitem" data-page="History"><span>◷</span><small>История</small></button><button class="navitem" data-page="Settings"><span>⚙</span><small>Настройки</small></button></nav>
@@ -99,5 +99,5 @@
   <p class="status-entry-note">Обновление по SMS работает без интернета. При необходимости разреши вставку. Отправитель и время получения SMS не проверяются. Повтор совпадающего STATUS не обновит время проверки.</p>
  </div>
 </div>
-<script type="module" src="./app.js?v=040"></script>
+<script type="module" src="./app.js?v=041"></script>
 </body></html>

@@ -134,3 +134,16 @@ test('Repeated STATUS never resets received-at date or heater estimate; stale st
  assert.match(app,/lastDuplicateAttemptAt/);
  assert.match(app,/recentStatusSignatures/);
 });
+
+test('Manual STATUS form is removed while single-tap clipboard import and errors stay available',()=>{
+ assert.doesNotMatch(index,/id="showPaste"|id="replyText"|id="checkReply"/);
+ assert.doesNotMatch(app,/function pasteStatus\(/);
+ assert.doesNotMatch(app,/openModal\([^\n]*ПРОВЕРКА SMS-ОТВЕТА/);
+ assert.doesNotMatch(app,/\$\('showPaste'\)\.onclick/);
+ assert.match(index,/id="readStatusClipboard"/);
+ assert.match(index,/id="statusEntryUpdate"/);
+ assert.match(app,/navigator\.clipboard\.readText\(\)/);
+ assert.match(app,/iOS не разрешила вставку/);
+ assert.match(app,/Буфер обмена недоступен/);
+ assert.match(app,/source:'clipboard_manual'/);
+});

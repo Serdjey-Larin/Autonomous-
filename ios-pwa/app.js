@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.4.0';
+const APP_VERSION='0.4.1';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -414,8 +414,7 @@ function importStatusFromLink(trigger='open'){
 async function readStatusClipboard(){
  const c=requireCar();if(!c)return;
  if(!navigator.clipboard||typeof navigator.clipboard.readText!=='function'){
-  pasteStatus();
-  toast('Чтение буфера недоступно. Вставь ответ вручную.');
+  toast('Буфер обмена недоступен. Проверь разрешение вставки на iPhone и повтори «Обновить статус».');
   return;
  }
  try{
@@ -438,17 +437,8 @@ async function readStatusClipboard(){
   persist();renderHome();
   toast('STATUS обновлён из SMS. Номер отправителя не проверен.');
  }catch(_){
-  pasteStatus();
-  toast('iOS не разрешила прочитать буфер. Вставь ответ вручную.');
+  toast('iOS не разрешила вставку. Скопируй ответ SMS и повтори «Обновить статус».');
  }
-}
-function pasteStatus(){const c=requireCar();if(!c)return;openModal(`<div class="eyebrow">ПРОВЕРКА SMS-ОТВЕТА</div><h2>Вставить STATUS</h2><p>Скопируй ответ из «Сообщений», сверь отправителя с номером, закреплённым за этим слотом в Apple «Командах», и вставь сюда.</p><textarea id="replyText" placeholder="LARIN COLD\nHeater: ON\nLeft: 14 min\nBattery: 14.6 V\nTime: 30 min" maxlength="1500"></textarea><div class="notice">Приложение не умеет доказать, что вставленный текст действительно получен от нужного номера. Введённый STATUS помечается как ручной.</div><button class="modalbtn strong full" id="checkReply">Прочитать ответ</button>`);
- $('checkReply').onclick=()=>{const parsed=parseReply($('replyText').value);if(parsed.kind==='invalid'||parsed.kind==='other'){toast(parsed.reason||'Не найден корректный ответ STATUS');return;}
- if(parsed.kind==='status'){if(rejectRepeatedStatus(c,parsed))return;rememberStatusSignature(c,parsed);c.lastDuplicateAttemptAt=null;c.lastStatus={...parsed,at:Date.now(),source:'manual'};c.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;c.requested=null;c.requestedAt=null;clearSmsResponseExpected();log('Введён STATUS вручную',parsed.on?'Heater: ON':'Heater: OFF',c);}
- else if(parsed.kind==='ok'){log('Введён ответ OK','OK не подтверждает состояние выхода',c);}
- else if(parsed.kind==='error'){log('Введён отказ модуля',parsed.reason,c);}
- else if(parsed.kind==='balance'){log('Введён баланс',String(parsed.rub??'сумма не распознана'),c);}
- persist();closeModal();renderHome();toast(parsed.kind==='status'?'STATUS разобран. Источник введён вручную.':'Ответ записан в историю');};
 }
 async function exportData(){const output=JSON.stringify(data,null,2);const blob=new Blob([output],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LARIN-GSM-START-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Сохрани резервную копию в «Файлы»');}
 async function importData(file){if(file.size>200000){toast('Файл слишком большой');return;}try{const content=await file.text();const parsed=normalizedData(JSON.parse(content));if(!parsed||!Array.isArray(parsed.cars)){toast('Неподдерживаемый файл');return;}ask('Восстановить настройки?','Все текущие автомобили и история на этом iPhone будут заменены данными из файла.', 'Восстановить',()=>{data=parsed;directSettings={mode:'shortcuts',numbers:{}};saveDirectSettings();persist();renderSettings();renderHome();toast('Данные восстановлены. Прямые номера нужно ввести заново.');});}catch(e){toast('Не удалось прочитать файл JSON');}}
@@ -483,7 +473,7 @@ function registerEvents(){
   if(!saveDirectSettings()){directSettings=old;return;}
   directEditorOpen=false;renderSettings();renderHome();toast('Номер прямого SMS удалён.');
  };
- document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('showPaste').onclick=pasteStatus;$('readStatusClipboard').onclick=readStatusClipboard;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
+ document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=readStatusClipboard;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){appBackgroundSince=Date.now();return;}
    updateCountdown();importStatusFromLink('foreground');
