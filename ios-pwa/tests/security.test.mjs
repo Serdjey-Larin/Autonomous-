@@ -30,13 +30,17 @@ test('Native Shortcut requires fixed local dictionary and confirmation',()=>{
 });
 
 test('Control actions open local Shortcuts immediately, without a full-screen window',()=>{
- const action=app.split('function prepareCommand(cmd){')[1].split('function confirmSent(){')[0];
+ const action=app.split('function prepareCommand(cmd){')[1].split('function renderHome(){')[0];
  assert.ok(action);
  assert.equal(action.includes('openModal('),false);
  assert.ok(action.includes('window.location.href=goUrl;'));
  assert.ok(action.includes("directSettings.mode==='direct'"));
- assert.match(index,/id="pendingBar"/);
- assert.ok(app.includes('sessionStorage.setItem(PENDING_KEY,'));
+ assert.doesNotMatch(index,/id="pendingBar"/);
+ assert.doesNotMatch(index,/Отметить отправку SMS/);
+ assert.doesNotMatch(app,/function confirmSent\(/);
+ assert.doesNotMatch(app,/function renderPending\(/);
+ assert.doesNotMatch(app,/sessionStorage\.setItem\(PENDING_KEY,/);
+ assert.match(app,/отправка не подтверждена/);
 });
 
 test('In-app update checks fresh release metadata without resetting cars',()=>{
