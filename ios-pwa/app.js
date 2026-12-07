@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.16';
+const APP_VERSION='0.5.17';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -386,7 +386,7 @@ function rejectRepeatedStatus(car,parsed){
  return true;
 }
 
-function renderHome(){const c=activeCar();$('homeCarName').textContent=c?.name||'Добавьте автомобиль';$('homeCarNumber').textContent=c?('Слот '+c.slot+(directSettings.mode==='direct'?' · прямое SMS (локально)':' · номер в Apple «Командах»')):'У каждого владельца свои локальные настройки';$('durationLabel').textContent=(c?.duration||60)+' минут';$('syncDuration').textContent='Отправить время в модуль · TIME:'+(c?.duration||60);
+function renderHome(){const c=activeCar();$('homeCarName').textContent=c?.name||'Добавьте автомобиль';$('homeCarNumber').textContent=c?(directSettings.mode==='direct'?'Прямое SMS (локально)':'Слот '+c.slot+' · номер в Apple «Командах»'):'У каждого владельца свои локальные настройки';$('durationLabel').textContent=(c?.duration||60)+' минут';$('syncDuration').textContent='Отправить время в модуль · TIME:'+(c?.duration||60);
  for(const b of document.querySelectorAll('[data-action]'))b.disabled=!c;
  for(const x of ['minusDuration','plusDuration','syncDuration'])$(x).disabled=!c;
  document.querySelectorAll('[data-duration]').forEach(button=>{
@@ -438,7 +438,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
    text='Повтор STATUS · проверь SMS';
    warning='Метка получения SMS уже использовалась. Совпадающие показания сами по себе не считаются повтором.';
  }
- if(!c){text='Добавьте автомобиль';warning='Сначала настрой локальный слот GSM START.';}
+ if(!c){text='Добавьте автомобиль';warning='Сначала добавь автомобиль и укажи номер SIM-карты GSM START.';}
  $('stateText').textContent=text;$('warningText').textContent=warning;
  $('lastConfirmed').textContent=c?.lastStatus?'Введено '+dateLabel(c.lastStatus.at)+(fresh?'':' · устарело'):'Нет данных SMS';
  $('batteryValue').textContent=c?.lastStatus?.battery==null?'— В':c.lastStatus.battery.toFixed(1).replace('.',',')+' В';
@@ -469,20 +469,19 @@ function selectDurationAndSend(minutes){
  prepareCommand('TIME:'+minutes);
 }
 function renderCars(){const list=$('carList');if(!data.cars.length){list.innerHTML='<div class="empty card">Нет автомобилей. Добавь автомобиль и введи номер SIM-карты своего GSM START.</div>';return;}
- list.innerHTML=data.cars.map(c=>`<div class="card caritem ${c.id===data.selected?'active':''}"><button class="carselect" data-select="${esc(c.id)}"><strong>${esc(c.name)}</strong><small>Слот №${c.slot} · ${directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?'Прямое SMS настроено':'Нужен номер для SMS'):(c.paired?'Настроен на iPhone':'Нужна привязка')} · ${c.duration} минут${c.id===data.selected?' · ✓ Выбран':''}</small></button><button class="editbtn" data-edit="${esc(c.id)}">Изменить</button></div>`).join('');
+ list.innerHTML=data.cars.map(c=>`<div class="card caritem ${c.id===data.selected?'active':''}"><button class="carselect" data-select="${esc(c.id)}"><strong>${esc(c.name)}</strong><small>${directSettings.mode==='shortcuts'?'Слот №'+c.slot+' · ':''}${directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?'Прямое SMS настроено':'Нужен номер для SMS'):(c.paired?'Настроен на iPhone':'Нужна привязка')} · ${c.duration} минут${c.id===data.selected?' · ✓ Выбран':''}</small></button><button class="editbtn" data-edit="${esc(c.id)}">Изменить</button></div>`).join('');
  list.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{data.selected=b.dataset.select;persist();nav('Home')});
  list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editCar(b.dataset.edit));}
 function editCar(carId){
  const c=data.cars.find(x=>x.id===carId)||null;
- const assigned=new Set(data.cars.filter(x=>x.id!==carId).map(x=>x.slot));
- const slots=Array.from({length:MAX_LOCAL_SLOT},(_,i)=>i+1).filter(n=>!assigned.has(n));
- if(!c&&slots.length===0){toast('Все слоты заняты');return;}
- const chosen=c?.slot||slots[0];
+ // Slots are internal IDs: retain existing slots to preserve saved recipient
+ // and legacy Apple Shortcuts mappings; auto-assign the first free one for new cars.
+ const assigned=new Set(data.cars.map(x=>x.slot));
+ const slot=c?.slot||Array.from({length:MAX_LOCAL_SLOT},(_,i)=>i+1).find(n=>!assigned.has(n));
+ if(!slot){toast('Достигнут лимит автомобилей (50)');return;}
  openModal(`<div class="eyebrow">${c?'НАСТРОЙКИ АВТО':'НОВОЕ УСТРОЙСТВО'}</div>
  <h2>${c?'Изменить автомобиль':'Добавить автомобиль'}</h2>
- <label for="fName">Название</label><input id="fName" maxlength="80" placeholder="Газель NEXT" value="${esc(c?.name||'')}">
- <label for="fSlot">Номер слота автомобиля</label>
- <select id="fSlot">${slots.concat(c?[c.slot]:[]).sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===chosen?'selected':''}>№${n}</option>`).join('')}</select>
+ <label for="fName">Название автомобиля</label><input id="fName" maxlength="80" placeholder="Введите название автомобиля" value="${esc(c?.name||'')}">
  <label for="fDuration">Таймер</label>
  <select id="fDuration">${durations.map(m=>`<option value="${m}" ${m===(c?.duration||30)?'selected':''}>${m} минут</option>`).join('')}</select>
  ${directSettings.mode==='direct'
@@ -492,21 +491,20 @@ function editCar(carId){
  ${c?'<button id="removeCar" class="text-danger">Удалить автомобиль</button>':''}
  <p>Регистрацию мастера и изменение разрешённых номеров выполняй отдельно в штатных «Сообщениях», по инструкции к прошивке. Сайт не формирует административные SMS.</p>`);
  $('saveCar').onclick=()=>{
-  const name=$('fName').value.trim(),slot=Number($('fSlot').value),duration=Number($('fDuration').value),paired=directSettings.mode==='shortcuts'&&$('fPaired').checked;
+  const name=$('fName').value.trim(),duration=Number($('fDuration').value),paired=directSettings.mode==='shortcuts'&&$('fPaired').checked;
   const moduleNumber=directSettings.mode==='direct'?normalizePhone($('fModuleNumber').value):'';
   if(!name||name.length>80){toast('Укажи название автомобиля');return;}
-  if(!Number.isInteger(slot)||slot<1||slot>MAX_LOCAL_SLOT||data.cars.some(x=>x.id!==carId&&x.slot===slot)){toast('Этот слот уже занят');return;}
+  if(!Number.isInteger(slot)||slot<1||slot>MAX_LOCAL_SLOT||data.cars.some(x=>x.id!==carId&&x.slot===slot)){toast('Не удалось назначить внутренний номер. Повтори попытку.');return;}
   if(!Number.isInteger(duration)||duration<15||duration>120){toast('Время 15–120 мин');return;}
   if(directSettings.mode==='direct'){
    if(!validPhone(moduleNumber)){toast('Номер должен быть в формате +79991234567');return;}
    if(!$('fModuleConsent').checked){toast('Подтверди предупреждение о хранении номера.');return;}
    const prior=JSON.parse(JSON.stringify(directSettings));
-   if(c&&c.slot!==slot)delete directSettings.numbers[c.slot];
    directSettings.numbers[slot]=moduleNumber;
    if(!saveDirectSettings()){directSettings=prior;return;}
   }
-  if(c){const changed=c.slot!==slot,unpaired=c.paired&&!paired;c.name=name;c.slot=slot;c.duration=duration;c.paired=paired&&!changed;
-   if(changed||unpaired){c.estimateUntil=null;c.lastStatus=null;c.recentStatusSignatures=[];c.lastDuplicateAttemptAt=null;c.requested=null;c.requestedAt=null;if(changed){c.balanceRub=null;c.balanceText=null;c.balanceAt=null;}if(changed&&directSettings.mode==='shortcuts'){delete directSettings.numbers[chosen];saveDirectSettings();}}
+  if(c){const unpaired=c.paired&&!paired;c.name=name;c.duration=duration;c.paired=paired;
+   if(unpaired){c.estimateUntil=null;c.lastStatus=null;c.recentStatusSignatures=[];c.lastDuplicateAttemptAt=null;c.requested=null;c.requestedAt=null;}
   }else{
    const newCar={id:id(),name,slot,paired,duration,estimateUntil:null,lastStatus:null,recentStatusSignatures:[],lastDuplicateAttemptAt:null,requested:null,requestedAt:null,balanceRub:null,balanceText:null,balanceAt:null};
    data.cars.push(newCar);data.selected=newCar.id;
@@ -523,7 +521,7 @@ function openCarsSheet(){
  const list=$('asCarsSheetList');
  list.innerHTML=data.cars.map(c=>'<button type="button" data-as-select="'+esc(c.id)+'">'+
   '<svg class="as-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l1-8-2-5H6L4 9l1 8ZM4 9h16M8 14h.01M16 14h.01M6 17v2M18 17v2"/></svg>'+
-  '<span><b>'+esc(c.name)+'</b><small>Слот '+c.slot+' · '+(directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?esc(selectedDirectNumber(c)):'номер не задан'):'номер в Apple «Командах»')+'</small></span>'+
+  '<span><b>'+esc(c.name)+'</b><small>'+(directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?esc(selectedDirectNumber(c)):'номер не задан'):'Слот '+c.slot+' · номер в Apple «Командах»')+'</small></span>'+
   (c.id===data.selected?'<span class="as-sheet-selected">✓</span>':'')+'</button>').join('')+
   '<button type="button" id="asSheetAddCar"><span style="font-size:28px;color:#0b57c4;width:24px">+</span><span><b>Добавить автомобиль</b></span></button>';
  list.querySelectorAll('[data-as-select]').forEach(button=>button.onclick=()=>{
@@ -670,7 +668,7 @@ function renderSettings(){
  $('modeDirect').classList.toggle('chosen',directOn);
  $('modeStatus').textContent=directOn?'Прямой переход в «Сообщения». Отправку подтверждаешь на iPhone.':'Используется Apple «Команда» Larin GSM.';
  $('directConfig').hidden=!(directOn||directEditorOpen);
- $('directNumberCar').textContent=c?('Выбран: '+c.name+' · слот №'+c.slot):'Сначала добавь автомобиль в разделе «Авто».';
+ $('directNumberCar').textContent=c?('Выбран: '+c.name):'Сначала добавь автомобиль в разделе «Авто».';
  $('directNumber').value=selectedDirectNumber(c);
  $('saveDirect').disabled=!c;
  $('removeDirect').disabled=!c||!validPhone(selectedDirectNumber(c));

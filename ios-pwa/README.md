@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.16
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.17
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Automatic local vehicle identifiers (v0.5.17)
+- Vehicle add/edit form no longer asks for a slot. The next free internal slot is allocated automatically (maximum 50) and kept stable when editing an existing vehicle so saved SIM numbers and the advanced Apple Shortcuts mapping are not disturbed.
+- Replaced the «Газель NEXT» example with a generic empty-name placeholder, «Введите название автомобиля». The field remains required.
+- Direct SMS users no longer see slot numbers in the car list, car selector, selected-vehicle status, or direct-SMS configuration. The optional Apple Shortcuts mode still shows legacy slots where needed for linking its fixed dictionary.
+- Existing saved vehicles, SIM phone numbers and SMS commands are preserved without migration. No Android app or firmware changes.
 
 ## Android-style STATUS entry screen (v0.5.16)
 - Redesigned the pending STATUS response screen to match the Home page: light-blue canvas, approved LARIN logo, green START sticker, white rounded blue-bordered card, circular refresh icon, Exo2 typography and the same green skewed action-button styling. In dark mode it follows the actual Android-style dark palette.

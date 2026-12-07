@@ -538,3 +538,22 @@ test('STATUS entry screen visually matches the Android Home while keeping one sa
  assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
  assert.match(app,/function showStatusEntryGate\(\)/);
 });
+
+test('Vehicle form auto-allocates a stable internal slot without asking the iPhone user',()=>{
+ const edit=app.split('function editCar(carId){')[1].split('function renderHistory(){')[0];
+ assert.ok(edit);
+ assert.doesNotMatch(edit,/id="fSlot"|\$\('fSlot'\)|Номер слота автомобиля|Газель NEXT/);
+ assert.match(edit,/const assigned=new Set\(data\.cars\.map\(x=>x\.slot\)\)/);
+ assert.match(edit,/const slot=c\?\.slot\|\|Array\.from\(\{length:MAX_LOCAL_SLOT\}/);
+ assert.match(edit,/if\(!slot\)\{toast\('Достигнут лимит автомобилей \(50\)'\)/);
+ assert.match(edit,/placeholder="Введите название автомобиля"/);
+ assert.match(edit,/const name=\$\('fName'\)\.value\.trim\(\),duration=/);
+ assert.match(edit,/directSettings\.numbers\[slot\]=moduleNumber/);
+ assert.doesNotMatch(edit,/c\.slot=slot|delete directSettings\.numbers\[c\.slot\]/);
+ assert.match(edit,/if\(c\)\{const unpaired=c\.paired&&!paired;c\.name=name;c\.duration=duration;c\.paired=paired/);
+ assert.match(app,/function normalizedData\(raw\)/);
+ assert.match(app,/const requestedSlot=Number\(item\.slot\)/);
+ assert.doesNotMatch(index,/id="fSlot"|Газель NEXT/);
+ assert.doesNotMatch(readFileSync(new URL('../setup.html',import.meta.url),'utf8'),/Газель NEXT/);
+ assert.match(app,/directSettings\.mode==='shortcuts'\?'Слот №'\+c\.slot/);
+});
