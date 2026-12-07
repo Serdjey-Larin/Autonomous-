@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-v049-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-v049-192.png">
-<link rel="stylesheet" href="./styles.css?v=049">
+<link rel="stylesheet" href="./styles.css?v=050">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -106,15 +106,100 @@
  </section>
  <section id="pageCars" class="page" aria-label="Автомобили"><div class="pagehead"><div class="eyebrow">МОЙ ГАРАЖ</div><h1>Автомобили</h1><p>Данные каждого пользователя хранятся только на его устройстве.</p></div><div id="carList" class="car-list"></div><button id="addCar" class="widebutton primary">＋ Добавить автомобиль</button></section>
  <section id="pageHistory" class="page" aria-label="История"><div class="pagehead"><div class="eyebrow">ЛОКАЛЬНЫЙ ЖУРНАЛ</div><h1>История запросов</h1><p>Записаны нажатия и отметки пользователя. Это не журнал событий SIM800L.</p></div><div id="historyList"></div><button id="clearHistory" class="widebutton secondary">Очистить историю</button></section>
- <section id="pageSettings" class="page" aria-label="Настройки"><div class="pagehead"><div class="eyebrow">LARIN COLD</div><h1>Настройки</h1><p>Без учётной записи, облака и ежемесячной подписки.</p></div>
-  <div class="card settings-card android-settings-links"><h3>Мои автомобили и история</h3><div class="button-row"><button id="openCarsFromSettings" class="pill" type="button">Автомобили</button><button id="openHistoryFromSettings" class="pill" type="button">История SMS</button></div></div>
-  <div class="card settings-card"><h3>Как установить PWA</h3><p>Первоначально нужен интернет: открой страницу в Safari → «Поделиться» → «На экран Домой» → «Добавить». После первого открытия проверь, что интерфейс запускается без Wi-Fi и мобильных данных. Телефонная GSM-сеть для SMS и звонков должна оставаться доступна.</p><p>Для безопасного управления создай локальную Apple «Команду» LARIN GSM и закрепи номер каждого модуля в её словаре. Сначала протестируй STATUS, затем START / STOP или звонок.</p></div>
-  <div class="card settings-card">
+ <section id="pageSettings" class="page android-settings" aria-label="Настройки">
+ <svg class="as-icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<symbol id="as-car" viewBox="0 0 24 24"><path d="M5 17h14l1-8-2-5H6L4 9l1 8ZM4 9h16M8 14h.01M16 14h.01M6 17v2M18 17v2"/></symbol>
+<symbol id="as-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/></symbol>
+<symbol id="as-list" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 8h1M12 8h4M8 12h1M12 12h4M8 16h1M12 16h4"/></symbol>
+<symbol id="as-add" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 10-4M18 14v8M14 18h8"/></symbol>
+<symbol id="as-remove" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 10-4M14 18h8"/></symbol>
+<symbol id="as-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 6 4 9 8 11 4-2 8-5 8-11V5l-8-3Z"/><circle cx="12" cy="14" r="2"/><path d="M12 9v3"/></symbol>
+<symbol id="as-message" viewBox="0 0 24 24"><path d="M20 14v5H7l-4 3V4h17v6"/><path d="m13 13 3 3 5-6"/></symbol>
+<symbol id="as-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M5 6V3h14"/></symbol>
+<symbol id="as-moon" viewBox="0 0 24 24"><path d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11Z"/></symbol>
+<symbol id="as-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+<symbol id="as-edit" viewBox="0 0 24 24"><path d="m4 20 5-.9L20 8l-4-4L5 15l-1 5ZM14 6l4 4"/></symbol>
+<symbol id="as-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></symbol>
+<symbol id="as-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="as-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M8 2h8"/></symbol>
+<symbol id="as-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 4h4M6 7l1 14h10l1-14"/></symbol>
+<symbol id="as-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+<symbol id="as-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6M20 4v5h-5"/></symbol>
+</svg>
+ <header class="as-page-title"><h1>Настройки</h1></header>
+ <section class="as-card" aria-labelledby="as-car-title">
+  <h2 id="as-car-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-car"/></svg>Автомобиль и SIM-карта</h2>
+  <div class="as-detail-grid"><span>Автомобиль</span><strong id="settingsCarName">Не выбран</strong><span>SIM модуля</span><strong id="settingsSimNumber">Номер в Apple «Командах»</strong><span>Ваш номер</span><strong id="settingsMyNumber">Не сохраняется</strong></div>
+  <button class="as-main-button" id="settingsEditCar" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-edit"/></svg>Изменить настройки</button>
+  <button class="as-plain-action" id="settingsChooseCar" type="button">Мои автомобили</button>
+  <button class="as-plain-action" id="settingsAddCar" type="button">Добавить автомобиль</button>
+  <button class="as-plain-action as-delete-label" id="settingsDeleteCar" type="button">Удалить этот автомобиль</button>
+ </section>
+ <section class="as-card" aria-labelledby="as-users-title">
+  <h2 id="as-users-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-users"/></svg>Разрешённые номера</h2>
+  <div class="as-menu">
+   <button id="settingsUsersList" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-list"/></svg><span><strong>Список пользователей</strong></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+   <button id="settingsUsersAdd" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-add"/></svg><span><strong>Добавить номер</strong><small>До трёх дополнительных</small></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+   <button id="settingsUsersRemove" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-remove"/></svg><span><strong>Удалить номер</strong><small>По номеру телефона</small></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+   <button id="settingsChangeMaster" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-shield"/></svg><span><strong>Сменить мастера</strong><small>Передать управление новому номеру</small></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+  </div>
+  <p class="as-help">Административные команды отправляются вручную из «Сообщений» с проверкой получателя.</p>
+ </section>
+ <section class="as-card" aria-labelledby="as-responses-title">
+  <h2 id="as-responses-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-message"/></svg>Ответы модуля и уведомления</h2>
+  <p class="as-description">STATUS обновляется после получения SMS с помощью Apple «Команд» и буфера обмена.</p>
+  <div class="as-health"><span class="as-health-indicator">Локально</span><span id="settingsReceiveMode">Режим получения SMS</span></div>
+  <div class="as-menu as-menu-with-lines">
+   <div class="as-static-row"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-check"/></svg><span><strong>Приём STATUS</strong><small>По разрешению на вставку iOS</small></span></div>
+   <button id="settingsNotifications" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-message"/></svg><span><strong>Уведомления</strong><small>Фоновые уведомления не подтверждены</small></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+   <button id="settingsBatteryInfo" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-info"/></svg><span><strong>Работа в фоне</strong><small>Ограничивается системой iOS</small></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+  </div>
+  <div class="as-notice"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-info"/></svg><p>Новые SMS не читаются PWA автоматически. Время и отправитель вставленного ответа не проверяются приложением.</p></div>
+  <div class="as-last-status">
+    <small id="settingsLastStatusTime">Последний ответ модуля · нет данных</small>
+    <pre id="settingsLastStatus">Данных STATUS ещё нет</pre>
+  </div>
+  <button id="readStatusClipboard" class="as-main-button as-secondary" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-reload"/></svg>Вставить STATUS из буфера</button>
+  <div class="as-menu"><button id="settingsSound" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-clock"/></svg><span><strong>Звук и точное время</strong><small>Ограничения iOS</small></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button></div>
+ </section>
+ <section class="as-card" aria-labelledby="as-balance-title">
+  <h2 id="as-balance-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-wallet"/></svg>Баланс SIM-карты</h2>
+  <div class="as-detail-grid"><span>Последний баланс</span><strong id="settingsBalanceValue">Нет данных</strong><span>Сохранённый USSD в модуле</span><strong>Неизвестен</strong></div>
+  <div class="as-menu">
+   <button id="settingsSetUssd" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-edit"/></svg><span><strong>Установить USSD-код</strong><small>Например, *100#</small></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+   <button id="settingsQueryUssd" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-info"/></svg><span><strong>Узнать код модуля</strong></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+   <button id="settingsCheckBalance" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-wallet"/></svg><span><strong>Проверить баланс</strong></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+   <button id="settingsDeleteUssd" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-trash"/></svg><span><strong>Удалить код из модуля</strong></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
+  </div>
+  <p class="as-help">Данные баланса появятся только после получения и обработки ответа; сумма не подставляется из примера.</p>
+ </section>
+ <section class="as-card" aria-labelledby="as-theme-title">
+  <h2 id="as-theme-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-moon"/></svg>Оформление</h2>
+  <div class="as-theme-grid" role="group" aria-label="Выбор темы">
+   <button type="button" class="as-theme-choice" data-ui-choice="light" aria-pressed="false"><span class="as-theme-preview as-theme-light"><span class="as-preview-ring"></span><span class="as-preview-actions"><i></i><i></i></span><span class="as-preview-footer"></span></span><strong>Светлая</strong></button>
+   <button type="button" class="as-theme-choice" data-ui-choice="dark" aria-pressed="false"><span class="as-theme-preview as-theme-dark"><span class="as-preview-ring"></span><span class="as-preview-actions"><i></i><i></i></span><span class="as-preview-footer"></span></span><strong>Тёмная</strong></button>
+   <button type="button" class="as-theme-choice" data-ui-choice="system" aria-pressed="true"><span class="as-theme-preview as-theme-system"><span class="as-preview-ring"></span><span class="as-preview-actions"><i></i><i></i></span><span class="as-preview-footer"></span></span><strong>Как в телефоне</strong></button>
+  </div>
+  <p class="as-description">«Как в телефоне» — оформление следует за системной темой iPhone.</p>
+ </section>
+ <section class="as-card" aria-labelledby="as-about-title">
+  <h2 id="as-about-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-info"/></svg>Информация</h2>
+  <p class="as-product-name">LARIN COLD GSM START · iPhone</p>
+  <p class="as-description">Управление отопителем по SMS и звонкам. Интернет и сервер не нужны для команд, но требуются для установки обновлений.</p>
+  <p class="as-description">Приложение не подтверждает фактическую работу отопителя только по отправленной команде. SMS и номер отправителя не проверяются криптографически.</p>
+  <button id="settingsPrivacy" class="as-plain-action" type="button">Конфиденциальность и хранение данных</button>
+  <p class="as-description">Поддержка: <a href="mailto:larin-cold@yandex.ru">larin-cold@yandex.ru</a></p>
+  <div class="as-update-area"><div class="card settings-card">
    <h3>Обновление приложения</h3>
    <p>Текущая версия: <strong id="appVersion">0.3.3</strong></p>
    <button id="checkUpdate" class="widebutton primary" type="button">Проверить обновления</button>
    <p id="updateStatus" role="status" aria-live="polite">Проверка обновлений требует интернета. Автомобили сохраняются.</p>
-  </div>
+  </div></div>
+ </section>
+ <details class="as-advanced" id="settingsAdvanced">
+   <summary>Дополнительно · SMS, диагностика и резервные копии</summary>
+   <div class="as-advanced-inner">  <div class="card settings-card android-settings-links"><h3>Мои автомобили и история</h3><div class="button-row"><button id="openCarsFromSettings" class="pill" type="button">Автомобили</button><button id="openHistoryFromSettings" class="pill" type="button">История SMS</button></div></div>
+  <div class="card settings-card"><h3>Как установить PWA</h3><p>Первоначально нужен интернет: открой страницу в Safari → «Поделиться» → «На экран Домой» → «Добавить». После первого открытия проверь, что интерфейс запускается без Wi-Fi и мобильных данных. Телефонная GSM-сеть для SMS и звонков должна оставаться доступна.</p><p>Для безопасного управления создай локальную Apple «Команду» LARIN GSM и закрепи номер каждого модуля в её словаре. Сначала протестируй STATUS, затем START / STOP или звонок.</p></div>
   <div class="card settings-card">
    <h3>Как открывать SMS</h3>
    <p id="modeStatus">Используется Apple «Команда» Larin GSM.</p>
@@ -135,7 +220,6 @@
   </div>
   <div class="card settings-card">
    <h3>Получение ответа STATUS</h3>
-   <button class="widebutton secondary" id="readStatusClipboard" type="button">↻ Вставить ответ из буфера SMS</button>
    <p>iPhone не разрешает сайту напрямую читать входящие SMS. Когда придёт ответ, скопируй текст в «Сообщениях», вернись в GSM START и нажми <b>«Из буфера SMS»</b>. На запрос iOS нажми «Вставить». Мы покажем состояние, время и напряжение.</p>
    <p>Можно создать автоматизацию Apple «Команды»: при получении сообщения <b>от контакта SIM-карты GSM START</b>, содержащего <code>Heater:</code>, выполнить <b>«Копировать в буфер обмена»</b> с переменной <b>«Входные данные команды» → «Содержимое сообщения»</b>. Включить «Запускать немедленно». Тогда копирование будет происходить автоматически, а обновление статуса — одним нажатием.</p>
    <p>Это экспериментальный локальный способ. Новое SMS может заменить скопированный текст. Сообщение и отправитель не проверяются приложением криптографически: перед использованием проверь, от какого номера пришёл ответ.</p><p><b>Эксперимент: передача ответа ссылкой без буфера.</b> В автоматизации входящего SMS от GSM START настрой действие «URL» со строкой <code>webapp://jovial-bubblegum-c3d76c.netlify.app/#gsm-slot=1&amp;gsm-status=</code>, добавь к ней URL-кодированный текст входящего SMS и действие «Открыть URL». Для другого автомобиля измени номер слота. Это неофициальная схема открытия установленной PWA: на некоторых версиях iOS не работает, особенно при заблокированном экране. Если откроется Safari вместо GSM START, данные в установленном приложении не обновятся.</p>
@@ -150,6 +234,9 @@
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
   <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.4.9<br>На основе Android-протокола GSM START</div>
+</div>
+ </details>
+ <div class="as-version">LARIN COLD GSM START · iPhone 0.5.0</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home" type="button"><span aria-hidden="true">⏻</span><small>Управление</small></button><button class="navitem" data-page="Settings" type="button"><span aria-hidden="true">⚙</span><small>Настройки</small></button></nav>
@@ -167,5 +254,5 @@
   <p class="status-entry-note">Обновление по SMS работает без интернета. При необходимости разреши вставку. Отправитель и время получения SMS не проверяются. Совпадающие показания могут приходить в новых SMS. Без отметки получения время SMS проверить нельзя.</p>
  </div>
 </div>
-<script type="module" src="./app.js?v=049"></script>
+<script type="module" src="./app.js?v=050"></script>
 </body></html>
