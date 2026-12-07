@@ -282,3 +282,18 @@ test('Icon refresh preserves existing outgoing calls and no-internet clipboard S
  assert.match(index,/data-action="START"/);
  assert.match(index,/data-action="STOP"/);
 });
+
+test('Home-screen logo is dot-free in new apple-touch-icon and PWA manifest',()=>{
+ const source=readFileSync(new URL('../app-icon.svg',import.meta.url),'utf8');
+ const manifest=JSON.parse(readFileSync(new URL('../manifest.webmanifest',import.meta.url),'utf8'));
+ assert.match(source,/<circle cx="255" cy="256" r="220"/);
+ assert.match(source,/fill="#ffffff"/);
+ assert.match(source,/fill="#11d10e"/);
+ assert.equal((source.match(/<circle /g)||[]).length,1);
+ assert.match(index,/rel="apple-touch-icon" sizes="180x180" href="\.\/app-icon-v049-180\.png"/);
+ assert.match(index,/href="\.\/app-icon-v049-192\.png"/);
+ assert.equal(manifest.icons[0].src,'./app-icon-v049-192.png');
+ assert.equal(manifest.icons[1].src,'./app-icon-v049-512.png');
+ assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.match(app,/window\.location\.href=goUrl/);
+});
