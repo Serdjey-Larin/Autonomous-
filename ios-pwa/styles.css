@@ -125,3 +125,49 @@ body:has(#pageHome.active) .status-paste-inline{border:2px solid #cfe7fb;backgro
 body:has(#pageHome.active) .status-paste-inline label{color:#08306e}
 body:has(#pageHome.active) .status-paste-inline p{color:#4e6a8e}
 body:has(#pageHome.active) .status-paste-inline textarea{background:#f3f9ff;color:#08306e;border-color:#cfe7fb}
+
+/* Android v1.8.5 reference: pale-blue full ring + green clockwise rounded arc.
+   Kept in home-only CSS; SVG provides smooth end caps unlike conic-gradient. */
+#pageHome .ring{
+ position:relative;display:grid;place-items:center;isolation:isolate;
+ width:min(70vw,260px);height:min(70vw,260px);padding:0;
+ background:transparent;box-shadow:none;border-radius:50%;
+ margin:0 auto 13px;
+}
+#pageHome .timer-ring-svg{
+ position:absolute;inset:0;display:block;width:100%;height:100%;
+ transform:rotate(-90deg);overflow:visible;pointer-events:none;
+}
+#pageHome .timer-ring-track,
+#pageHome .timer-ring-arc,
+#pageHome .timer-ring-shine{fill:none}
+#pageHome .timer-ring-track{stroke:#e2f1ff;stroke-width:20}
+#pageHome .timer-ring-arc{
+ stroke:#1fa54a;stroke-width:20;stroke-linecap:round;
+ stroke-dasharray:0 100;
+ transition:stroke-dasharray .4s linear,opacity .2s ease;
+}
+#pageHome .timer-ring-shine{
+ stroke:#a7e9be;stroke-width:2.5;stroke-linecap:round;
+ stroke-dasharray:0 100;opacity:.68;
+ transition:stroke-dasharray .4s linear,opacity .2s ease;
+}
+#pageHome .ring-inside{
+ position:absolute;inset:13%;width:auto;height:auto;min-width:0;flex:initial;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ border-radius:50%;background:#fff;box-shadow:none;
+}
+#pageHome .ring-caption{
+ color:#4e6a8e;font-size:clamp(11px,3.2vw,14px);
+ font-weight:800;font-style:italic;letter-spacing:1.3px;
+ margin:0 0 3px;text-align:center;line-height:1.2;white-space:nowrap;
+}
+#pageHome .ring-inside strong{
+ color:#0b57c4;font-size:clamp(42px,12.7vw,72px);font-weight:900;
+ font-style:italic;line-height:1.09;letter-spacing:-2.6px;
+ margin:3px 0 5px;text-shadow:0 5px 5px #0b57c42d;
+ white-space:nowrap;
+}
+#pageHome .ring-units{color:#4e6a8e;font-size:clamp(14px,4vw,18px);font-weight:800;margin:2px 0 0;white-space:nowrap}
+@media(min-width:480px){#pageHome .ring{width:274px;height:274px}}
+@media(max-width:350px){#pageHome .ring{width:min(72vw,228px);height:min(72vw,228px)}#pageHome .ring-inside strong{font-size:clamp(39px,12vw,53px)}}

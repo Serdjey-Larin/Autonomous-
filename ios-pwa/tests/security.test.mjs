@@ -228,3 +228,23 @@ test('Android-theme home uses true local values, never a fabricated balance',()=
  assert.match(app,/\$\('batteryValue'\)\.textContent=c\?\.lastStatus\?\.battery/);
  assert.match(index,/Выбор времени откроет SMS для подтверждения/);
 });
+
+test('Round green Android-style countdown ring tracks actual remaining duration without modifying SMS flow',()=>{
+ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+ assert.match(index,/class="timer-ring-svg"/);
+ assert.match(index,/class="timer-ring-track"/);
+ assert.match(index,/id="progressArc"/);
+ assert.match(index,/id="progressArcShine"/);
+ assert.match(index,/pathLength="100"/);
+ assert.match(css,/\.timer-ring-arc\{[^}]*stroke:#1fa54a/);
+ assert.match(css,/stroke-linecap:round/);
+ assert.match(css,/\.timer-ring-track\{stroke:#e2f1ff/);
+ assert.match(app,/shown>0\?'ОСТАЛОСЬ':'ОТОПИТЕЛЬ ВЫКЛЮЧЕН'/);
+ assert.match(app,/const percent=sec\?Math\.min\(100,Math\.max\(0,\(sec\/\(d\*60\)\)\*100\)\):0/);
+ assert.match(app,/for\(const id of \['progressArc','progressArcShine'\]\)/);
+ assert.match(app,/segment\.setAttribute\('stroke-dasharray',dash\)/);
+ assert.match(app,/segment\.style\.opacity=percent>0\?'1':'0'/);
+ assert.match(index,/id="statusEntryUpdate"/);
+ assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.match(app,/window\.location\.href=goUrl/);
+});

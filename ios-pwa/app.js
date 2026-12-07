@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.4.5';
+const APP_VERSION='0.4.6';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -240,9 +240,17 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  $('timeRemaining').textContent=`${String(Math.floor(shown/60)).padStart(2,'0')}:${String(shown%60).padStart(2,'0')}`;
  $('ringTotal').textContent='из '+d+' мин';
  const timedOut=!!c?.lastStatus?.on&&shown===0;
- $('ringStatusLabel').textContent=!c?'НЕТ АВТО':!c.lastStatus?'НЕТ ДАННЫХ':timedOut?'ВРЕМЯ ИСТЕКЛО':shown>0?'ОСТАЛОСЬ ВРЕМЕНИ':'ОТОПИТЕЛЬ ВЫКЛЮЧЕН';
+ $('ringStatusLabel').textContent=!c?'НЕТ АВТО':!c.lastStatus?'НЕТ ДАННЫХ':timedOut?'ВРЕМЯ ИСТЕКЛО':shown>0?'ОСТАЛОСЬ':'ОТОПИТЕЛЬ ВЫКЛЮЧЕН';
  const percent=sec?Math.min(100,Math.max(0,(sec/(d*60))*100)):0;
  $('progressRing').style.setProperty('--progress',percent.toFixed(2));
+ // Identical progress for the emerald rounded arc and its subtle inner shine.
+ // SVG normalized pathLength=100 means 31 of 60 minutes paints ~51.7% of the ring.
+ const dash=percent.toFixed(2)+' 100';
+ for(const id of ['progressArc','progressArcShine']){
+  const segment=$(id);
+  segment.setAttribute('stroke-dasharray',dash);
+  segment.style.opacity=percent>0?'1':'0';
+ }
  const linked=directSettings.mode==='direct'?validPhone(selectedDirectNumber(c)):!!c?.paired;
  const fresh=statusIsRecent(c?.lastStatus);
  const state=$('currentState');state.className='state';
