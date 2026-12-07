@@ -1,6 +1,6 @@
 // Conservative local STATUS freshness checks. No network, SMS body, or sender stored.
-// Exact same telemetry can also come from a genuinely new reply; reject it rather
-// than treating recycled clipboard text as independently confirmed fresh evidence.
+// Exact same telemetry can also come from a genuinely new SMS. Accept matching
+// values, but never claim the clipboard proves the message was newly received.
 export const STATUS_FRESH_MS=10*60*1000;
 export const STATUS_HISTORY_LIMIT=24;
 export function statusSignature(status){
@@ -14,9 +14,13 @@ function cleanHistory(car){
   [...new Set(car.recentStatusSignatures.filter(x=>typeof x==='string'&&x.length<=80))].slice(-STATUS_HISTORY_LIMIT):[];
 }
 export function statusAlreadyProcessed(car,status){
- const sig=statusSignature(status);
- if(!sig)return false;
- return statusSignature(car?.lastStatus)===sig||cleanHistory(car).includes(sig);
+ // Two newly received SMS may have identical Heater/Left/Battery data.
+ // Reject only a genuinely repeated receipt ID, if one is ever supplied.
+ // The current unmarked Shortcuts clipboard workflow cannot verify recency.
+ const receiptId=typeof status?.receiptId==='string'&&/^[a-z0-9_.:-]{8,80}$/i.test(status.receiptId)?status.receiptId:null;
+ if(!receiptId)return false;
+ return car?.lastStatus?.receiptId===receiptId||
+  (Array.isArray(car?.recentReceiptIds)&&car.recentReceiptIds.includes(receiptId));
 }
 export function rememberStatusSignature(car,status){
  const entries=cleanHistory(car);
@@ -25,6 +29,10 @@ export function rememberStatusSignature(car,status){
  if(old&&!entries.includes(old))entries.push(old);
  if(current&&!entries.includes(current))entries.push(current);
  car.recentStatusSignatures=entries.slice(-STATUS_HISTORY_LIMIT);
+ const receiptIds=Array.isArray(car.recentReceiptIds)?car.recentReceiptIds.slice(-STATUS_HISTORY_LIMIT):[];
+ const old=car.lastStatus?.receiptId, id=status?.receiptId;
+ for(const token of [old,id])if(typeof token==='string'&&/^[a-z0-9_.:-]{8,80}$/i.test(token)&&!receiptIds.includes(token))receiptIds.push(token);
+ car.recentReceiptIds=receiptIds.slice(-STATUS_HISTORY_LIMIT);
 }
 export function statusIsRecent(status,now=Date.now()){
  return !!status&&status.kind==='status'&&Number.isFinite(status.at)&&Number.isFinite(now)&&
