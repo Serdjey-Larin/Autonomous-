@@ -507,3 +507,28 @@ body[data-ui-mode="dark"].garage-editor-open .dialog .garage-editor-note{color:#
 body.as-sheet-open .dialog .as-sheet-list button[data-as-select]{background:#f8fbff;border:2px solid #cfe7fb;border-radius:17px;padding:13px 12px}
 body.as-sheet-open .dialog .as-sheet-list button[data-as-select] .as-icon{color:#0b57c4}
 body.as-sheet-open .dialog #asSheetAddCar{justify-content:center;background:#eaf4ff;color:#0b57c4;border:2px solid #cfe7fb;border-radius:17px}
+
+/* v0.5.20: customer onboarding, user data management, and compact support tools. */
+#pageSettings .as-first-setup .as-main-button{margin-top:15px}
+#pageSettings .as-first-setup .as-description{margin:7px 0 11px}
+#pageSettings .as-data-card .as-data-buttons{display:grid;gap:8px;margin:12px 0}
+#pageSettings .as-data-card .as-data-buttons .as-main-button{font-style:normal;font-size:15px}
+#pageSettings .as-data-card .as-danger-action{color:#bd3448;border-top:1px solid var(--as-line);margin-top:4px}
+#pageSettings .as-support{border:0;background:transparent;margin:8px 0 0}
+#pageSettings .as-support>summary{color:var(--as-sub);font-size:12px;text-align:center;padding:13px 10px}
+#pageSettings .as-support[open]{border:2px solid var(--as-border);background:var(--as-card)}
+#pageSettings .as-support .as-advanced-inner{padding:0 12px 13px}
+body.first-master-open .dialog{background:#fff;border:2px solid #cfe7fb;color:#08366f;font-family:Exo2,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.first-master-open .dialog h2{color:#08366f;font-style:italic;font-weight:900;font-size:clamp(23px,6.6vw,29px)}
+body.first-master-open .dialog p{color:#55718f;font-size:13px;line-height:1.55}
+body.first-master-open .dialog label{color:#08366f;font-weight:800;font-size:14px}
+body.first-master-open .dialog input:not([type=checkbox]){background:#f3f9ff;color:#08366f;border:2px solid #cfe7fb;border-radius:15px;min-height:55px}
+body.first-master-open .dialog .first-master-check{display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:600;line-height:1.4;margin:16px 0}
+body.first-master-open .dialog .first-master-check input{flex:0 0 18px;width:18px;height:18px;margin:2px 0 0;accent-color:#0b57c4}
+body.first-master-open .dialog .modalbtn.strong{background:#0b57c4;font-size:16px;border-radius:15px;min-height:54px}
+body.first-master-open .dialog .dialog-close{background:#e5f2ff;color:#0b57c4}
+body.first-master-open .dialog .first-master-hint{margin-top:14px;color:#6b7e92;font-size:11px}
+body[data-ui-mode="dark"].first-master-open .dialog{background:#0c2b50;border-color:#285986;color:#e4f2ff}
+body[data-ui-mode="dark"].first-master-open .dialog h2,body[data-ui-mode="dark"].first-master-open .dialog label{color:#e4f2ff}
+body[data-ui-mode="dark"].first-master-open .dialog p{color:#b4cfe6}
+body[data-ui-mode="dark"].first-master-open .dialog input:not([type=checkbox]){background:#123862;color:#e4f2ff;border-color:#285986}

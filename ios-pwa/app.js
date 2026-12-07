@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.19';
+const APP_VERSION='0.5.20';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -193,7 +193,7 @@ function toast(message){const t=$('toast');t.textContent=message;t.classList.add
 function log(action,note='',car=activeCar()){data.history.unshift({at:Date.now(),car:car?.name||'Не выбран',action,note});data.history=data.history.slice(0,150);persist();}
 function nav(page){for(const p of document.querySelectorAll('.page'))p.classList.toggle('active',p.id==='page'+page);for(const b of document.querySelectorAll('.navitem'))b.classList.toggle('active',b.dataset.page===page);window.scrollTo(0,0);if(page==='Cars')renderCars();if(page==='History')renderHistory();if(page==='Settings')renderSettings();if(page==='Home')renderHome();}
 function openModal(html){$('dialogBody').innerHTML=html;$('modalBackdrop').hidden=false;document.body.style.overflow='hidden';}
-function closeModal(){$('modalBackdrop').hidden=true;document.body.style.overflow='';document.body.classList.remove('as-sheet-open','admin-compact-open','garage-editor-open');}
+function closeModal(){$('modalBackdrop').hidden=true;document.body.style.overflow='';document.body.classList.remove('as-sheet-open','admin-compact-open','garage-editor-open','first-master-open');}
 function ask(title,body,yesLabel,yesAction){openModal(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="dialog-actions"><button class="modalbtn" id="askNo">Отмена</button><button class="modalbtn danger" id="askYes">${esc(yesLabel)}</button></div>`);$('askNo').onclick=closeModal;$('askYes').onclick=()=>{closeModal();yesAction()};}
 
 function loadDirectSettings(){
@@ -665,6 +665,38 @@ function adminUserCommand(type){
  if(type==='delete')showAdminCopyModal('Удалить пользователя','Укажи номер, который нужно исключить. Требуются права мастера.',commandDel,true,'phone',true);
  if(type==='master')showAdminCopyModal('Передать мастер-номер','Внимание: команда меняет основной управляющий номер. Сверь инструкцию к установленной прошивке перед отправкой.',commandMaster,true,'phone',true);
 }
+function registerFirstMaster(){
+ const car=activeCar();
+ if(!car){editCar(null);toast('Сначала добавь автомобиль и SIM-карту модуля.');return;}
+ if(directSettings.mode!=='direct'){
+  toast('Для первого подключения выбери обычные SMS в сервисных настройках.');return;
+ }
+ if(!validPhone(selectedDirectNumber(car))){
+  editCar(car.id);toast('Сначала введи номер SIM-карты модуля.');return;
+ }
+ openModal('<h2>Регистрация мастер-номера</h2>'+
+  '<p>Только для нового GSM START, в котором ещё нет мастер-номера. Номер ниже должен совпадать с номером SIM, с которой iPhone отправит SMS.</p>'+
+  '<label for="firstMasterPhone">Твой номер телефона</label>'+
+  '<input id="firstMasterPhone" type="tel" inputmode="tel" autocomplete="off" spellcheck="false" maxlength="24" placeholder="+79991234567">'+
+  '<label class="first-master-check"><input id="firstMasterConfirm" type="checkbox"> Подтверждаю, что мастер-номер в этом модуле ещё не зарегистрирован.</label>'+
+  '<button id="firstMasterPrepare" class="modalbtn strong full" type="button">Открыть SMS для регистрации</button>'+
+  '<p class="first-master-hint">iPhone откроет «Сообщения» с командой ACCLIM. Проверь номер SIM модуля и отправь SMS самостоятельно. Приложение не подтверждает регистрацию — дождись ответа модуля.</p>');
+ document.body.classList.add('first-master-open');
+ $('firstMasterPrepare').onclick=()=>{
+  const number=normalizePhone($('firstMasterPhone').value);
+  if(!validPhone(number)){toast('Укажи свой номер в формате +79991234567');return;}
+  if(!$('firstMasterConfirm').checked){toast('Подтверди, что мастер-номер ещё не зарегистрирован.');return;}
+  if(activeCar()?.id!==car.id||!validPhone(selectedDirectNumber(car))){toast('Проверь выбранный автомобиль и номер модуля.');return;}
+  try{
+   const command=commandMaster(number);
+   if(!isAllowedSms(command))throw Error('Недопустимая SMS-команда');
+   const goUrl=nativeAdminSmsUrl(command,selectedDirectNumber(car));
+   log('Первичная регистрация: SMS подготовлена','Слот '+car.slot+' · отправка не подтверждена',car);
+   closeModal();
+   window.location.href=goUrl;
+  }catch(error){toast(error.message||'Не удалось открыть «Сообщения».');}
+ };
+}
 function showSettingsInfo(title,description){
  openModal('<h2>'+esc(title)+'</h2><p>'+esc(description)+'</p><button class="modalbtn full" type="button" id="asDismissInfo">Закрыть</button>');
  $('asDismissInfo').onclick=closeModal;
@@ -939,7 +971,7 @@ function showReplyImportModal(){
 }
 
 async function exportData(){const output=JSON.stringify(data,null,2);const blob=new Blob([output],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LARIN-GSM-START-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Сохрани резервную копию в «Файлы»');}
-async function importData(file){if(file.size>200000){toast('Файл слишком большой');return;}try{const content=await file.text();const parsed=normalizedData(JSON.parse(content));if(!parsed||!Array.isArray(parsed.cars)){toast('Неподдерживаемый файл');return;}ask('Восстановить настройки?','Все текущие автомобили и история на этом iPhone будут заменены данными из файла.', 'Восстановить',()=>{data=parsed;directSettings={mode:'shortcuts',numbers:{}};saveDirectSettings();persist();renderSettings();renderHome();toast('Данные восстановлены. Прямые номера нужно ввести заново.');});}catch(e){toast('Не удалось прочитать файл JSON');}}
+async function importData(file){if(file.size>200000){toast('Файл слишком большой');return;}try{const content=await file.text();const parsed=normalizedData(JSON.parse(content));if(!parsed||!Array.isArray(parsed.cars)){toast('Неподдерживаемый файл');return;}ask('Восстановить настройки?','Все текущие автомобили и история на этом iPhone будут заменены данными из файла.', 'Восстановить',()=>{data=parsed;directSettings={mode:'direct',numbers:{}};saveDirectSettings();persist();renderSettings();renderHome();toast('Данные восстановлены. Номера SIM-карт необходимо ввести заново.');});}catch(e){toast('Не удалось прочитать файл JSON');}}
 function registerEvents(){
  $('statusEntryUpdate').onclick=statusEntryUpdateClick;
  $('checkUpdate').onclick=()=>latestVersion?installUpdate():checkUpdates(false);
@@ -973,8 +1005,8 @@ function registerEvents(){
  };
  document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));
  $('menuSettings').onclick=()=>nav('Settings');$('garageBack').onclick=()=>nav('Home');
- $('openCarsFromSettings').onclick=()=>nav('Cars');
  $('openHistoryFromSettings').onclick=()=>nav('History');
+ $('settingsRegisterMaster').onclick=registerFirstMaster;
  $('settingsEditCar').onclick=()=>{const c=activeCar();if(c)editCar(c.id);else editCar(null);};
  $('settingsChooseCar').onclick=openCarsSheet;
  $('settingsAddCar').onclick=()=>editCar(null);

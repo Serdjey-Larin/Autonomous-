@@ -206,7 +206,6 @@ test('Android-style home keeps all safety-critical SMS actions and old clipboard
  assert.match(index,/data-duration="60"/);
  assert.match(index,/data-duration="90"/);
  assert.match(index,/data-duration="120"/);
- assert.match(index,/id="openCarsFromSettings"/);
  assert.match(index,/id="openHistoryFromSettings"/);
  const tabs=[...index.matchAll(/class="navitem(?: active)?" data-page="([^"]+)"/g)].map(x=>x[1]);
  assert.deepEqual(tabs,['Home','Settings']);
@@ -298,7 +297,7 @@ test('Home-screen logo is dot-free in new apple-touch-icon and PWA manifest',()=
 });
 
 test('Android-style Settings renders core cards and keeps all previous operational IDs',()=>{
- for(const id of ['pageSettings','settingsCarName','settingsSimNumber','settingsEditCar','settingsChooseCar','settingsAddCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsImportReply','settingsBalanceValue','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd','settingsPrivacy','settingsAdvanced','checkUpdate','appVersion','modeDirect','modeShortcuts','directConsent','saveDirect','exportData','importData','clearAllData']){
+ for(const id of ['pageSettings','settingsCarName','settingsSimNumber','settingsEditCar','settingsChooseCar','settingsAddCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsImportReply','settingsBalanceValue','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd','settingsPrivacy','settingsRegisterMaster','settingsAdvanced','checkUpdate','appVersion','modeDirect','modeShortcuts','directConsent','saveDirect','exportData','importData','clearAllData']){
   assert.match(index,new RegExp('id="'+id+'"'),'Missing '+id);
  }
  for(const heading of ['Автомобиль и SIM-карта','Разрешённые номера','Баланс SIM-карты','Оформление','Информация']){
@@ -596,4 +595,33 @@ test('Car and SIM Settings shows only selected car and module SIM number',()=>{
  assert.match(app,/\$\('settingsCarName'\)\.textContent=/);
  assert.match(app,/\$\('settingsSimNumber'\)\.textContent=/);
  assert.doesNotMatch(app,/\$\('settingsMyNumber'\)/);
+});
+
+test('Simplified Settings keeps useful data tools and isolates service diagnostics',()=>{
+ const settings=index.split('id="pageSettings"')[1].split('</main>')[0];
+ assert.match(settings,/id="as-first-setup-title"/);
+ assert.match(settings,/id="settingsRegisterMaster"/);
+ assert.match(settings,/id="as-data-title"/);
+ for(const id of ['exportData','importData','fileImport','clearAllData','openHistoryFromSettings','modeShortcuts','modeDirect','directConsent','saveDirect','removeDirect','linkDiagnostic','settingsAdvanced'])assert.match(settings,new RegExp('id="'+id+'"'));
+ assert.doesNotMatch(settings,/Дополнительно · SMS, диагностика и резервные копии/);
+ assert.doesNotMatch(settings,/webapp:\/\/jovial-bubblegum/);
+ assert.doesNotMatch(settings,/id="openCarsFromSettings"/);
+ assert.match(settings,/Резервная копия не содержит номера SIM-карт/);
+ assert.match(settings,/Сервисные настройки · для поддержки/);
+});
+test('Initial master registration opens user-confirmed native SMS without storing their number',()=>{
+ const fn=app.split('function registerFirstMaster(){')[1].split('function showSettingsInfo(')[0];
+ assert.ok(fn);
+ assert.match(fn,/const car=activeCar\(\)/);
+ assert.match(fn,/validPhone\(selectedDirectNumber\(car\)\)/);
+ assert.match(fn,/id="firstMasterPhone"/);
+ assert.match(fn,/id="firstMasterConfirm"/);
+ assert.match(fn,/\$\('firstMasterConfirm'\)\.checked/);
+ assert.match(fn,/commandMaster\(number\)/);
+ assert.match(fn,/isAllowedSms\(command\)/);
+ assert.match(fn,/nativeAdminSmsUrl\(command,selectedDirectNumber\(car\)\)/);
+ assert.match(fn,/window\.location\.href=goUrl/);
+ assert.doesNotMatch(fn,/localStorage\.setItem|directSettings\.numbers\[.*\]=number|fetch\(/);
+ assert.match(app,/\$\('settingsRegisterMaster'\)\.onclick=registerFirstMaster/);
+ assert.match(app,/data=parsed;directSettings=\{mode:'direct',numbers:\{\}\}/);
 });

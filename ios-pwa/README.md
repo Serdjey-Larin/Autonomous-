@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.19
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.20
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Customer onboarding and simplified Settings (v0.5.20)
+- Added "Первое подключение" customer card for a new unregistered GSM module. The customer buys/activates their own SIM, adds the car with module SIM number, enters the **sender iPhone's** number, confirms this is an unregistered module, and manually sends the validated `ACCLIM:+phone` via native Messages. The app does not access incoming SMS, verify registration, or send messages automatically. Existing authorized module-side firmware checks still govern permissions.
+- Removed the lengthy customer-facing "Дополнительно · SMS, диагностика и резервные копии" content. Moved backup/export/import, history and local-data reset into the normal compact "Данные приложения" card. Documented that backups exclude SIM phone numbers and these must be entered again on restore.
+- Retained legacy Apple Shortcuts transport switch and IMEI/link diagnostics in one collapsed "Сервисные настройки · для поддержки" section; obsolete experimental deep-link instructions and duplicate car shortcuts removed.
+- Restoring a backup now returns to ordinary direct SMS mode with no stored module number until reentered; previous behavior silently forced Shortcuts mode. No change to firmware, active module registrations, or SMS sending permissions.
 
 ## Streamlined car and SIM settings (v0.5.19)
 - Removed the redundant "Ваш номер / Не сохраняется" detail row from Settings > Автомобиль и SIM-карта; only the selected vehicle name and GSM module SIM number remain.

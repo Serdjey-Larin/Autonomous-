@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-v049-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-v049-192.png">
-<link rel="stylesheet" href="./styles.css?v=0519">
+<link rel="stylesheet" href="./styles.css?v=0520">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -147,6 +147,13 @@
   <button class="as-plain-action" id="settingsAddCar" type="button">Добавить автомобиль</button>
   <button class="as-plain-action as-delete-label" id="settingsDeleteCar" type="button">Удалить этот автомобиль</button>
  </section>
+ <section class="as-card as-first-setup" aria-labelledby="as-first-setup-title">
+  <h2 id="as-first-setup-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-shield"/></svg>Первое подключение</h2>
+  <p class="as-description">Установи и активируй свою SIM-карту в GSM START. Добавь автомобиль и укажи номер SIM-карты модуля.</p>
+  <p class="as-description">Если модуль новый и мастер ещё не зарегистрирован, отправь SMS со своего iPhone, чтобы зарегистрировать номер управления.</p>
+  <button id="settingsRegisterMaster" class="as-main-button" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-shield"/></svg>Зарегистрировать свой номер</button>
+  <p class="as-help">Только для первоначальной настройки. На уже настроенном модуле действует проверка прав мастера. Приложение само SMS не отправляет.</p>
+ </section>
  <section class="as-card" aria-labelledby="as-users-title">
   <h2 id="as-users-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-users"/></svg>Разрешённые номера</h2>
   <div class="as-menu">
@@ -188,52 +195,53 @@
   <p class="as-description">Поддержка: <a href="mailto:larin-cold@yandex.ru">larin-cold@yandex.ru</a></p>
   <div class="as-update-area"><div class="card settings-card">
    <h3>Обновление приложения</h3>
-   <p>Текущая версия: <strong id="appVersion">0.5.19</strong></p>
+   <p>Текущая версия: <strong id="appVersion">0.5.20</strong></p>
    <button id="checkUpdate" class="widebutton primary" type="button">Проверить обновления</button>
    <p id="updateStatus" role="status" aria-live="polite">Проверка обновлений требует интернета. Автомобили сохраняются.</p>
   </div></div>
  </section>
- <details class="as-advanced" id="settingsAdvanced">
-   <summary>Дополнительно · SMS, диагностика и резервные копии</summary>
-   <div class="as-advanced-inner">  <div class="card settings-card android-settings-links"><h3>Мои автомобили и история</h3><div class="button-row"><button id="openCarsFromSettings" class="pill" type="button">Автомобили</button><button id="openHistoryFromSettings" class="pill" type="button">История SMS</button></div></div>
-  <div class="card settings-card"><h3>Как установить PWA</h3><p>Первоначально нужен интернет: открой страницу в Safari → «Поделиться» → «На экран Домой» → «Добавить». После первого открытия проверь, что интерфейс запускается без Wi-Fi и мобильных данных. Телефонная GSM-сеть для SMS и звонков должна оставаться доступна.</p><p>Для обычной установки Apple «Команды» не требуются. Номер GSM START вводится прямо при добавлении автомобиля. Сначала проверь STATUS, затем START / STOP или звонок.</p></div>
-  <div class="card settings-card">
-   <h3>Как открывать SMS</h3>
-   <p id="modeStatus">Обычные SMS без Apple «Команд».</p>
-   <div class="button-row">
-    <button id="modeShortcuts" class="pill" type="button">Через «Команды»</button>
-    <button id="modeDirect" class="pill chosen" type="button">Сразу в «Сообщения»</button>
+ <section class="as-card as-data-card" aria-labelledby="as-data-title">
+  <h2 id="as-data-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-code"/></svg>Данные приложения</h2>
+  <p class="as-description">Автомобили и история сохраняются на этом iPhone.</p>
+  <div class="as-data-buttons">
+   <button id="exportData" class="as-main-button as-secondary" type="button">Сохранить резервную копию</button>
+   <button id="importData" class="as-main-button as-secondary" type="button">Восстановить из копии</button>
+   <input id="fileImport" type="file" accept="application/json,.json" hidden>
+  </div>
+  <p class="as-help">Резервная копия не содержит номера SIM-карт. После восстановления их нужно ввести заново.</p>
+  <button id="openHistoryFromSettings" class="as-plain-action" type="button">История запросов</button>
+  <button id="clearAllData" class="as-plain-action as-danger-action" type="button">Удалить локальные настройки</button>
+ </section>
+ <details class="as-advanced as-support" id="settingsAdvanced">
+  <summary>Сервисные настройки · для поддержки</summary>
+  <div class="as-advanced-inner">
+   <div class="card settings-card">
+    <h3>Способ отправки SMS</h3>
+    <p id="modeStatus">Обычные SMS без Apple «Команд».</p>
+    <div class="button-row">
+     <button id="modeShortcuts" class="pill" type="button">Apple «Команды»</button>
+     <button id="modeDirect" class="pill chosen" type="button">Обычные SMS</button>
+    </div>
+    <div id="directConfig" hidden>
+     <p id="directNumberCar"></p>
+     <label for="directNumber">Номер SIM-карты GSM START</label>
+     <input id="directNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="+79991234567">
+     <p class="hint">Номер хранится на этом iPhone и доступен коду сайта при обновлениях. Перед отправкой всегда проверяй получателя и текст SMS.</p>
+     <label class="direct-consent"><input id="directConsent" type="checkbox"> Понимаю риск локального хранения номера и буду проверять SMS.</label>
+     <button id="saveDirect" class="widebutton primary" type="button">Сохранить номер</button>
+     <button id="removeDirect" class="widebutton secondary" type="button">Удалить номер</button>
+    </div>
+    <p class="hint">Этот раздел нужен только для старого способа через Apple «Команды» или помощи поддержки.</p>
    </div>
-   <div id="directConfig" hidden>
-    <p id="directNumberCar"></p>
-    <label for="directNumber">Номер SIM-карты GSM START</label>
-    <input id="directNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="+79991234567">
-    <p class="hint">Экспериментальный режим: SMS открывается напрямую, без «Команд». iOS может не заполнить текст автоматически — перед отправкой проверь получателя и SMS.</p>
-    <p class="hint">Номер сохраняется в памяти этого приложения на iPhone, но его сможет прочитать код сайта при следующем обновлении. Такой режим менее защищён, чем Apple «Команды». Номер не включён в экспорт настроек.</p>
-    <label class="direct-consent"><input id="directConsent" type="checkbox"> Понимаю риск и буду проверять номер и текст перед отправкой.</label>
-    <button id="saveDirect" class="widebutton primary" type="button">Сохранить номер и включить прямые SMS</button>
-    <button id="removeDirect" class="widebutton secondary" type="button">Удалить сохранённый номер</button>
+   <div class="card settings-card">
+    <h3>Диагностика</h3>
+    <div class="button-row"><button class="pill" type="button" data-action="IMEI">Узнать IMEI модуля</button></div>
+    <p id="linkDiagnostic" style="white-space:pre-line">Ещё не проверено</p>
+    <p class="hint">Информация о передаче ответов STATUS. Подтверждение отправителя SMS приложением не выполняется.</p>
    </div>
   </div>
-  <div class="card settings-card">
-   <h3>Получение ответа STATUS</h3>
-   <p>iPhone не разрешает сайту напрямую читать входящие SMS. Когда придёт ответ, скопируй текст в «Сообщениях», вернись в GSM START и нажми <b>«Из буфера SMS»</b>. Для BALANCE и других ответов используй кнопку «Вставить ответ GSM START» ниже. На запрос iOS нажми «Вставить».</p>
-   <p>Можно создать автоматизацию Apple «Команды»: при получении сообщения <b>от контакта SIM-карты GSM START</b>, содержащего <code>Heater:</code>, выполнить <b>«Копировать в буфер обмена»</b> с переменной <b>«Входные данные команды» → «Содержимое сообщения»</b>. Включить «Запускать немедленно». Тогда копирование будет происходить автоматически, а обновление статуса — одним нажатием.</p>
-   <p>Это экспериментальный локальный способ. Новое SMS может заменить скопированный текст. Сообщение и отправитель не проверяются приложением криптографически: перед использованием проверь, от какого номера пришёл ответ.</p><p><b>Эксперимент: передача ответа ссылкой без буфера.</b> В автоматизации входящего SMS от GSM START настрой действие «URL» со строкой <code>webapp://jovial-bubblegum-c3d76c.netlify.app/#gsm-slot=1&amp;gsm-status=</code>, добавь к ней URL-кодированный текст входящего SMS и действие «Открыть URL». Для другого автомобиля измени номер слота. Это неофициальная схема открытия установленной PWA: на некоторых версиях iOS не работает, особенно при заблокированном экране. Если откроется Safari вместо GSM START, данные в установленном приложении не обновятся.</p>
-  </div>
-  <div class="card settings-card"><h3>Диагностика передачи STATUS</h3>
-   <p>Проверяем, передаёт ли iOS текст SMS при открытии GSM START через Apple «Команды». Диагностика сохраняется только на этом iPhone; SMS и номер отправителя не записываются.</p>
-   <p id="linkDiagnostic" style="white-space:pre-line">Ещё не проверено</p>
-   <p class="hint">Если приложение открылось без параметров STATUS, кнопка «Из буфера SMS» остаётся рабочим резервным способом. iOS может запрещать автоматическое чтение буфера.</p>
-  </div>
-  <div class="card settings-card"><h3>Локальный SMS-контроллер</h3><p>Отправку SMS и GSM-звонков выполняет установленная на iPhone Apple «Команда» <b>LARIN GSM</b>. Веб-приложение передаёт только слот и код действия, например <code>1|S</code> или <code>1|C</code>. В режиме «Команды» сайт не хранит номер модуля. В дополнительном режиме «Прямое SMS» номер сохраняется локально в PWA и доступен её JavaScript-коду.</p><a class="plainlink" href="./SHORTCUTS_SETUP.html">Настроить безопасный SMS-контроллер →</a><p>Отправку опасных команд подтверждай непосредственно на iPhone. Данные и номера не синхронизируются с сервером.</p></div>
-  <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
-  <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
-  <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.5.19<br>На основе Android-протокола GSM START</div>
-</div>
  </details>
- <div class="as-version">LARIN COLD GSM START · iPhone 0.5.19</div>
+ <div class="as-version">LARIN COLD GSM START · iPhone 0.5.20</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home" type="button"><span aria-hidden="true">⏻</span><small>Управление</small></button><button class="navitem" data-page="Settings" type="button"><span aria-hidden="true">⚙</span><small>Настройки</small></button></nav>
@@ -259,5 +267,5 @@
   </div>
  </div>
 </div>
-<script type="module" src="./app.js?v=0519"></script>
+<script type="module" src="./app.js?v=0520"></script>
 </body></html>
