@@ -229,9 +229,14 @@ function requireCar(){
 // Android parity: built-in commands and recipients, but iOS must ask the user to
 // send the SMS in Messages. Never represent a draft or an outgoing call as success.
 function recordPreparedAction(car,cmd){
- car.requested=cmd;
- car.requestedAt=Date.now();
- if(cmd==='START'||cmd==='STOP'||cmd==='CALL')car.estimateUntil=null;
+ // Balance, STATUS and diagnostics do not change heater output or invalidate
+ // the last available heater state. Only heater-affecting drafts need a fresh STATUS.
+ const affectsHeater=cmd==='START'||cmd==='STOP'||cmd==='CALL'||cmd.startsWith('TIME:');
+ if(affectsHeater){
+  car.requested=cmd;
+  car.requestedAt=Date.now();
+  car.estimateUntil=null;
+ }
  persist();renderHome();
 }
 function showSmsComposer(car,cmd){
@@ -337,7 +342,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  $('timeRemaining').textContent=`${String(Math.floor(shown/60)).padStart(2,'0')}:${String(shown%60).padStart(2,'0')}`;
  $('ringTotal').textContent='из '+d+' мин';
  const timedOut=!!c?.lastStatus?.on&&shown===0;
- $('ringStatusLabel').textContent=!c?'НЕТ АВТО':!c.lastStatus?'НЕТ ДАННЫХ':timedOut?'ВРЕМЯ ИСТЕКЛО':shown>0?'ОСТАЛОСЬ':'ВЫКЛЮЧЕН';
+ $('ringStatusLabel').textContent=!c?'НЕТ АВТО':c.requested?'ЖДЁМ STATUS':!c.lastStatus?'НЕТ ДАННЫХ':timedOut?'ВРЕМЯ ИСТЕКЛО':shown>0?'ОСТАЛОСЬ':'ВЫКЛЮЧЕН';
  const percent=sec?Math.min(100,Math.max(0,(sec/(d*60))*100)):0;
  $('progressRing').style.setProperty('--progress',percent.toFixed(2));
  // Identical progress for the emerald rounded arc and its subtle inner shine.
@@ -357,7 +362,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
    const s=c.lastStatus;
    const isAfterAction=c.requestedAt&&c.requestedAt>s.at;
    if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning=s.source==='shortcut_link_unverified'?'STATUS передан из Apple «Команд». Отправитель не проверен.':'Данные вставлены из SMS. Время получения и отправитель не проверены приложением; для актуальной проверки запрашивай новый STATUS.';}
-   else{text=`Запрошена команда ${c.requested} · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
+   else{text=`Команда ${c.requested} подготовлена · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
  }else if(c?.requested&&linked){text=`${c.requested} · ${c.requested==='CALL'?'звонок':'SMS'} подготовлено`;warning='Факт отправки и выполнение не проверены. Запроси новый STATUS.';}
  if(c?.lastStatus&&!fresh&&!c.requested&&linked){
    text='Данные от '+dateLabel(c.lastStatus.at)+' устарели · обновите состояние';

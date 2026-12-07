@@ -409,3 +409,11 @@ test('Android admin parity: privileged commands show recipient-only Messages lin
  assert.match(app,/Команда сформирована вручную/);
  assert.doesNotMatch(app,/Автоматическая отправка административной SMS выполнена/);
 });
+
+
+test('Android parity: BALANCE and IMEI drafts do not invalidate a previously received heater STATUS',()=>{
+ assert.match(app,/const affectsHeater=cmd==='START'\|\|cmd==='STOP'\|\|cmd==='CALL'\|\|cmd\.startsWith\('TIME:'\)/);
+ assert.match(app,/if\(affectsHeater\)\{/);
+ assert.match(app,/c\.requested\?'ЖДЁМ STATUS'/);
+ assert.match(app,/Команда \$\{c\.requested\} подготовлена/);
+});
