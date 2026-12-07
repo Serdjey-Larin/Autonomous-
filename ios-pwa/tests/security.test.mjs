@@ -59,7 +59,7 @@ test('Status-from-clipboard reads only via explicit user tap and marks source un
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
  assert.match(app,/source:'clipboard_manual'/);
  assert.match(app,/Отправитель не проверен/);
- assert.match(app,/\$\('readStatusClipboard'\)\.onclick=\(\)=>readStatusClipboard\(\)\.then/);
+ assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
 });
 
 test('Shortcuts deep link imports STATUS from URL fragment only, not request query',()=>{
@@ -298,10 +298,10 @@ test('Home-screen logo is dot-free in new apple-touch-icon and PWA manifest',()=
 });
 
 test('Android-style Settings renders core cards and keeps all previous operational IDs',()=>{
- for(const id of ['pageSettings','settingsCarName','settingsSimNumber','settingsMyNumber','settingsEditCar','settingsChooseCar','settingsAddCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsReceiveMode','settingsLastStatus','settingsLastStatusTime','readStatusClipboard','settingsNotifications','settingsBatteryInfo','settingsSound','settingsBalanceValue','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd','settingsPrivacy','settingsAdvanced','checkUpdate','appVersion','modeDirect','modeShortcuts','directConsent','saveDirect','exportData','importData','clearAllData']){
+ for(const id of ['pageSettings','settingsCarName','settingsSimNumber','settingsMyNumber','settingsEditCar','settingsChooseCar','settingsAddCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsImportReply','settingsBalanceValue','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd','settingsPrivacy','settingsAdvanced','checkUpdate','appVersion','modeDirect','modeShortcuts','directConsent','saveDirect','exportData','importData','clearAllData']){
   assert.match(index,new RegExp('id="'+id+'"'),'Missing '+id);
  }
- for(const heading of ['Автомобиль и SIM-карта','Разрешённые номера','Ответы модуля и уведомления','Баланс SIM-карты','Оформление','Информация']){
+ for(const heading of ['Автомобиль и SIM-карта','Разрешённые номера','Баланс SIM-карты','Оформление','Информация']){
   assert.ok(index.includes(heading),'Missing section '+heading);
  }
  const tabs=[...index.matchAll(/class="navitem(?: active)?" data-page="([^"]+)"/g)].map(x=>x[1]);
@@ -324,13 +324,16 @@ test('Settings car sheet and admin SMS commands are attached safely',()=>{
  assert.match(app,/data\.cars=data\.cars\.filter/);
 });
 test('Settings cannot fake Android SMS permissions, balance or notification support',()=>{
- assert.match(index,/Новые SMS не читаются PWA автоматически/);
- assert.match(index,/Время и отправитель вставленного ответа не проверяются/);
- assert.match(index,/Фоновые уведомления не подтверждены/);
+ assert.doesNotMatch(index,/Ответы модуля и уведомления|id="settingsNotifications"|id="settingsBatteryInfo"|id="settingsSound"/);
+ assert.doesNotMatch(index,/id="settingsReceiveMode"|id="settingsLastStatus"|id="settingsLastStatusTime"|id="readStatusClipboard"/);
+ assert.match(index,/id="settingsImportReply"/);
+ assert.match(index,/id="statusEntryUpdate"/);
  assert.match(app,/\$\('settingsBalanceValue'\)\.textContent=Number\.isFinite\(c\?\.balanceRub\)/);
  assert.match(app,/\$\('settingsMyNumber'\)\.textContent='Не сохраняется'/);
  assert.doesNotMatch(index,/3 из 3/);
- assert.match(app,/\$\('settingsLastStatus'\)\.textContent=status&&status\.kind==='status'/);
+ assert.doesNotMatch(app,/\$\('settingsLastStatus'\)\.textContent/);
+ assert.match(app,/function showReplyImportModal\(\)/);
+ assert.match(app,/function statusEntryUpdateClick\(\)/);
  assert.match(app,/renderSettingsAndroid\(\)/);
 });
 test('Theme choices persist locally and follow iPhone appearance without disturbing SMS',()=>{
@@ -477,4 +480,17 @@ test('Home STATUS launches Messages immediately with selected GSM module, no PWA
  assert.match(action,/prepareCommand\('STATUS'\)/); // protected transport fallback
  assert.match(app,/\$\('homeBalance'\)\.onclick=openHomeBalanceSms/);
  assert.match(app,/function selectDurationAndSend\(minutes\)/);
+});
+
+test('iPhone Settings omits nonfunctional replies and notifications panel but keeps STATUS import',()=>{
+ assert.doesNotMatch(index,/Ответы модуля и уведомления|as-responses-title/);
+ for(const id of ['settingsNotifications','settingsBatteryInfo','settingsSound','settingsReceiveMode','settingsLastStatus','settingsLastStatusTime','readStatusClipboard']){
+  assert.equal(index.includes('id="'+id+'"'),false,'Removed '+id);
+  assert.equal(app.includes("$('"+id+"')"),false,'Stale JS binding '+id);
+ }
+ assert.match(index,/id="settingsImportReply"/);
+ assert.match(app,/\$\('settingsImportReply'\)\.onclick=showReplyImportModal/);
+ assert.match(index,/id="statusEntryUpdate"/);
+ assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.match(app,/function acceptManualReply\(car,raw\)/);
 });

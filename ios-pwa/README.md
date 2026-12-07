@@ -1,7 +1,12 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.13
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.14
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Simplified iPhone Settings (v0.5.14)
+- Removed the entire "Ответы модуля и уведомления" Settings card, including inactive iOS notification, background and sound controls and the redundant standalone clipboard STATUS button.
+- Kept the actual STATUS import flow: after sending a STATUS SMS the return-to-app prompt can read a copied reply; Settings > Balance > "Вставить ответ GSM START" can still process manually pasted STATUS, balance and OK/error replies.
+- Underlying protocol parsing, local history, heater countdown, SMS links and saved vehicles remain intact. No native iOS SMS permissions or notifications are implied.
 
 ## Direct allowed-number SMS actions (v0.5.13)
 - Settings > Allowed numbers > List users directly opens a Messages draft for `ACCLIMLIST` using the selected module's validated local SIM number, with no intermediate PWA dialog.
