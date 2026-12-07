@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.4.2';
+const APP_VERSION='0.4.3';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -240,7 +240,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  if(fresh&&linked){
    const s=c.lastStatus;
    const isAfterAction=c.requestedAt&&c.requestedAt>s.at;
-   if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning=s.source==='shortcut_link_unverified'?'STATUS передан из Apple «Команд». Отправитель не проверен приложением.':'Ответ STATUS вставлен вручную и не проверен по номеру отправителя.';}
+   if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning=s.source==='shortcut_link_unverified'?'STATUS передан из Apple «Команд». Отправитель не проверен.':'Данные вставлены из SMS. Время получения и отправитель не проверены приложением; для актуальной проверки запрашивай новый STATUS.';}
    else{text=`Запрошена команда ${c.requested} · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
  }else if(c?.requested&&linked){text=`${c.requested} · ${c.requested==='CALL'?'звонок':'SMS'} отмечено пользователем`;warning='Новый STATUS ещё не введён. Действие не подтверждает выполнение.';}
  if(c?.lastStatus&&!fresh&&!c.requested&&linked){
@@ -250,7 +250,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  if(c?.lastDuplicateAttemptAt&&(!c?.lastStatus||c.lastDuplicateAttemptAt>c.lastStatus.at)&&linked){
    state.className='state';
    text='Повтор STATUS · проверь SMS';
-   warning='Этот ответ уже обрабатывался. Время последней проверки не обновлено; совпадающие реальные ответы также считаются повтором.';
+   warning='Метка получения SMS уже использовалась. Совпадающие показания сами по себе не считаются повтором.';
  }
  if(!c){text='Добавьте автомобиль';warning='Сначала настрой локальный слот GSM START.';}
  $('stateText').textContent=text;$('warningText').textContent=warning;
@@ -482,7 +482,7 @@ async function readStatusClipboard(){
   log('STATUS вставлен из буфера обмена','Введён пользователем. Отправитель не проверен.',c);
   persist();renderHome();
   hideStatusPasteFallback();
-  toast('STATUS обновлён из SMS. Номер отправителя не проверен.');
+  toast('STATUS принят из буфера SMS. Время получения не проверено.');
   return true;
  }catch(_){
   toast('iOS не разрешила автоматическую вставку. Используй поле ниже.');
