@@ -59,7 +59,7 @@ test('Status-from-clipboard reads only via explicit user tap and marks source un
 });
 
 test('Shortcuts deep link imports STATUS from URL fragment only, not request query',()=>{
- assert.match(app,/function importStatusFromLink\(\)/);
+ assert.match(app,/function importStatusFromLink\(trigger='open'\)/);
  assert.match(app,/location\.hash/);
  assert.match(app,/new URLSearchParams\(hash\.slice\(1\)\)/);
  assert.match(app,/source:'shortcut_link_unverified'/);
