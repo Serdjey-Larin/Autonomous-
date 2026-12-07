@@ -99,7 +99,7 @@ test('Single STATUS action locks all controls on launch but unlocks for emergenc
  assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
  const tap=app.split('function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
  assert.ok(tap.indexOf('hideStatusEntryGate()')>=0);
- assert.ok(tap.indexOf('readStatusClipboard()')<tap.indexOf('hideStatusEntryGate()'));
+ assert.ok(tap.indexOf('hideStatusEntryGate()')<tap.indexOf('readStatusClipboard().then'));
  assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
  assert.match(app,/document\.addEventListener\('visibilitychange',/);
  assert.match(index,/type="button" id="statusEntryUpdate"/);
@@ -115,7 +115,7 @@ test('STATUS overlay appears only following outbound SMS request, not on normal 
  assert.match(app,/const pending=getSmsResponseExpected\(\);\s*if\(!pending\)return/);
  assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
  assert.match(app,/if\(appBackgroundSince&&Date\.now\(\)-lastStatusGateClick>30000&&getSmsResponseExpected\(\)\)showStatusEntryGate\(\)/);
- assert.match(app,/async function statusEntryUpdateClick\(\)\{\s*const pending=getSmsResponseExpected\(\)/);
+ assert.match(app,/function statusEntryUpdateClick\(\)\{\s*\/\/ Restore the flow proven on the iPhone in v0\.3\.9/);
  assert.match(app,/clearSmsResponseExpected\(\);\s*log\('STATUS вставлен из буфера обмена'/);
  assert.match(index,/После отправки SMS дождись ответного сообщения GSM START/);
  assert.match(index,/id="statusEntryUpdate"/);
@@ -148,10 +148,12 @@ test('Manual STATUS form is removed while single-tap clipboard import and errors
  assert.match(app,/source:'clipboard_manual'/);
 });
 
-test('Single green STATUS button reads clipboard before closing entry screen; inline fallback has no submit modal',()=>{
- const tap=app.split('async function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
- assert.ok(tap.indexOf('const handled=await readStatusClipboard()')>=0);
- assert.ok(tap.indexOf('const handled=await readStatusClipboard()')<tap.indexOf('hideStatusEntryGate()'));
+test('Single green STATUS button restores v0.3.9 gesture order and retains the inline fallback',()=>{
+ const tap=app.split('function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
+ assert.ok(tap.indexOf('readStatusClipboard().then')>=0);
+ assert.ok(tap.indexOf('hideStatusEntryGate()')<tap.indexOf('readStatusClipboard().then'));
+ assert.ok(tap.indexOf("nav('Home')")<tap.indexOf('readStatusClipboard().then'));
+ assert.ok(tap.indexOf('clearSmsResponseExpected()')<tap.indexOf('readStatusClipboard().then'));
  assert.match(app,/if\(!handled\)showStatusPasteFallback\(\)/);
  assert.match(app,/function showStatusPasteFallback\(\)/);
  assert.match(app,/function onStatusPasteInput\(\)/);
@@ -164,4 +166,12 @@ test('Single green STATUS button reads clipboard before closing entry screen; in
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
  assert.match(app,/return false;/);
  assert.match(app,/return true;/);
+});
+
+test('0.4.4 migration removes stale duplicate-warning state without deleting actual STATUS',()=>{
+ assert.match(app,/lastDuplicateAttemptAt:null, \/\/ Clear obsolete 0\.4\.0/);
+ assert.match(app,/lastStatus:!oldHasRecipient&&item\.lastStatus/);
+ assert.match(app,/const pending=getSmsResponseExpected\(\);\s*clearSmsResponseExpected\(\);\s*hideStatusEntryGate\(\)/);
+ assert.doesNotMatch(app,/const handled=await readStatusClipboard\(\)/);
+ assert.match(index,/id="statusEntryUpdate"/);
 });
