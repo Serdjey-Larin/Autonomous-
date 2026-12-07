@@ -1,7 +1,14 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.6
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.7
 **By default, phone numbers and SMS commands are owned by Apple Shortcuts, not the PWA. An optional, explicitly enabled direct-SMS mode also exists; it stores a recipient locally in the PWA and is less secure.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Simple QR onboarding (v0.5.7)
+- Fresh installs default to direct SMS mode, no Apple Shortcuts required. Existing saved choice is preserved.
+- Client scans one QR, opens Safari, adds PWA to Home Screen, creates a car and enters module SIM phone directly in the car edit dialog with explicit local storage/privacy acknowledgement.
+- SMS composer still requires user review/send; direct URL body prefill is iOS dependent. STATUS requires manual reply copy/paste since PWA cannot read inbound SMS.
+- Apple Shortcuts remains an advanced optional mode; no automatic installation of third-party personal automations is claimed.
+- Printed QR for the existing `setup.html` URL stays valid.
 
 ## QR onboarding (v0.5.6)
 - `setup.html` is a public client setup landing page on the same origin as the PWA.

@@ -364,11 +364,15 @@ test('QR onboarding does not embed phone numbers or pretend automations install 
  const config=JSON.parse(readFileSync(new URL('../setup-config.json',import.meta.url),'utf8'));
  assert.match(page,/Открыть GSM START/);
  assert.match(page,/На экран Домой/);
- assert.match(page,/SHORTCUTS_SETUP\.html/);
- assert.match(page,/Автоматизация/);
- assert.match(page,/Heater:/);
+ assert.match(page,/Добавить автомобиль/);
+ assert.match(page,/Apple «Команды» устанавливать и собирать не нужно/);
+ assert.match(page,/STATUS/);
  assert.doesNotMatch(page,/Напомнить о запуске/);
  assert.equal(config.shortcutIcloudUrl,null);
+ assert.match(app,/let directSettings=\\{mode:'direct',numbers:\\{\\}\\}/);
+ assert.match(app,/id="fModuleNumber"/);
+ assert.match(app,/id="fModuleConsent"/);
+ assert.match(app,/directSettings\\.numbers\\[slot\\]=moduleNumber/);
  assert.match(index,/href="\.\/setup\.html"/);
  assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/'\.\/setup\.html'/);
 });

@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-v049-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-v049-192.png">
-<link rel="stylesheet" href="./styles.css?v=056">
+<link rel="stylesheet" href="./styles.css?v=057">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -128,7 +128,7 @@
  <header class="as-page-title"><h1>Настройки</h1></header>
  <section class="as-card" aria-labelledby="as-car-title">
   <h2 id="as-car-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-car"/></svg>Автомобиль и SIM-карта</h2>
-  <div class="as-detail-grid"><span>Автомобиль</span><strong id="settingsCarName">Не выбран</strong><span>SIM модуля</span><strong id="settingsSimNumber">Номер в Apple «Командах»</strong><span>Ваш номер</span><strong id="settingsMyNumber">Не сохраняется</strong></div>
+  <div class="as-detail-grid"><span>Автомобиль</span><strong id="settingsCarName">Не выбран</strong><span>SIM модуля</span><strong id="settingsSimNumber">Номер не задан</strong><span>Ваш номер</span><strong id="settingsMyNumber">Не сохраняется</strong></div>
   <button class="as-main-button" id="settingsEditCar" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-edit"/></svg>Изменить настройки</button>
   <button class="as-plain-action" id="settingsChooseCar" type="button">Мои автомобили</button>
   <button class="as-plain-action" id="settingsAddCar" type="button">Добавить автомобиль</button>
@@ -191,7 +191,7 @@
   <p class="as-description">Поддержка: <a href="mailto:larin-cold@yandex.ru">larin-cold@yandex.ru</a></p>
   <div class="as-update-area"><div class="card settings-card">
    <h3>Обновление приложения</h3>
-   <p>Текущая версия: <strong id="appVersion">0.5.6</strong></p>
+   <p>Текущая версия: <strong id="appVersion">0.5.7</strong></p>
    <button id="checkUpdate" class="widebutton primary" type="button">Проверить обновления</button>
    <p id="updateStatus" role="status" aria-live="polite">Проверка обновлений требует интернета. Автомобили сохраняются.</p>
   </div></div>
@@ -199,13 +199,13 @@
  <details class="as-advanced" id="settingsAdvanced">
    <summary>Дополнительно · SMS, диагностика и резервные копии</summary>
    <div class="as-advanced-inner">  <div class="card settings-card android-settings-links"><h3>Мои автомобили и история</h3><div class="button-row"><button id="openCarsFromSettings" class="pill" type="button">Автомобили</button><button id="openHistoryFromSettings" class="pill" type="button">История SMS</button></div></div>
-  <div class="card settings-card"><h3>Как установить PWA</h3><p>Первоначально нужен интернет: открой страницу в Safari → «Поделиться» → «На экран Домой» → «Добавить». После первого открытия проверь, что интерфейс запускается без Wi-Fi и мобильных данных. Телефонная GSM-сеть для SMS и звонков должна оставаться доступна.</p><p>Для безопасного управления создай локальную Apple «Команду» LARIN GSM и закрепи номер каждого модуля в её словаре. Сначала протестируй STATUS, затем START / STOP или звонок.</p></div>
+  <div class="card settings-card"><h3>Как установить PWA</h3><p>Первоначально нужен интернет: открой страницу в Safari → «Поделиться» → «На экран Домой» → «Добавить». После первого открытия проверь, что интерфейс запускается без Wi-Fi и мобильных данных. Телефонная GSM-сеть для SMS и звонков должна оставаться доступна.</p><p>Для обычной установки Apple «Команды» не требуются. Номер GSM START вводится прямо при добавлении автомобиля. Сначала проверь STATUS, затем START / STOP или звонок.</p></div>
   <div class="card settings-card">
    <h3>Как открывать SMS</h3>
-   <p id="modeStatus">Используется Apple «Команда» Larin GSM.</p>
+   <p id="modeStatus">Обычные SMS без Apple «Команд».</p>
    <div class="button-row">
-    <button id="modeShortcuts" class="pill chosen" type="button">Через «Команды»</button>
-    <button id="modeDirect" class="pill" type="button">Сразу в «Сообщения»</button>
+    <button id="modeShortcuts" class="pill" type="button">Через «Команды»</button>
+    <button id="modeDirect" class="pill chosen" type="button">Сразу в «Сообщения»</button>
    </div>
    <div id="directConfig" hidden>
     <p id="directNumberCar"></p>
@@ -233,10 +233,10 @@
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.5.6<br>На основе Android-протокола GSM START</div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.5.7<br>На основе Android-протокола GSM START</div>
 </div>
  </details>
- <div class="as-version">LARIN COLD GSM START · iPhone 0.5.6</div>
+ <div class="as-version">LARIN COLD GSM START · iPhone 0.5.7</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home" type="button"><span aria-hidden="true">⏻</span><small>Управление</small></button><button class="navitem" data-page="Settings" type="button"><span aria-hidden="true">⚙</span><small>Настройки</small></button></nav>
@@ -254,5 +254,5 @@
   <p class="status-entry-note">Обновление по SMS работает без интернета. При необходимости разреши вставку. Отправитель и время получения SMS не проверяются. Совпадающие показания могут приходить в новых SMS. Без отметки получения время SMS проверить нельзя.</p>
  </div>
 </div>
-<script type="module" src="./app.js?v=056"></script>
+<script type="module" src="./app.js?v=057"></script>
 </body></html>

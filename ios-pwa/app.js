@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.6';
+const APP_VERSION='0.5.7';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -33,7 +33,7 @@ function chooseUiTheme(choice){
  applyUiTheme();
 }
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
-let directSettings={mode:'shortcuts',numbers:{}};
+let directSettings={mode:'direct',numbers:{}};
 let directEditorOpen=false;
 let latestVersion=null;
 let updateBusy=false;
@@ -217,7 +217,7 @@ function requireCar(){
  const c=activeCar();
  if(!c){nav('Cars');toast('Сначала добавь автомобиль');return null;}
  if(directSettings.mode==='direct'){
-  if(!validPhone(selectedDirectNumber(c))){nav('Settings');directEditorOpen=true;renderSettings();toast('Укажи номер SIM-карты для выбранного авто');return null;}
+  if(!validPhone(selectedDirectNumber(c))){editCar(c.id);toast('Сохрани номер SIM-карты модуля для этого автомобиля');return null;}
  }else if(!c.paired){nav('Cars');toast('Закрепи номер слота в Apple «Командах»');return null;}
  return c;
 }
@@ -313,7 +313,7 @@ function selectDurationAndSend(minutes){
  // The UI never claims the heating module accepted the new duration.
  prepareCommand('TIME:'+minutes);
 }
-function renderCars(){const list=$('carList');if(!data.cars.length){list.innerHTML='<div class="empty card">Нет автомобилей. Добавь первый автомобиль и закрепи номер его модуля в Apple «Командах».</div>';return;}
+function renderCars(){const list=$('carList');if(!data.cars.length){list.innerHTML='<div class="empty card">Нет автомобилей. Добавь автомобиль и введи номер SIM-карты своего GSM START.</div>';return;}
  list.innerHTML=data.cars.map(c=>`<div class="card caritem ${c.id===data.selected?'active':''}"><button class="carselect" data-select="${esc(c.id)}"><strong>${esc(c.name)}</strong><small>Слот №${c.slot} · ${directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?'Прямое SMS настроено':'Нужен номер для SMS'):(c.paired?'Настроен на iPhone':'Нужна привязка')} · ${c.duration} минут${c.id===data.selected?' · ✓ Выбран':''}</small></button><button class="editbtn" data-edit="${esc(c.id)}">Изменить</button></div>`).join('');
  list.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{data.selected=b.dataset.select;persist();nav('Home')});
  list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editCar(b.dataset.edit));}
@@ -326,27 +326,37 @@ function editCar(carId){
  openModal(`<div class="eyebrow">${c?'НАСТРОЙКИ АВТО':'НОВОЕ УСТРОЙСТВО'}</div>
  <h2>${c?'Изменить автомобиль':'Добавить автомобиль'}</h2>
  <label for="fName">Название</label><input id="fName" maxlength="80" placeholder="Газель NEXT" value="${esc(c?.name||'')}">
- <label for="fSlot">Слот автомобиля в Apple «Командах»</label>
+ <label for="fSlot">Номер слота автомобиля</label>
  <select id="fSlot">${slots.concat(c?[c.slot]:[]).sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===chosen?'selected':''}>№${n}</option>`).join('')}</select>
  <label for="fDuration">Таймер</label>
  <select id="fDuration">${durations.map(m=>`<option value="${m}" ${m===(c?.duration||30)?'selected':''}>${m} минут</option>`).join('')}</select>
- <div class="notice">Номер SIM-карты модуля сохраняется только в Apple «Командах», НЕ в веб-приложении. Сначала закрепи номер за выбранным слотом и убедись, что он верный.</div>
- <label><input id="fPaired" type="checkbox" ${c?.paired?'checked':''} style="width:auto;display:inline;margin-right:8px">Я самостоятельно закрепил номер слота в Apple «Командах» и проверил его</label>
+ ${directSettings.mode==='direct'
+ ? '<label for="fModuleNumber">Номер SIM-карты GSM START</label><input id="fModuleNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="+79991234567" value="'+esc(selectedDirectNumber(c))+'"><div class="notice">Номер сохраняется только в памяти этого iPhone. Код сайта может прочитать его при обновлении. SMS открывается в «Сообщениях»; перед отправкой проверь получателя и текст. В некоторых версиях iOS текст SMS может не подставиться автоматически.</div><label><input id="fModuleConsent" type="checkbox" style="width:auto;display:inline;margin-right:8px">Понимаю риск локального хранения номера и буду проверять SMS перед отправкой</label>'
+ : '<div class="notice">В режиме Apple «Команды» номер SIM задаётся в личном словаре команды на iPhone.</div><label><input id="fPaired" type="checkbox" '+(c?.paired?'checked':'')+' style="width:auto;display:inline;margin-right:8px">Я самостоятельно закрепил номер слота в Apple «Командах» и проверил его</label>'}
  <button class="modalbtn strong full" id="saveCar">Сохранить локально</button>
  ${c?'<button id="removeCar" class="text-danger">Удалить автомобиль</button>':''}
  <p>Регистрацию мастера и изменение разрешённых номеров выполняй отдельно в штатных «Сообщениях», по инструкции к прошивке. Сайт не формирует административные SMS.</p>`);
  $('saveCar').onclick=()=>{
-  const name=$('fName').value.trim(),slot=Number($('fSlot').value),duration=Number($('fDuration').value),paired=$('fPaired').checked;
+  const name=$('fName').value.trim(),slot=Number($('fSlot').value),duration=Number($('fDuration').value),paired=directSettings.mode==='shortcuts'&&$('fPaired').checked;
+  const moduleNumber=directSettings.mode==='direct'?normalizePhone($('fModuleNumber').value):'';
   if(!name||name.length>80){toast('Укажи название автомобиля');return;}
   if(!Number.isInteger(slot)||slot<1||slot>MAX_LOCAL_SLOT||data.cars.some(x=>x.id!==carId&&x.slot===slot)){toast('Этот слот уже занят');return;}
   if(!Number.isInteger(duration)||duration<15||duration>120){toast('Время 15–120 мин');return;}
+  if(directSettings.mode==='direct'){
+   if(!validPhone(moduleNumber)){toast('Номер должен быть в формате +79991234567');return;}
+   if(!$('fModuleConsent').checked){toast('Подтверди предупреждение о хранении номера.');return;}
+   const prior=JSON.parse(JSON.stringify(directSettings));
+   if(c&&c.slot!==slot)delete directSettings.numbers[c.slot];
+   directSettings.numbers[slot]=moduleNumber;
+   if(!saveDirectSettings()){directSettings=prior;return;}
+  }
   if(c){const changed=c.slot!==slot,unpaired=c.paired&&!paired;c.name=name;c.slot=slot;c.duration=duration;c.paired=paired&&!changed;
-   if(changed||unpaired){c.estimateUntil=null;c.lastStatus=null;c.recentStatusSignatures=[];c.lastDuplicateAttemptAt=null;c.requested=null;c.requestedAt=null;if(changed){delete directSettings.numbers[chosen];saveDirectSettings();}}
+   if(changed||unpaired){c.estimateUntil=null;c.lastStatus=null;c.recentStatusSignatures=[];c.lastDuplicateAttemptAt=null;c.requested=null;c.requestedAt=null;if(changed&&directSettings.mode==='shortcuts'){delete directSettings.numbers[chosen];saveDirectSettings();}}
   }else{
    const newCar={id:id(),name,slot,paired,duration,estimateUntil:null,lastStatus:null,recentStatusSignatures:[],lastDuplicateAttemptAt:null,requested:null,requestedAt:null};
    data.cars.push(newCar);data.selected=newCar.id;
   }
-  persist();closeModal();nav('Cars');toast(paired?'Настройки сохранены. Проверь STATUS.':'Сначала настрой номер в Apple «Командах».');
+  persist();closeModal();nav('Cars');toast(directSettings.mode==='direct'?'Номер модуля сохранён. Проверь STATUS.':(paired?'Настройки сохранены. Проверь STATUS.':'Сначала настрой номер в Apple «Командах».'));
  };
  if(c)$('removeCar').onclick=()=>ask('Удалить автомобиль?',`Удалятся только данные ${c.name} на этом iPhone. Сам GSM-модуль не изменится.`,'Удалить',()=>{data.cars=data.cars.filter(x=>x.id!==c.id);delete directSettings.numbers[c.slot];saveDirectSettings();if(data.selected===c.id)data.selected=data.cars[0]?.id||null;persist();renderCars();});
 }
@@ -661,7 +671,7 @@ function registerEvents(){
   const c=activeCar();if(!c)return;
   const old=JSON.parse(JSON.stringify(directSettings));
   delete directSettings.numbers[c.slot];
-  if(directSettings.mode==='direct')directSettings.mode='shortcuts';
+  // Removing the local SIM number does not silently switch to Apple Shortcuts.
   if(!saveDirectSettings()){directSettings=old;return;}
   directEditorOpen=false;renderSettings();renderHome();toast('Номер прямого SMS удалён.');
  };
@@ -688,7 +698,7 @@ function registerEvents(){
  document.querySelectorAll('[data-ui-choice]').forEach(btn=>btn.onclick=()=>chooseUiTheme(btn.dataset.uiChoice));
 
  document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>selectDurationAndSend(Number(b.dataset.duration)));
- $('androidMessages').onclick=()=>{window.location.href='sms:';};$('switchCar').onclick=openCarsSheet;$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=()=>readStatusClipboard().then(handled=>{if(!handled)showStatusPasteFallback()});$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
+ $('androidMessages').onclick=()=>{window.location.href='sms:';};$('switchCar').onclick=openCarsSheet;$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=()=>readStatusClipboard().then(handled=>{if(!handled)showStatusPasteFallback()});$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'direct',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){appBackgroundSince=Date.now();return;}
    updateCountdown();importStatusFromLink('foreground');
