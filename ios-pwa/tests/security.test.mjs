@@ -348,3 +348,37 @@ test('Theme choices persist locally and follow iPhone appearance without disturb
  assert.match(app,/function statusEntryUpdateClick\(\)/);
  assert.match(index,/id="statusEntryUpdate"/);
 });
+
+test('Daily heater reminder wizard uses native iPhone Reminders through share, not remote alerts',()=>{
+ const helper=readFileSync(new URL('../reminder.mjs',import.meta.url),'utf8');
+ assert.match(index,/id="androidReminderLabel"/);
+ assert.match(app,/\$\('androidReminder'\)\.onclick=openHeaterReminder/);
+ assert.match(app,/function openHeaterReminder\(\)/);
+ assert.match(app,/type="time" required/);
+ assert.match(app,/Повтор: ежедневно/);
+ assert.match(app,/navigator\.share\(message\)/);
+ assert.match(app,/navigator\.clipboard\.writeText\(full\)/);
+ assert.match(app,/createReminderText\(c\.name,desired\)/);
+ assert.match(app,/function readReminderMarkers\(\)/);
+ assert.match(app,/function writeReminderMarkers\(markers\)/);
+ assert.match(app,/if\(!writeReminderMarkers\(markers\)\)return/);
+ assert.match(app,/Я сохранил напоминание в iPhone/);
+ assert.match(app,/Я удалил в iOS/);
+ assert.match(app,/Напоминание в iOS удаляется отдельно/);
+ assert.match(helper,/export function safeReminderMarkers/);
+ assert.doesNotMatch(helper,/fetch\s*\(/);
+ assert.doesNotMatch(helper,/prepareCommand\s*\(/);
+ assert.doesNotMatch(helper,/localStorage\.setItem/);
+ assert.match(app,/renderReminderHomeLabel\(\)/);
+ assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.match(index,/id="statusEntryUpdate"/);
+});
+test('Reminder form only stores confirmed native setup and never sends START',()=>{
+ const setup=app.split('function openHeaterReminder(){')[1].split('function renderHome(){')[0];
+ assert.match(setup,/navigator\.share\(message\)/);
+ assert.match(setup,/markers\[c\.id\]=\{time:desired,confirmed:true\}/);
+ assert.match(setup,/\$\('reminderConfirmed'\)\.onclick=/);
+ assert.ok(setup.indexOf("markers[c.id]={time:desired,confirmed:true}") > setup.indexOf("$('reminderConfirmed').onclick="));
+ const share=setup.split("$('nativeReminderShare').onclick=")[1].split("$('reminderCopyText').onclick=")[0];
+ assert.doesNotMatch(share,/writeReminderMarkers|markers\[c\.id\]|prepareCommand/);
+});
