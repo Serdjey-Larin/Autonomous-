@@ -1,4 +1,4 @@
 {
-  "version": "0.4.8",
-  "notes": "На главной странице установлены точные значки из Android: phone_in_talk_rounded, notifications_none_rounded и chat_bubble_outline_rounded. Кнопка звонка повторяет круглый синий стиль Android. Работа SMS и STATUS не менялась."
+  "version": "0.4.9",
+  "notes": "Ярлык iPhone заменён на синий круг с белым символом питания и зелёной снежинкой — без розовой точки сверху справа. Изменены apple-touch-icon и PWA-иконки; SMS и STATUS без изменений."
 }
