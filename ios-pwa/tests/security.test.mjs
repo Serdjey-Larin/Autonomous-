@@ -264,10 +264,9 @@ test('Warm-up duration choices display only numbers, while SMS duration and ring
  assert.match(app,/readStatusClipboard\(\)\.then/);
 });
 
-test('Android original rounded call, reminder, and chat icons are inlined and offline-safe',()=>{
+test('Android original rounded call and chat icons are inlined and offline-safe',()=>{
  const home=index.split('<section id="pageHome"')[1].split('<section id="pageCars"')[0];
  assert.match(home,/class="android-call-icon"[^>]*><svg class="android-material-icon"/);
- assert.match(home,/id="androidReminder"[\s\S]*class="android-quick-icon"[\s\S]*<svg class="android-material-icon"/);
  assert.match(home,/id="androidMessages"[\s\S]*class="android-quick-icon"[\s\S]*<svg class="android-material-icon"/);
  assert.doesNotMatch(home,/>☎</);
  assert.doesNotMatch(home,/>♧</);
@@ -350,52 +349,6 @@ test('Theme choices persist locally and follow iPhone appearance without disturb
 });
 
 
-
-
-test('Daily launch reminder is a real Shortcuts time-of-day notification, not Clock alarm',()=>{
- const helper=readFileSync(new URL('../reminder.mjs',import.meta.url),'utf8');
- assert.match(index,/id="androidReminderLabel"/);
- assert.match(app,/\$\('androidReminder'\)\.onclick=openHeaterReminder/);
- assert.match(app,/function openHeaterReminder\(\)/);
- assert.match(app,/type="time" required/);
- assert.match(app,/Каждый день · без будильника/);
- assert.match(app,/«Автоматизация»/);
- assert.match(app,/«Время суток»/);
- assert.match(app,/«Ежедневно»/);
- assert.match(app,/«Запускать немедленно»/);
- assert.match(app,/«Показать уведомление»/);
- assert.match(app,/id="nativeReminderShortcut"/);
- assert.match(app,/window\.location\.href=shortcutsAppUrl\(\)/);
- assert.match(app,/id="reminderCopyText"/);
- assert.match(app,/navigator\.clipboard\.writeText\(text\)/);
- assert.match(app,/не перенастраивает iOS/);
- assert.match(app,/id="reminderCreatedCheck"/);
- assert.match(app,/id="reminderConfirmed"/);
- assert.match(app,/GSM START не может создать, проверить или удалить автоматизацию iOS самостоятельно/);
- assert.doesNotMatch(app,/dailyAlarmShortcutUrl|dailyAlarmShortcutEditUrl/);
- assert.doesNotMatch(app,/navigator\.share\(message\)/);
- assert.match(helper,/export const LOCAL_REMINDER_KEY='larin_gsm_ios_reminders_v4'/);
- assert.match(helper,/export function shortcutsAppUrl/);
- assert.match(helper,/export function safeReminderMarkers/);
- assert.match(app,/readReminderMarkers\(\)/);
- assert.match(app,/writeReminderMarkers\(markers\)/);
- assert.match(app,/renderReminderHomeLabel\(\)/);
- assert.match(app,/readStatusClipboard\(\)\.then/);
- assert.match(index,/id="statusEntryUpdate"/);
-});
-test('Opening native Shortcuts never claims scheduled notification or starts heater',()=>{
- const setup=app.split('function openHeaterReminder(){')[1].split('function renderHome(){')[0];
- assert.match(setup,/const desired=selectedTime\(\)/);
- assert.match(setup,/window\.location\.href=shortcutsAppUrl\(\)/);
- assert.match(setup,/created\.checked/);
- assert.match(setup,/markers\[c\.id\]=\{time:desired,confirmed:true\}/);
- assert.ok(setup.indexOf("markers[c.id]={time:desired,confirmed:true}") > setup.indexOf("$('reminderConfirmed').onclick="));
- const run=setup.split("$('nativeReminderShortcut').onclick=")[1].split("$('reminderCopyText').onclick=")[0];
- assert.doesNotMatch(run,/markers\[c\.id\]|writeReminderMarkers|prepareCommand/);
- assert.match(setup,/Отопитель автоматически НЕ запускается/);
- assert.match(app,/label\.textContent=marker\?'Ежедневно: '/);
- assert.match(setup,/отдельно отключи автоматизацию/);
-});
 
 
 test('Startup reminders are absent from the PWA interface and runtime',()=>{
