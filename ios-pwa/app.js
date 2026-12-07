@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.18';
+const APP_VERSION='0.5.19';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -673,7 +673,6 @@ function renderSettingsAndroid(){
  const c=activeCar();
  $('settingsCarName').textContent=c?.name||'Не выбран';
  $('settingsSimNumber').textContent=!c?'Нет автомобиля':directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?selectedDirectNumber(c):'Номер не задан'):'Номер в Apple «Командах»';
- $('settingsMyNumber').textContent='Не сохраняется';
  for(const id of ['settingsEditCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd'])$(id).disabled=!c;
  $('settingsBalanceValue').textContent=Number.isFinite(c?.balanceRub)?c.balanceRub.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':(c?.balanceAt?'Ответ без суммы':'Нет данных');
  applyUiTheme();

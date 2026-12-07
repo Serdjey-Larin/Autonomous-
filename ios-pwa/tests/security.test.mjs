@@ -298,7 +298,7 @@ test('Home-screen logo is dot-free in new apple-touch-icon and PWA manifest',()=
 });
 
 test('Android-style Settings renders core cards and keeps all previous operational IDs',()=>{
- for(const id of ['pageSettings','settingsCarName','settingsSimNumber','settingsMyNumber','settingsEditCar','settingsChooseCar','settingsAddCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsImportReply','settingsBalanceValue','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd','settingsPrivacy','settingsAdvanced','checkUpdate','appVersion','modeDirect','modeShortcuts','directConsent','saveDirect','exportData','importData','clearAllData']){
+ for(const id of ['pageSettings','settingsCarName','settingsSimNumber','settingsEditCar','settingsChooseCar','settingsAddCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsImportReply','settingsBalanceValue','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd','settingsPrivacy','settingsAdvanced','checkUpdate','appVersion','modeDirect','modeShortcuts','directConsent','saveDirect','exportData','importData','clearAllData']){
   assert.match(index,new RegExp('id="'+id+'"'),'Missing '+id);
  }
  for(const heading of ['Автомобиль и SIM-карта','Разрешённые номера','Баланс SIM-карты','Оформление','Информация']){
@@ -329,7 +329,8 @@ test('Settings cannot fake Android SMS permissions, balance or notification supp
  assert.match(index,/id="settingsImportReply"/);
  assert.match(index,/id="statusEntryUpdate"/);
  assert.match(app,/\$\('settingsBalanceValue'\)\.textContent=Number\.isFinite\(c\?\.balanceRub\)/);
- assert.match(app,/\$\('settingsMyNumber'\)\.textContent='Не сохраняется'/);
+ assert.doesNotMatch(index,/id="settingsMyNumber"|<span>Ваш номер<\/span>/);
+ assert.doesNotMatch(app,/\$\('settingsMyNumber'\)/);
  assert.doesNotMatch(index,/3 из 3/);
  assert.doesNotMatch(app,/\$\('settingsLastStatus'\)\.textContent/);
  assert.match(app,/function showReplyImportModal\(\)/);
@@ -584,4 +585,15 @@ test('Garage matches home design and car editor no longer changes heater duratio
  assert.match(css,/#pageCars \.caritem\{/);
  assert.match(css,/body\.garage-editor-open \.dialog\{/);
  assert.match(css,/body\[data-ui-mode="dark"\]:has\(#pageCars\.active\)/);
+});
+
+test('Car and SIM Settings shows only selected car and module SIM number',()=>{
+ const card=index.split('aria-labelledby="as-car-title"')[1].split('</section>')[0];
+ assert.ok(card);
+ assert.match(card,/id="settingsCarName"/);
+ assert.match(card,/id="settingsSimNumber"/);
+ assert.doesNotMatch(card,/Ваш номер|settingsMyNumber|Не сохраняется/);
+ assert.match(app,/\$\('settingsCarName'\)\.textContent=/);
+ assert.match(app,/\$\('settingsSimNumber'\)\.textContent=/);
+ assert.doesNotMatch(app,/\$\('settingsMyNumber'\)/);
 });
