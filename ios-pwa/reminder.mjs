@@ -3,7 +3,8 @@
  * whether a notification was scheduled. Confirmation must be user-driven.
  * Heater START is never sent as part of this feature.
  */
-export const LOCAL_REMINDER_KEY='larin_gsm_ios_reminders_v1';
+// v2 deliberately invalidates v0.5.1 indicators that were shown without a native reminder.
+export const LOCAL_REMINDER_KEY='larin_gsm_ios_reminders_v2';
 export function isReminderTime(time){
  return typeof time==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
 }
