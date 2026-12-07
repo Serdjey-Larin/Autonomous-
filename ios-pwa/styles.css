@@ -387,3 +387,15 @@ body[data-ui-mode="dark"] .reminder-editor .reminder-confirm-check{background:#1
 .shortcut-alarm-editor .reminder-confirm-check{margin-top:17px!important}
 body[data-ui-mode="dark"] .shortcut-alarm-editor .reminder-steps b{color:#9bcfff}
 body[data-ui-mode="dark"] .shortcut-alarm-editor .reminder-steps p:last-child{background:#483b23;color:#f5d699;border-color:#86704e}
+
+/* Native notification automations, not Clock alarms, v0.5.4. */
+.shortcut-notification-editor .reminder-head-icon{background:#e8f4ff;color:#0b57c4}
+.shortcut-notification-editor #nativeReminderShortcut{background:#0b57c4!important;color:#fff;min-height:54px}
+.shortcut-notification-editor #reminderCopyText{background:#dfefff;color:#0b57c4;min-height:44px}
+.shortcut-notification-editor .reminder-steps b{color:#0b57c4}
+.shortcut-notification-editor #reminderNativeTime{color:#0b57c4;font-size:15px;font-weight:900}
+.shortcut-notification-editor .reminder-steps p:last-child{padding:10px 11px;background:#fff5da;border-radius:12px;color:#7a5418;border:1px solid #e8d2a7}
+.shortcut-notification-editor .reminder-privacy{font-size:11px;color:#6b8198}
+.shortcut-notification-editor .reminder-confirm-check{margin-top:17px!important}
+body[data-ui-mode="dark"] .shortcut-notification-editor .reminder-steps b{color:#9bcfff}
+body[data-ui-mode="dark"] .shortcut-notification-editor .reminder-steps p:last-child{background:#483b23;color:#f5d699;border-color:#86704e}
