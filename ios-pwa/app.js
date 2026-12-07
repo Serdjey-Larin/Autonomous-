@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.4.3';
+const APP_VERSION='0.4.4';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -76,17 +76,18 @@ function hideStatusEntryGate(){
  document.body.classList.remove('status-entry-active');
  lastStatusGateClick=Date.now();
 }
-async function statusEntryUpdateClick(){
+function statusEntryUpdateClick(){
+ // Restore the flow proven on the iPhone in v0.3.9. The UI is unlocked
+ // before Clipboard.readText() is called, and the read starts directly
+ // in the actual user gesture (without awaiting between these steps).
  const pending=getSmsResponseExpected();
- if(pending&&data.selected!==pending.carId){data.selected=pending.carId;persist();}
- // Ask iOS to read the clipboard directly from the genuine button press,
- // BEFORE changing visibility/focus. Moving focus first can lose the paste gesture.
- const handled=await readStatusClipboard();
+ clearSmsResponseExpected();
  hideStatusEntryGate();
+ if(pending&&data.selected!==pending.carId){data.selected=pending.carId;persist();}
  nav('Home');
- // No extra modal. If iOS refused programmatic clipboard access,
- // permit a native long-press paste in a small inline field on the home screen.
- if(!handled)showStatusPasteFallback();
+ readStatusClipboard().then(handled=>{
+  if(!handled)showStatusPasteFallback();
+ });
 }
 function renderLinkDiagnostics(){
  const field=$('linkDiagnostic');if(!field)return;
@@ -145,7 +146,7 @@ function normalizedData(raw){
    estimateUntil:!oldHasRecipient&&Number.isFinite(item.estimateUntil)?item.estimateUntil:null,
    lastStatus:!oldHasRecipient&&item.lastStatus&&typeof item.lastStatus==='object'&&item.lastStatus.kind==='status'?item.lastStatus:null,
    recentStatusSignatures:!oldHasRecipient&&Array.isArray(item.recentStatusSignatures)?item.recentStatusSignatures.filter(x=>typeof x==='string'&&x.length<=80).slice(-24):[],
-   lastDuplicateAttemptAt:!oldHasRecipient&&Number.isFinite(item.lastDuplicateAttemptAt)?item.lastDuplicateAttemptAt:null,
+   lastDuplicateAttemptAt:null, // Clear obsolete 0.4.0–0.4.2 duplicate warning on upgrade.
    requested:!oldHasRecipient&&typeof item.requested==='string'?item.requested:null,
    requestedAt:!oldHasRecipient&&Number.isFinite(item.requestedAt)?item.requestedAt:null
   });
