@@ -117,3 +117,11 @@ body:has(#pageHome.active) .navitem small{font-size:14px}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;border:0!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
 @media(min-width:480px){#pageHome .android-home-header{padding-top:31px}#pageHome .android-main-control{padding:21px 24px}#pageHome .ring{width:267px;height:267px}}
 @media(max-width:350px){#pageHome .android-home-logo{width:35%;flex-basis:35%}#pageHome .android-call{flex-basis:54px}#pageHome .android-call-icon{width:46px;height:46px}#pageHome .android-start-sticker{padding:4px 8px;font-size:16px}#pageHome .android-car-picker{font-size:12px}#pageHome .action b{font-size:17px}#pageHome .android-duration-options{gap:4px}}
+
+/* The Android app has two bottom tabs; the other pages remain reachable in Settings. */
+.bottomnav{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bottomnav .navitem{align-items:center}
+body:has(#pageHome.active) .status-paste-inline{border:2px solid #cfe7fb;background:#fff;color:#08306e}
+body:has(#pageHome.active) .status-paste-inline label{color:#08306e}
+body:has(#pageHome.active) .status-paste-inline p{color:#4e6a8e}
+body:has(#pageHome.active) .status-paste-inline textarea{background:#f3f9ff;color:#08306e;border-color:#cfe7fb}
