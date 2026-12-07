@@ -171,3 +171,16 @@ body:has(#pageHome.active) .status-paste-inline textarea{background:#f3f9ff;colo
 #pageHome .ring-units{color:#4e6a8e;font-size:clamp(14px,4vw,18px);font-weight:800;margin:2px 0 0;white-space:nowrap}
 @media(min-width:480px){#pageHome .ring{width:274px;height:274px}}
 @media(max-width:350px){#pageHome .ring{width:min(72vw,228px);height:min(72vw,228px)}#pageHome .ring-inside strong{font-size:clamp(39px,12vw,53px)}}
+
+/* Actual Android Flutter Material Rounded icons, not Unicode approximations. */
+#pageHome .android-material-icon{width:24px;height:24px;display:block;flex:none}
+#pageHome .android-call{gap:4px;font-size:11.5px;font-weight:700}
+#pageHome .android-call-icon{
+ width:48px;height:48px;border:0;border-radius:50%;
+ background:#0b57c4;color:#fff;box-shadow:0 0 0 4px #0b57c438,0 2px 6px #0b57c420;
+ display:grid;place-items:center;
+}
+#pageHome .android-call-icon .android-material-icon{width:23px;height:23px}
+#pageHome .android-quick-links .android-quick-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;color:#0b57c4}
+#pageHome .android-quick-links .android-quick-icon .android-material-icon{width:24px;height:24px}
+@media(max-width:350px){#pageHome .android-call-icon{width:46px;height:46px}}

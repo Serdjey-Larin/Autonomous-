@@ -1,4 +1,4 @@
 {
-  "version": "0.4.7",
-  "notes": "Кнопки выбора времени прогрева теперь содержат только числа 15, 30, 45, 60, 90, 120. Таймер, SMS и STATUS без изменений."
+  "version": "0.4.8",
+  "notes": "На главной странице установлены точные значки из Android: phone_in_talk_rounded, notifications_none_rounded и chat_bubble_outline_rounded. Кнопка звонка повторяет круглый синий стиль Android. Работа SMS и STATUS не менялась."
 }

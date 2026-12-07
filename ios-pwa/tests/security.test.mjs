@@ -263,3 +263,22 @@ test('Warm-up duration choices display only numbers, while SMS duration and ring
  assert.match(app,/prepareCommand\('TIME:'\+minutes\)/);
  assert.match(app,/readStatusClipboard\(\)\.then/);
 });
+
+test('Android original rounded call, reminder, and chat icons are inlined and offline-safe',()=>{
+ const home=index.split('<section id="pageHome"')[1].split('<section id="pageCars"')[0];
+ assert.match(home,/class="android-call-icon"[^>]*><svg class="android-material-icon"/);
+ assert.match(home,/id="androidReminder"[\s\S]*class="android-quick-icon"[\s\S]*<svg class="android-material-icon"/);
+ assert.match(home,/id="androidMessages"[\s\S]*class="android-quick-icon"[\s\S]*<svg class="android-material-icon"/);
+ assert.doesNotMatch(home,/>☎</);
+ assert.doesNotMatch(home,/>♧</);
+ assert.doesNotMatch(home,/>▢</);
+ assert.match(home,/data-action="CALL"/);
+});
+test('Icon refresh preserves existing outgoing calls and no-internet clipboard STATUS',()=>{
+ assert.match(app,/window\.location\.href=goUrl/);
+ assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.match(index,/id="readStatusClipboard"/);
+ assert.match(index,/id="statusEntryUpdate"/);
+ assert.match(index,/data-action="START"/);
+ assert.match(index,/data-action="STOP"/);
+});
