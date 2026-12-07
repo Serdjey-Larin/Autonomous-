@@ -130,7 +130,7 @@ test('Repeated STATUS never resets received-at date or heater estimate; stale st
  assert.match(app,/rememberStatusSignature\(car,parsed\)/);
  assert.match(app,/Данные от .* устарели · обновите состояние/);
  assert.match(app,/Совпадающие показания сами по себе не считаются повтором/);
- assert.match(index,/ПОСЛЕДНИЙ ВВЕДЁННЫЙ SMS · НЕ ОНЛАЙН/);
+ assert.match(index,/id="lastConfirmed"/);
  assert.match(app,/lastDuplicateAttemptAt/);
  assert.match(app,/recentStatusSignatures/);
 });
