@@ -4,9 +4,9 @@
  * Heater START is never sent as part of this feature.
  */
 // v2 deliberately invalidates v0.5.1 indicators that were shown without a native reminder.
-export const LOCAL_REMINDER_KEY='larin_gsm_ios_reminders_v3';
-export const ALARM_SHORTCUT_NAME='LARIN Alarm';
-export const ALARM_LABEL='LARIN COLD · ЗАПУСК';
+// v4 resets alarm flags; a Clock alarm is not a Shortcuts Show Notification.
+export const LOCAL_REMINDER_KEY='larin_gsm_ios_reminders_v4';
+export const NOTIFICATION_TEXT='LARIN COLD · Пора запустить отопитель';
 export function isReminderTime(time){
  return typeof time==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
 }
@@ -36,13 +36,8 @@ export function safeReminderMarkers(value){
  return markers;
 }
 
-/** Deep-link runs a preinstalled user-created Shortcut, with only a local time.
- * It cannot signal whether the Shortcut exists or whether Clock created an alarm.
+/* Native iOS Shortcuts Time of Day automations must be created/edited in the Shortcuts app.
+ * A web app cannot change their trigger or attest they were created.
+ * This link opens Shortcuts to configure or test the automation.
  */
-export function dailyAlarmShortcutUrl(time){
- displayReminderTime(time);
- return 'shortcuts://run-shortcut?name='+encodeURIComponent(ALARM_SHORTCUT_NAME)+'&input=text&text='+encodeURIComponent(time);
-}
-export function dailyAlarmShortcutEditUrl(){
- return 'shortcuts://open-shortcut?name='+encodeURIComponent(ALARM_SHORTCUT_NAME);
-}
+export function shortcutsAppUrl(){return 'shortcuts://';}
