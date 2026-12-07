@@ -30,8 +30,8 @@ export function rememberStatusSignature(car,status){
  if(current&&!entries.includes(current))entries.push(current);
  car.recentStatusSignatures=entries.slice(-STATUS_HISTORY_LIMIT);
  const receiptIds=Array.isArray(car.recentReceiptIds)?car.recentReceiptIds.slice(-STATUS_HISTORY_LIMIT):[];
- const old=car.lastStatus?.receiptId, id=status?.receiptId;
- for(const token of [old,id])if(typeof token==='string'&&/^[a-z0-9_.:-]{8,80}$/i.test(token)&&!receiptIds.includes(token))receiptIds.push(token);
+ const oldReceiptId=car.lastStatus?.receiptId, id=status?.receiptId;
+ for(const token of [oldReceiptId,id])if(typeof token==='string'&&/^[a-z0-9_.:-]{8,80}$/i.test(token)&&!receiptIds.includes(token))receiptIds.push(token);
  car.recentReceiptIds=receiptIds.slice(-STATUS_HISTORY_LIMIT);
 }
 export function statusIsRecent(status,now=Date.now()){
