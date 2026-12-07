@@ -3,7 +3,7 @@ import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,v
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.3.5';
+const APP_VERSION='0.3.6';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -13,6 +13,31 @@ let data={version:2,cars:[],selected:null,history:[]};
 let queued=null;
 const PENDING_KEY='larin_gsm_ios_pending_v1';
 let toastTimer;
+const LINK_DIAG_STORE='larin_gsm_ios_linkdiag_v1';
+let linkDiag={opened:'Ещё не проверено',openedAt:null,result:'Ответ по ссылке пока не получен',resultAt:null};
+let lastLinkSeenAt=0;
+try{
+ const saved=JSON.parse(localStorage.getItem(LINK_DIAG_STORE)||'null');
+ if(saved&&typeof saved.opened==='string'&&typeof saved.result==='string'){
+  linkDiag={
+   opened:saved.opened.slice(0,120),openedAt:Number.isFinite(saved.openedAt)?saved.openedAt:null,
+   result:saved.result.slice(0,120),resultAt:Number.isFinite(saved.resultAt)?saved.resultAt:null
+  };
+ }
+}catch(_){}
+function renderLinkDiagnostics(){
+ const field=$('linkDiagnostic');if(!field)return;
+ const stamp=at=>Number.isFinite(at)?dateLabel(at):'—';
+ field.textContent='Открытие ('+stamp(linkDiag.openedAt)+'): '+linkDiag.opened+'\nОбработка ('+stamp(linkDiag.resultAt)+'): '+linkDiag.result;
+}
+function recordLinkDiagnostic(kind,message){
+ // Store only fixed, non-sensitive observations. Never persist URLs, sender or SMS text.
+ if(kind!=='opened'&&kind!=='result')return;
+ linkDiag[kind]=message;
+ linkDiag[kind+'At']=Date.now();
+ try{localStorage.setItem(LINK_DIAG_STORE,JSON.stringify(linkDiag))}catch(_){}
+ renderLinkDiagnostics();
+}
 const durations=[15,30,45,60,75,90,105,120];
 const dateLabel=at=>new Date(at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -174,7 +199,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  if(fresh&&linked){
    const s=c.lastStatus;
    const isAfterAction=c.requestedAt&&c.requestedAt>s.at;
-   if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning='Ответ STATUS вставлен вручную и не проверен по номеру отправителя.';}
+   if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning=s.source==='shortcut_link_unverified'?'STATUS передан из Apple «Команд». Отправитель не проверен приложением.':'Ответ STATUS вставлен вручную и не проверен по номеру отправителя.';}
    else{text=`Запрошена команда ${c.requested} · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
  }else if(c?.requested&&linked){text=`${c.requested} · ${c.requested==='CALL'?'звонок':'SMS'} отмечено пользователем`;warning='Новый STATUS ещё не введён. Действие не подтверждает выполнение.';}
  if(c?.lastStatus&&!fresh&&!c.requested&&linked){text='STATUS устарел · проверь состояние';}
@@ -224,6 +249,7 @@ function editCar(carId){
 function renderHistory(){const box=$('historyList');box.innerHTML=data.history.length?data.history.map(h=>`<div class="history-item card"><time>${esc(dateLabel(h.at))}</time><p><strong>${esc(h.action)}</strong></p><p>${esc(h.car)} · ${esc(h.note)}</p></div>`).join(''):'<div class="empty card">Пока нет записей. История сохраняется только на этом iPhone.</div>'}
 function renderSettings(){
  $('appVersion').textContent=APP_VERSION;
+ renderLinkDiagnostics();
  const c=activeCar();
  const directOn=directSettings.mode==='direct';
  $('modeShortcuts').classList.toggle('chosen',!directOn);
@@ -286,35 +312,55 @@ async function installUpdate(){
 }
 
 
-// Apple Shortcuts can open the installed PWA with a URL-fragment payload.
-// Fragment data is not sent to Netlify; the sender still cannot be authenticated
-// by this PWA, and opening webapp:// from Shortcuts is an undocumented iOS behavior.
-function importStatusFromLink(){
+// Process the Shortcuts STATUS fragment locally. Some iOS versions open the PWA
+// via webapp:// but omit the fragment. Diagnostics never store an SMS body.
+function importStatusFromLink(trigger='open'){
  const hash=location.hash;
- if(!hash.startsWith('#gsm-slot='))return;
- // Remove sensitive reply from location as soon as possible. Avoid browsing history.
+ if(!hash.startsWith('#gsm-slot=')){
+  if(trigger!=='hashchange'&&Date.now()-lastLinkSeenAt>2500){
+   recordLinkDiagnostic('opened','Параметры STATUS в адресе отсутствуют');
+  }
+  return;
+ }
+ lastLinkSeenAt=Date.now();
+ recordLinkDiagnostic('opened','Приложение получило параметры STATUS');
+ // Clear the SMS text from URL/history before parsing or rendering.
  try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
- if(hash.length>2500){toast('Ответ слишком большой');return;}
+ if(hash.length>2500){
+  recordLinkDiagnostic('result','Отклонено: превышен размер ответа');
+  toast('Ответ слишком большой');return;
+ }
  try{
   const args=new URLSearchParams(hash.slice(1));
   const rawSlot=args.get('gsm-slot');
   const body=args.get('gsm-status');
   const slot=Number(rawSlot);
   if(!/^(?:[1-9]|[1-4]\d|50)$/.test(rawSlot||'')||!body||body.length>1500){
+   recordLinkDiagnostic('result','Отклонено: неверный слот или нет текста');
    toast('Некорректный ответ из автоматизации');return;
   }
   const car=data.cars.find(c=>c.slot===slot);
-  if(!car){toast('Нет автомобиля для слота №'+slot);return;}
+  if(!car){
+   recordLinkDiagnostic('result','Отклонено: нет автомобиля для слота '+slot);
+   toast('Нет автомобиля для слота №'+slot);return;
+  }
   const parsed=parseReply(body);
-  if(parsed.kind!=='status'){toast('Автоматизация передала не STATUS');return;}
+  if(parsed.kind!=='status'){
+   recordLinkDiagnostic('result','Отклонено: не распознан STATUS');
+   toast('Автоматизация передала не STATUS');return;
+  }
   car.lastStatus={...parsed,at:Date.now(),source:'shortcut_link_unverified'};
   car.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;
   car.requested=null;car.requestedAt=null;
   log('STATUS импортирован из Apple «Команд»','Автоматизация SMS; номер отправителя не проверен приложением.',car);
   persist();
   if(data.selected===car.id)renderHome();
+  recordLinkDiagnostic('result','Успешно: STATUS для слота '+slot);
   toast('Получен STATUS для '+car.name+' (источник не проверен).');
- }catch(_){toast('Не удалось прочитать STATUS из ссылки');}
+ }catch(_){
+  recordLinkDiagnostic('result','Ошибка разбора параметров ссылки');
+  toast('Не удалось прочитать STATUS из ссылки');
+ }
 }
 async function readStatusClipboard(){
  const c=requireCar();if(!c)return;
@@ -384,8 +430,8 @@ function registerEvents(){
   directEditorOpen=false;renderSettings();renderHome();toast('Номер прямого SMS удалён.');
  };
  $('pendingDismiss').onclick=hidePending;$('pendingConfirm').onclick=confirmSent;document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('showPaste').onclick=pasteStatus;$('readStatusClipboard').onclick=readStatusClipboard;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{hidePending();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCountdown()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateCountdown();importStatusFromLink('foreground');}});
 }
-async function boot(){await loadData();loadDirectSettings();await persist();registerEvents();restorePending();importStatusFromLink();window.addEventListener('hashchange',importStatusFromLink);renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
+async function boot(){await loadData();loadDirectSettings();await persist();registerEvents();restorePending();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>importStatusFromLink('pageshow'));window.addEventListener('focus',()=>importStatusFromLink('focus'));renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
  if(!data.cars.length){setTimeout(()=>toast('Для начала добавь свой GSM-модуль в разделе «Авто»'),800);}}
 boot();

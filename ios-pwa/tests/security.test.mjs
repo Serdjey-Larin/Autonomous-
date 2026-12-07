@@ -67,3 +67,16 @@ test('Shortcuts deep link imports STATUS from URL fragment only, not request que
  assert.match(app,/window\.addEventListener\('hashchange',importStatusFromLink\)/);
  assert.match(app,/!\/\^\(\?:\[1-9\]/);
 });
+
+test('Shortcut launch diagnostics distinguish stripped link payload from parsed STATUS without storing SMS data',()=>{
+ assert.match(index,/id="linkDiagnostic"/);
+ assert.match(app,/const LINK_DIAG_STORE=/);
+ assert.match(app,/recordLinkDiagnostic\('opened','Параметры STATUS в адресе отсутствуют'\)/);
+ assert.match(app,/recordLinkDiagnostic\('result','Успешно: STATUS для слота '/);
+ assert.match(app,/window\.addEventListener\('pageshow',/);
+ assert.match(app,/window\.addEventListener\('focus',/);
+ assert.match(app,/document\.addEventListener\('visibilitychange',/);
+ assert.match(app,/function importStatusFromLink\(trigger='open'\)/);
+ assert.doesNotMatch(app,/localStorage\.setItem\(LINK_DIAG_STORE,[^)]*body/);
+ assert.match(app,/navigator\.clipboard\.readText\(\)/);
+});
