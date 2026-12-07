@@ -549,7 +549,12 @@ test('Vehicle form auto-allocates a stable internal slot without asking the iPho
  assert.match(edit,/placeholder="Введите название автомобиля"/);
  assert.match(edit,/const name=\$\('fName'\)\.value\.trim\(\),duration=/);
  assert.match(edit,/directSettings\.numbers\[slot\]=moduleNumber/);
- assert.doesNotMatch(edit,/c\.slot=slot|delete directSettings\.numbers\[c\.slot\]/);
+ assert.doesNotMatch(edit,/c\.slot=slot/);
+ // Deleting an automobile MUST still clear its per-slot SIM recipient; editing must not.
+ const saveOnly=edit.split("$('saveCar').onclick=()=>{")[1].split("if(c)$('removeCar').onclick")[0];
+ assert.ok(saveOnly);
+ assert.doesNotMatch(saveOnly,/delete directSettings\.numbers\[c\.slot\]/);
+ assert.match(edit,/if\(c\)\$\('removeCar'\)\.onclick=/);
  assert.match(edit,/if\(c\)\{const unpaired=c\.paired&&!paired;c\.name=name;c\.duration=duration;c\.paired=paired/);
  assert.match(app,/function normalizedData\(raw\)/);
  assert.match(app,/const requestedSlot=Number\(item\.slot\)/);
