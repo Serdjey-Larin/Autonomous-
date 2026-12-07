@@ -278,7 +278,7 @@ body:has(#pageSettings.active) .navitem span{font-size:26px;line-height:29px}
 body:has(#pageSettings.active) .navitem small{font-size:14px}
 
 /* Android-style bottom sheet for switching cars. Other dialogs are untouched. */
-body.as-sheet-open .modal-backdrop{align-items:flex-end}
+body.as-sheet-open .overlay{align-items:flex-end}
 body.as-sheet-open .dialog{width:min(100%,510px);max-height:min(80vh,680px);border-radius:26px 26px 0 0;padding:20px 19px calc(24px + env(safe-area-inset-bottom));background:#fff;border:0;color:#08366f}
 body.as-sheet-open .dialog h2{color:#08366f;font-weight:500;font-size:22px}
 body.as-sheet-open .dialog .as-sheet-list{display:grid;gap:8px;margin-top:17px}
@@ -311,3 +311,17 @@ body[data-ui-mode="dark"] #pageHome #currentState.off{background:#12385f;border-
 body[data-ui-mode="dark"] #pageHome .status-warning{color:#bed1e3}
 body[data-ui-mode="dark"] #pageHome .android-info-card strong{color:#87beff}
 @media(max-width:350px){#pageSettings .as-card{padding:17px 13px}#pageSettings .as-detail-grid{font-size:13px}#pageSettings .as-menu strong{font-size:14px}#pageSettings .as-menu>button{gap:10px}#pageSettings .as-theme-preview{height:78px}}
+
+/* Edit-car and administrative dialogs follow the settings colour scheme. */
+body:has(#pageSettings.active) .dialog:not(.status-entry-panel){background:#fff;border:1px solid #cfe7fa;color:#08366f}
+body:has(#pageSettings.active) .dialog h2,body:has(#pageSettings.active) .dialog label{color:#08366f}
+body:has(#pageSettings.active) .dialog p{color:#55718f}
+body:has(#pageSettings.active) .dialog input,body:has(#pageSettings.active) .dialog select,body:has(#pageSettings.active) .dialog textarea{background:#f3f9ff;color:#08366f;border:1px solid #b9d8ee}
+body:has(#pageSettings.active) .dialog .notice{background:#fff5da;color:#855e14;border-color:#e4d7a2}
+body:has(#pageSettings.active) .dialog-close{background:#e2eefb;color:#0b57c4}
+body:has(#pageSettings.active) .dialog .modalbtn{background:#0b57c4;color:#fff}
+body:has(#pageSettings.active) .dialog .modalbtn.danger{background:#b12f42}
+body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog{background:#0c2b50;border-color:#285986;color:#e4f2ff}
+body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog h2,body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog label{color:#e4f2ff}
+body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog p{color:#a8c4de}
+body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog input,body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog select,body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog textarea{background:#123862;color:#e4f2ff;border-color:#285986}
