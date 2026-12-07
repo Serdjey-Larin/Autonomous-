@@ -1,10 +1,10 @@
-import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,nativeSmsUrl,nativeSmsRecipientUrl,nativeCallUrl,commandAdd,commandDel,commandMaster,commandBalanceCode} from './protocol.mjs';
+import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,nativeSmsUrl,nativeAdminSmsUrl,nativeSmsRecipientUrl,nativeCallUrl,commandAdd,commandDel,commandMaster,commandBalanceCode,isAllowedSms} from './protocol.mjs';
 import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './status-freshness.mjs';
 
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.8';
+const APP_VERSION='0.5.9';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -50,6 +50,9 @@ const SMS_RESPONSE_WINDOW_MS=5*60*1000;
 // Only arm this screen for an SMS command requested from the application.
 function markSmsResponseExpected(car,cmd){
  if(cmd==='CALL')return;
+ // Only heater-control commands and STATUS can produce a heater STATUS gate.
+ // BALANCE, IMEI, ACCLIM*, BALCODE* reply differently.
+ if(!/^(?:START|STOP|STATUS|TIME:(?:1[5-9]|[2-9]\d|1[01]\d|120))$/.test(cmd))return;
  try{localStorage.setItem(SMS_RESPONSE_PENDING_KEY,JSON.stringify({
   carId:car.id,slot:car.slot,at:Date.now(),cmd
  }))}catch(_){}
@@ -191,7 +194,7 @@ function toast(message){const t=$('toast');t.textContent=message;t.classList.add
 function log(action,note='',car=activeCar()){data.history.unshift({at:Date.now(),car:car?.name||'Не выбран',action,note});data.history=data.history.slice(0,150);persist();}
 function nav(page){for(const p of document.querySelectorAll('.page'))p.classList.toggle('active',p.id==='page'+page);for(const b of document.querySelectorAll('.navitem'))b.classList.toggle('active',b.dataset.page===page);window.scrollTo(0,0);if(page==='Cars')renderCars();if(page==='History')renderHistory();if(page==='Settings')renderSettings();if(page==='Home')renderHome();}
 function openModal(html){$('dialogBody').innerHTML=html;$('modalBackdrop').hidden=false;document.body.style.overflow='hidden';}
-function closeModal(){$('modalBackdrop').hidden=true;document.body.style.overflow='';document.body.classList.remove('as-sheet-open');}
+function closeModal(){$('modalBackdrop').hidden=true;document.body.style.overflow='';document.body.classList.remove('as-sheet-open','admin-compact-open');}
 function ask(title,body,yesLabel,yesAction){openModal(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="dialog-actions"><button class="modalbtn" id="askNo">Отмена</button><button class="modalbtn danger" id="askYes">${esc(yesLabel)}</button></div>`);$('askNo').onclick=closeModal;$('askYes').onclick=()=>{closeModal();yesAction()};}
 
 function loadDirectSettings(){
@@ -255,7 +258,7 @@ function showSmsComposer(car,cmd){
   '<button class="modalbtn full" type="button" id="smsRecipientOpen">2. Открыть переписку с модулем</button>'+
   '<p class="hint">Если первое открытие показывает пустое SMS, нажми «Скопировать команду», затем «Открыть переписку» и вставь текст. Этот способ работает без Apple «Команд».</p>');
  $('smsOpenPrefilled').onclick=()=>{
-  const goUrl=nativeSmsUrl(cmd,selectedDirectNumber(car));
+  const goUrl=/^(?:ACCLIM|BALCODE)/.test(cmd)?nativeAdminSmsUrl(cmd,selectedDirectNumber(car)):nativeSmsUrl(cmd,selectedDirectNumber(car));
   markSmsResponseExpected(car,cmd);
   recordPreparedAction(car,cmd);
   log('SMS подготовлено', 'Слот '+car.slot+' · '+cmd+' · отправка не подтверждена',car);
@@ -462,55 +465,80 @@ function removeSettingsCar(){
   persist();renderHome();renderSettings();
  });
 }
-function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind='phone'){
- openModal('<h2>'+esc(title)+'</h2><p>'+esc(instruction)+'</p>'+
-  (needsPhone?'<label for="adminTargetPhone">'+(inputKind==='ussd'?'USSD-код':'Номер телефона')+'</label><input id="adminTargetPhone" type="tel" autocomplete="off" placeholder="'+(inputKind==='ussd'?'*100#':'+79991234567')+'">':'')+
-  '<label for="adminSmsText">Текст команды</label><textarea id="adminSmsText" rows="2" readonly spellcheck="false"></textarea>'+
-  '<div class="dialog-actions"><button type="button" class="modalbtn" id="adminBuildSms">'+(needsPhone?'Сформировать команду':'Показать команду')+'</button><button type="button" class="modalbtn strong" id="adminCopySms">Скопировать SMS</button></div>'+
-  '<button type="button" class="modalbtn full" id="adminOpenSms">Открыть переписку с модулем</button>'+
-  '<p class="hint">Вставь команду в штатные «Сообщения», проверь номер SIM GSM START и подтверди отправку вручную. Этот экран SMS не отправляет.</p>');
- const output=$('adminSmsText');
- $('adminCopySms').disabled=true;
- $('adminOpenSms').disabled=true;
- const build=()=>{
+// The first administrative dialog mirrors the Android AlertDialog.
+// On iPhone the follow-up draft offers a copy fallback when iOS ignores SMS body.
+function showAdminFallback(car,command){
+ openModal('<h2>SMS подготовлено</h2>'+
+  '<label for="adminFallbackText">Текст команды</label>'+
+  '<textarea id="adminFallbackText" rows="2" readonly spellcheck="false">'+esc(command)+'</textarea>'+
+  '<button class="modalbtn strong full" type="button" id="adminFallbackCopy">Скопировать SMS</button>'+
+  '<button class="modalbtn full" type="button" id="adminFallbackOpen">Открыть «Сообщения»</button>'+
+  '<p class="hint">В режиме Apple «Команды» номер SIM не хранится в приложении. Выбери получателя сам. Этот экран SMS не отправляет.</p>');
+ $('adminFallbackCopy').onclick=async()=>{
+  const text=$('adminFallbackText');
   try{
-   const command=factory(needsPhone?$('adminTargetPhone').value:undefined);
-   if(typeof command!=='string'||command.length>50)throw Error('Недопустимая команда');
-   output.value=command;
-   $('adminCopySms').disabled=false;
-   $('adminOpenSms').disabled=false;
-  }catch(e){output.value='';$('adminCopySms').disabled=true;$('adminOpenSms').disabled=true;toast(e.message||'Неверная команда');}
- };
- $('adminBuildSms').onclick=build;
- $('adminCopySms').onclick=async()=>{
-  if(!output.value)return;
-  try{
-   if(!navigator.clipboard?.writeText)throw Error('Clipboard API unavailable');
-   await navigator.clipboard.writeText(output.value);
-   toast('Команда скопирована. Проверь номер модуля перед отправкой.');
+   if(!navigator.clipboard?.writeText)throw Error('Clipboard not available');
+   await navigator.clipboard.writeText(command);
+   toast('SMS скопировано. Проверь номер получателя.');
   }catch(_){
-   output.focus();output.select();
-   toast('Выделен текст команды. Нажми «Копировать» в меню iOS.');
+   text.focus();text.select();
+   toast('Выделен текст. Нажми «Копировать» в меню iOS.');
   }
  };
- $('adminOpenSms').onclick=()=>{
-  // The command is displayed and must be copied or typed by the owner.
-  // Apple's documented sms: URL only selects the recipient, not the body.
-  if(!output.value)return;
-  const car=activeCar();
-  const number=selectedDirectNumber(car);
-  const target=directSettings.mode==='direct'&&validPhone(number)?nativeSmsRecipientUrl(number):'sms:';
-  log('Административная SMS подготовлена','Команда сформирована вручную. Отправка не подтверждена.',car);
+ $('adminFallbackOpen').onclick=()=>{
+  log('Административная SMS подготовлена','Слот '+car.slot+' · отправка не подтверждена',car);
   closeModal();
-  window.location.href=target;
+  window.location.href='sms:';
  };
- if(!needsPhone)build();
+}
+function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind='phone'){
+ const car=activeCar();
+ if(!car){toast('Сначала добавь автомобиль');return;}
+ // No long description, SMS text field or multi-step action buttons in this dialog.
+ const hasInput=!!needsPhone;
+ const input=hasInput?'<div class="admin-compact-field">'+
+  '<label for="adminTargetPhone">'+(inputKind==='ussd'?'USSD-код оператора':'Номер телефона')+'</label>'+
+  '<input id="adminTargetPhone" type="tel" inputmode="tel" autocomplete="off" spellcheck="false" placeholder="'+
+  (inputKind==='ussd'?'*100#':'+79991234567')+'" maxlength="24"></div>':'';
+ openModal('<div class="admin-compact-content">'+
+  '<h2 class="admin-compact-title">'+esc(title)+'</h2>'+input+
+  '<div class="admin-compact-actions">'+
+  '<button type="button" class="admin-compact-cancel" id="adminCancelSms">Отмена</button>'+
+  '<button type="button" class="admin-compact-prepare" id="adminBuildSms">Подготовить SMS</button>'+
+  '</div></div>');
+ document.body.classList.add('admin-compact-open');
+ $('adminCancelSms').onclick=closeModal;
+ const submit=()=>{
+  try{
+   const command=factory(hasInput?$('adminTargetPhone').value:undefined);
+   if(!isAllowedSms(command))throw Error('Недопустимая команда');
+   // Direct mode always verifies the local module's recipient before preparing.
+   if(directSettings.mode==='direct'){
+    if(!validPhone(selectedDirectNumber(car))){
+     closeModal();editCar(car.id);toast('Сначала укажи SIM-карту модуля');return;
+    }
+    closeModal();
+    showSmsComposer(car,command);
+   }else{
+    closeModal();
+    showAdminFallback(car,command);
+   }
+  }catch(err){
+   toast(err.message||'Проверь введённый номер или USSD-код.');
+  }
+ };
+ $('adminBuildSms').onclick=submit;
+ if(hasInput){
+  const field=$('adminTargetPhone');
+  field.addEventListener('keydown',evt=>{if(evt.key==='Enter'){evt.preventDefault();submit();}});
+  field.focus();
+ }
 }
 function adminUserCommand(type){
  if(!activeCar()){toast('Сначала добавь автомобиль');return;}
- if(type==='add')showAdminCopyModal('Добавить номер','До трёх дополнительных пользователей. Требуются права мастера.',commandAdd);
- if(type==='delete')showAdminCopyModal('Удалить номер','Укажи номер, который нужно исключить. Требуются права мастера.',commandDel);
- if(type==='master')showAdminCopyModal('Сменить мастера','Внимание: команда меняет основной управляющий номер. Сверь инструкцию к установленной прошивке перед отправкой.',commandMaster);
+ if(type==='add')showAdminCopyModal('Добавить пользователя','До трёх дополнительных пользователей. Требуются права мастера.',commandAdd);
+ if(type==='delete')showAdminCopyModal('Удалить пользователя','Укажи номер, который нужно исключить. Требуются права мастера.',commandDel);
+ if(type==='master')showAdminCopyModal('Передать мастер-номер','Внимание: команда меняет основной управляющий номер. Сверь инструкцию к установленной прошивке перед отправкой.',commandMaster);
 }
 function showSettingsInfo(title,description){
  openModal('<h2>'+esc(title)+'</h2><p>'+esc(description)+'</p><button class="modalbtn full" type="button" id="asDismissInfo">Закрыть</button>');
@@ -837,16 +865,16 @@ function registerEvents(){
  $('settingsChooseCar').onclick=openCarsSheet;
  $('settingsAddCar').onclick=()=>editCar(null);
  $('settingsDeleteCar').onclick=removeSettingsCar;
- $('settingsUsersList').onclick=()=>prepareCommand('ACCLIMLIST');
+ $('settingsUsersList').onclick=()=>showAdminCopyModal('Список пользователей','Запросить разрешённые номера модуля.',()=> 'ACCLIMLIST',false);
  $('settingsUsersAdd').onclick=()=>adminUserCommand('add');
  $('settingsUsersRemove').onclick=()=>adminUserCommand('delete');
  $('settingsChangeMaster').onclick=()=>adminUserCommand('master');
  $('settingsNotifications').onclick=()=>showSettingsInfo('Уведомления','iOS не разрешает установленной веб-версии автоматически читать SMS. Системные уведомления о сообщениях отображаются приложением «Сообщения». Автоматические уведомления от GSM START здесь не подтверждены.');
  $('settingsBatteryInfo').onclick=()=>showSettingsInfo('Работа в фоне','iOS самостоятельно ограничивает выполнение веб-приложения. Нельзя включить режим «Без ограничений» как на Android. SMS и звонки продолжают поступать через сотовую сеть.');
  $('settingsSound').onclick=()=>showSettingsInfo('Звук и точное время','В iPhone-версии пока нет собственного фонового звука уведомлений и достоверного времени получения SMS. На экране указывается время ввода STATUS в приложение.');
- $('settingsSetUssd').onclick=()=>showAdminCopyModal('Установить USSD-код','Сформируем BALCODE для SIM GSM START. Сначала проверь USSD-код своего оператора.',commandBalanceCode,true,'ussd');
- $('settingsQueryUssd').onclick=()=>showAdminCopyModal('Узнать код модуля','BALCODE? запрашивает сохранённый USSD-код. Поддержка зависит от прошивки.',()=> 'BALCODE?',false);
- $('settingsCheckBalance').onclick=()=>prepareCommand('BALANCE');
+ $('settingsSetUssd').onclick=()=>showAdminCopyModal('Код проверки баланса','Сформируем BALCODE для SIM GSM START. Сначала проверь USSD-код своего оператора.',commandBalanceCode,true,'ussd');
+ $('settingsQueryUssd').onclick=()=>showAdminCopyModal('Узнать USSD-код','BALCODE? запрашивает сохранённый USSD-код. Поддержка зависит от прошивки.',()=> 'BALCODE?',false);
+ $('settingsCheckBalance').onclick=()=>showAdminCopyModal('Проверить баланс','Запросить остаток средств на SIM-карте модуля.',()=> 'BALANCE',false);
  $('settingsImportReply').onclick=showReplyImportModal;
  $('settingsDeleteUssd').onclick=()=>showAdminCopyModal('Удалить USSD-код','Эта команда удаляет код USSD из модуля. Отправляй только при необходимости.',()=> 'BALCODE:OFF',false);
  $('settingsPrivacy').onclick=()=>showSettingsInfo('Конфиденциальность','Автомобили, ответы STATUS и параметры сохраняются на этом iPhone. В режиме прямых SMS номер SIM хранится локально и доступен коду сайта. Сервер не участвует в отправке команд. Пожалуйста, проверяй получателя и текст SMS.');

@@ -1,7 +1,15 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.8
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.9
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Compact Android-style administration (v0.5.9)
+- Settings > Add user / Delete user / Transfer master use a centered Android-style dialog with one telephone input, Cancel and Prepare SMS. The first step has no SMS preview, verbose copy guidance or extra buttons.
+- Configure USSD uses the same dialog with one USSD input. Query/remove USSD, check balance and list users use a compact two-button confirmation.
+- Prepare SMS validates the exact GSM command and advances to an existing user-controlled Messages draft step, with an explicit copy/paste fallback. No silent send, and PWA cannot verify delivery.
+- A separate, strictly validated nativeAdminSmsUrl prepares privileged SMS drafts. Shortcuts-only users without a local recipient still have a copy and manual Messages fallback.
+- The STATUS entry overlay is reserved for heater-control requests and STATUS; administrative/USSD/balance/IMEI requests no longer show an irrelevant STATUS gate.
+- No changes to Android, firmware, app icons, other screens, installed PWA data or QR URL.
 
 ## Android functional parity upgrade (v0.5.8)
 - Direct mode confirms the module phone and SMS command in an app-owned modal. Fast `sms:<number>&body=<command>` prefill remains experimental (not documented by Apple). A reliable separate copy-text and official `sms:<number>` recipient-only fallback is provided.

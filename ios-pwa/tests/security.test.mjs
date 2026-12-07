@@ -313,12 +313,12 @@ test('Settings car sheet and admin SMS commands are attached safely',()=>{
  assert.match(app,/\$\('settingsChooseCar'\)\.onclick=openCarsSheet/);
  assert.match(app,/function removeSettingsCar\(\)/);
  assert.match(app,/ask\('Удалить автомобиль\?'/);
- assert.match(app,/\$\('settingsUsersList'\)\.onclick=\(\)=>prepareCommand\('ACCLIMLIST'\)/);
+ assert.match(app,/\$\('settingsUsersList'\)\.onclick=\(\)=>showAdminCopyModal\('Список пользователей'/);
  assert.match(app,/commandAdd,commandDel,commandMaster,commandBalanceCode/);
  assert.match(app,/function showAdminCopyModal\(/);
- assert.match(app,/navigator\.clipboard\.writeText\(output\.value\)/);
+ assert.match(app,/navigator\.clipboard\.writeText\(command\)/);
  assert.match(app,/Этот экран SMS не отправляет/);
- assert.match(app,/\$\('settingsCheckBalance'\)\.onclick=\(\)=>prepareCommand\('BALANCE'\)/);
+ assert.match(app,/\$\('settingsCheckBalance'\)\.onclick=\(\)=>showAdminCopyModal\('Проверить баланс'/);
  assert.match(app,/\$\('settingsQueryUssd'\)\.onclick=/);
  assert.match(app,/commandBalanceCode,true,'ussd'/);
  assert.match(app,/data\.cars=data\.cars\.filter/);
@@ -401,13 +401,22 @@ test('Android parity: user-pasted balance and reply information is local and nev
 });
 
 
-test('Android admin parity: privileged commands show recipient-only Messages link after explicit build',()=>{
- assert.match(app,/id="adminOpenSms"/);
- assert.match(app,/\$\('adminOpenSms'\)\.disabled=true/);
- assert.match(app,/\$\('adminOpenSms'\)\.onclick=/);
- assert.match(app,/nativeSmsRecipientUrl\(number\)/);
- assert.match(app,/Команда сформирована вручную/);
- assert.doesNotMatch(app,/Автоматическая отправка административной SMS выполнена/);
+test('Android parity: administrative commands only ask for a phone and Prepare SMS in the first dialog',()=>{
+ const compact=app.split('function showAdminCopyModal(')[1].split('function adminUserCommand(')[0];
+ assert.ok(compact);
+ for(const id of ['adminTargetPhone','adminBuildSms','adminCancelSms'])assert.ok(compact.includes(id));
+ assert.match(compact,/admin-compact-open/);
+ assert.match(compact,/Подготовить SMS/);
+ assert.match(compact,/Отмена/);
+ assert.doesNotMatch(compact,/adminSmsText|adminCopySms|adminOpenSms|id="adminFallbackText"/);
+ for(const title of ['Добавить пользователя','Удалить пользователя','Передать мастер-номер','Код проверки баланса','Проверить баланс'])assert.ok(app.includes(title));
+ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+ assert.match(css,/body\.admin-compact-open \.overlay\{align-items:center/);
+ assert.match(css,/admin-compact-field input/);
+ assert.match(css,/admin-compact-title/);
+ assert.match(app,/nativeAdminSmsUrl\(cmd,selectedDirectNumber\(car\)\)/);
+ assert.match(app,/function showAdminFallback\(car,command\)/);
+ assert.match(app,/Этот экран SMS не отправляет/);
 });
 
 
@@ -416,4 +425,10 @@ test('Android parity: BALANCE and IMEI drafts do not invalidate a previously rec
  assert.match(app,/if\(affectsHeater\)\{/);
  assert.match(app,/c\.requested\?'ЖДЁМ STATUS'/);
  assert.match(app,/Команда \$\{c\.requested\} подготовлена/);
+});
+
+test('Administrative SMS and BALANCE never create a STATUS-only entry overlay',()=>{
+ assert.match(app,/if\(!\/\^\(\?:START\|STOP\|STATUS\|TIME:/);
+ assert.match(app,/if\(cmd==='CALL'\)return/);
+ assert.match(app,/function markSmsResponseExpected\(car,cmd\)/);
 });

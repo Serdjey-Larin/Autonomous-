@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizePhone,validPhone,commandTime,commandMaster,commandAdd,commandDel,commandBalanceCode,isAllowedSms,actionToken,shortcutActionUrl,nativeSmsUrl,nativeSmsRecipientUrl,nativeCallUrl,parseReply} from '../protocol.mjs';
+import {normalizePhone,validPhone,commandTime,commandMaster,commandAdd,commandDel,commandBalanceCode,isAllowedSms,actionToken,shortcutActionUrl,nativeSmsUrl,nativeAdminSmsUrl,nativeSmsRecipientUrl,nativeCallUrl,parseReply} from '../protocol.mjs';
 test('phone validation matches Android reference',()=>{assert.equal(normalizePhone('+7 (999) 123-45-67'),'+79991234567');assert.equal(validPhone('+79991234567'),true);assert.equal(validPhone('89991234567'),false);});
 test('exact GSM firmware commands remain referenced only for protocol and local Shortcut setup',()=>{assert.equal(commandTime(30),'TIME:30');assert.equal(commandAdd('+79991234567'),'ACCLIMADD:+79991234567');assert.equal(commandDel('+79991234567'),'ACCLIMDEL:+79991234567');assert.equal(commandMaster('+79991234567'),'ACCLIM:+79991234567');assert.equal(commandBalanceCode('*100#'),'BALCODE:*100#');assert.throws(()=>commandTime(14));assert.throws(()=>commandTime(121));});
 test('PWA deep links never include recipient or literal SMS',()=>{for(const [action,token] of [['START','7|S'],['STOP','7|O'],['STATUS','7|Q'],['BALANCE','7|B'],['CALL','7|C'],['IMEI','7|I'],['ACCLIMLIST','7|L']]){assert.equal(actionToken(action,7),token);const url=shortcutActionUrl(action,7);assert.equal(new URL(url).searchParams.get('text'),token);assert.equal(new URL(url).searchParams.get('name'),'Larin GSM');assert.equal(url.includes('7999'),false);assert.equal(url.includes('START'),false);}
@@ -26,4 +26,15 @@ test('optional direct iOS links validate recipients and allow only user SMS comm
  assert.throws(()=>nativeSmsRecipientUrl('89991234567'));
  for(const command of ['ACCLIM:+79991234567','START\nSTOP','TIME:121','TEST',''])assert.throws(()=>nativeSmsUrl(command,'+79991234567'));
  for(const number of ['+7999&body=START','89991234567','+7abc',''])assert.throws(()=>nativeSmsUrl('STATUS',number));
+});
+
+test('privileged iPhone SMS drafts allow only validated GSM START admin protocol',()=>{
+ assert.equal(nativeAdminSmsUrl('ACCLIMADD:+79991234567','+79991234567'),'sms:+79991234567&body=ACCLIMADD%3A%2B79991234567');
+ assert.equal(nativeAdminSmsUrl('ACCLIMDEL:+79991234567','+79991234567'),'sms:+79991234567&body=ACCLIMDEL%3A%2B79991234567');
+ assert.equal(nativeAdminSmsUrl('ACCLIM:+79991234567','+79991234567'),'sms:+79991234567&body=ACCLIM%3A%2B79991234567');
+ assert.equal(nativeAdminSmsUrl('BALCODE:*100#','+79991234567'),'sms:+79991234567&body=BALCODE%3A*100%23');
+ assert.equal(nativeAdminSmsUrl('BALCODE?','+79991234567'),'sms:+79991234567&body=BALCODE%3F');
+ assert.equal(nativeAdminSmsUrl('BALCODE:OFF','+79991234567'),'sms:+79991234567&body=BALCODE%3AOFF');
+ for(const command of ['START','BALANCE','ACCLIMADD:79991234567','ACCLIMADD:+7999&body=STOP','BALCODE:*100#\nSTOP',''])assert.throws(()=>nativeAdminSmsUrl(command,'+79991234567'));
+ for(const phone of ['+7&body=STOP','89991234567',''])assert.throws(()=>nativeAdminSmsUrl('BALCODE?',phone));
 });

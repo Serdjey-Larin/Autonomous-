@@ -82,6 +82,15 @@ export function nativeSmsRecipientUrl(phone){
  if(!validPhone(recipient))throw Error('Номер GSM START должен быть в формате +7...');
  return 'sms:'+recipient;
 }
+// Privileged commands use a separate exact whitelist. This only PREPARES
+// a Messages draft; iOS still requires a user to review and send the SMS.
+export function nativeAdminSmsUrl(command,phone){
+ const recipient=normalizePhone(phone);
+ if(!validPhone(recipient))throw Error('Номер GSM START должен быть в формате +7...');
+ const allowed=/^(?:ACCLIM(?:ADD|DEL)?:\+[0-9]{10,15}|BALCODE:\*[0-9*#]{1,14}#|BALCODE\?|BALCODE:OFF)$/;
+ if(typeof command!=='string'||command.length>50||!allowed.test(command))throw Error('Недопустимая административная SMS-команда');
+ return 'sms:'+recipient+'&body='+encodeURIComponent(command);
+}
 export function nativeCallUrl(phone){
  const recipient=normalizePhone(phone);
  if(!validPhone(recipient))throw Error('Номер GSM START должен быть в формате +7...');
