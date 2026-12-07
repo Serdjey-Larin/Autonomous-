@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#061a38">
+<meta name="theme-color" content="#f3f9ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="GSM START">
 <meta name="description" content="LARIN COLD GSM START — управление отопителем по SMS с iPhone">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="./styles.css?v=044">
+<link rel="stylesheet" href="./styles.css?v=045">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -24,19 +24,74 @@
  <button class="iconbtn" id="menuSettings" aria-label="Настройки">⚙</button>
 </header>
 <main class="container">
- <section id="pageHome" class="page active" aria-label="Главная">
-  <div class="car-switch card" id="selectedCarCard"><div><div class="eyebrow">ВЫБРАННЫЙ АВТОМОБИЛЬ</div><h2 id="homeCarName">Добавьте автомобиль</h2><p id="homeCarNumber">Личная настройка на этом iPhone</p></div><button class="tiny-button" id="switchCar">Сменить ▾</button></div>
-  <section class="ring-section" aria-label="Таймер">
-    <div class="ring" id="progressRing" style="--progress:0"><div class="ring-inside"><span class="ring-flake">✳</span><span class="ring-caption">РАСЧЁТНЫЙ ТАЙМЕР</span><strong id="timeRemaining">60:00</strong><span class="ring-units">мин : сек</span></div></div>
-    <div class="state" id="currentState"><span class="state-dot"></span><span id="stateText">Выберите автомобиль</span></div>
-    <p class="status-warning" id="warningText">Состояние отопителя не подтверждается без SMS-ответа модуля.</p>
+ <section id="pageHome" class="page active" aria-label="Управление">
+  <div class="android-home-header">
+   <div class="android-header-row">
+    <img class="android-home-logo" src="./larin-cold-logo.png" alt="LARIN COLD">
+    <div class="android-heading-controls">
+     <span class="android-start-sticker">START</span>
+     <button id="switchCar" class="android-car-picker" type="button" aria-label="Выбрать автомобиль"><span id="homeCarName">Добавьте авто</span><span aria-hidden="true">⌄</span></button>
+    </div>
+    <button class="android-call" type="button" data-action="CALL" aria-label="Позвонить на GSM START"><span class="android-call-icon" aria-hidden="true">☎</span><span>Звонок</span></button>
+   </div>
+   <span id="homeCarNumber" class="sr-only">Слот автомобиля</span>
+  </div>
+  <div class="android-main-control">
+   <section class="ring-section" aria-label="Таймер отопителя">
+    <div class="ring" id="progressRing" style="--progress:0">
+     <div class="ring-inside">
+      <span class="ring-caption" id="ringStatusLabel">НЕТ ДАННЫХ</span>
+      <strong id="timeRemaining">00:00</strong>
+      <span class="ring-units" id="ringTotal">из 30 мин</span>
+     </div>
+    </div>
+   </section>
+   <button class="state" id="currentState" type="button" data-action="STATUS" aria-label="Запросить состояние отопителя по SMS">
+    <span class="state-dot"></span>
+    <span id="stateText">Нет данных от модуля · обновите состояние</span>
+    <span class="state-reload" aria-hidden="true">⟳</span>
+   </button>
+   <p class="status-warning" id="warningText">Для проверки отправьте STATUS по SMS.</p>
+   <div class="actions">
+    <button class="action start" data-action="START" type="button"><span class="action-icon" aria-hidden="true">⏻</span><b>ЗАПУСК</b></button>
+    <button class="action stop" data-action="STOP" type="button"><span class="action-icon" aria-hidden="true">■</span><b>СТОП</b></button>
+   </div>
+  </div>
+  <section class="android-info-grid" aria-label="Данные GSM START">
+   <div class="android-info-card">
+    <span class="android-card-label">АКБ</span>
+    <strong id="batteryValue">— В</strong>
+    <small id="lastConfirmed">Нет данных SMS</small>
+   </div>
+   <button class="android-info-card android-balance" type="button" data-action="BALANCE" aria-label="Запросить баланс SIM-карты по SMS">
+    <span class="android-card-label">БАЛАНС</span>
+    <strong id="balanceValue">— ₽</strong>
+    <small id="balanceSubtext">Нет данных · запросить SMS</small>
+   </button>
   </section>
-  <div class="actions"><button class="action start" data-action="START"><span class="action-icon">⏻</span><b>START</b><small>Запустить</small></button><button class="action stop" data-action="STOP"><span class="action-icon">■</span><b>STOP</b><small>Остановить</small></button></div>
-  <button class="widebutton secondary call-control" data-action="CALL">☎ Позвонить на GSM START · переключить состояние</button>
-  <div class="card duration-card"><div><div class="eyebrow">ВРЕМЯ ПРОГРЕВА</div><strong id="durationLabel">60 минут</strong><small>Изменение времени отправляет отдельное SMS</small></div><div class="duration-control"><button id="minusDuration" class="roundsmall" aria-label="Минус 15 минут">−</button><button id="plusDuration" class="roundsmall" aria-label="Плюс 15 минут">+</button></div></div>
-  <button id="syncDuration" class="widebutton secondary" style="margin-top:12px">Отправить время в модуль · TIME:60</button>
-  <div class="feature-grid"><button class="feature card" data-action="STATUS"><span>⌁</span><strong>STATUS</strong><small>Узнать состояние</small></button><button class="feature card" data-action="BALANCE"><span>₽</span><strong>Баланс</strong><small>Баланс SIM</small></button></div>
-  <div class="confirmation card"><div><div class="eyebrow">ПОСЛЕДНИЙ ВВЕДЁННЫЙ SMS · НЕ ОНЛАЙН</div><strong id="lastConfirmed">Нет данных</strong><small id="batteryValue">Напряжение: —</small></div><div class="status-actions"><button class="tiny-button status-read" id="readStatusClipboard" type="button">↻ Из буфера SMS</button></div></div>
+  <section class="android-duration" aria-label="Время прогрева">
+   <h2>ВРЕМЯ ПРОГРЕВА</h2>
+   <div class="android-duration-options" id="durationChoices">
+    <button type="button" data-duration="15">15</button>
+    <button type="button" data-duration="30">30 мин</button>
+    <button type="button" data-duration="45">45</button>
+    <button type="button" data-duration="60">60</button>
+    <button type="button" data-duration="90">90</button>
+    <button type="button" data-duration="120">120</button>
+   </div>
+   <p class="android-duration-hint">Выбор времени откроет SMS для подтверждения.</p>
+   <div class="legacy-duration-controls" hidden aria-hidden="true">
+    <span id="durationLabel">30 минут</span>
+    <button id="minusDuration" type="button" tabindex="-1">−</button>
+    <button id="plusDuration" type="button" tabindex="-1">+</button>
+    <button id="syncDuration" type="button" tabindex="-1">TIME</button>
+   </div>
+  </section>
+  <div class="android-quick-links">
+   <button id="androidReminder" type="button"><span aria-hidden="true">♧</span>Напомнить о запуске</button>
+   <button id="androidMessages" type="button"><span aria-hidden="true">▢</span>Переписка</button>
+  </div>
+  <p class="android-home-note">Управление работает только с номера, зарегистрированного в модуле. Команды отправляются обычными SMS.</p>
   <div id="statusPasteFallback" class="card status-paste-inline" hidden>
    <label for="statusPasteInput">Не удалось прочитать буфер автоматически</label>
    <p>Проверь, что ответ пришёл от твоего GSM START. Удерживай поле ниже и выбери системное «Вставить».</p>
@@ -47,6 +102,7 @@
  <section id="pageCars" class="page" aria-label="Автомобили"><div class="pagehead"><div class="eyebrow">МОЙ ГАРАЖ</div><h1>Автомобили</h1><p>Данные каждого пользователя хранятся только на его устройстве.</p></div><div id="carList" class="car-list"></div><button id="addCar" class="widebutton primary">＋ Добавить автомобиль</button></section>
  <section id="pageHistory" class="page" aria-label="История"><div class="pagehead"><div class="eyebrow">ЛОКАЛЬНЫЙ ЖУРНАЛ</div><h1>История запросов</h1><p>Записаны нажатия и отметки пользователя. Это не журнал событий SIM800L.</p></div><div id="historyList"></div><button id="clearHistory" class="widebutton secondary">Очистить историю</button></section>
  <section id="pageSettings" class="page" aria-label="Настройки"><div class="pagehead"><div class="eyebrow">LARIN COLD</div><h1>Настройки</h1><p>Без учётной записи, облака и ежемесячной подписки.</p></div>
+  <div class="card settings-card android-settings-links"><h3>Мои автомобили и история</h3><div class="button-row"><button id="openCarsFromSettings" class="pill" type="button">Автомобили</button><button id="openHistoryFromSettings" class="pill" type="button">История SMS</button></div></div>
   <div class="card settings-card"><h3>Как установить PWA</h3><p>Первоначально нужен интернет: открой страницу в Safari → «Поделиться» → «На экран Домой» → «Добавить». После первого открытия проверь, что интерфейс запускается без Wi-Fi и мобильных данных. Телефонная GSM-сеть для SMS и звонков должна оставаться доступна.</p><p>Для безопасного управления создай локальную Apple «Команду» LARIN GSM и закрепи номер каждого модуля в её словаре. Сначала протестируй STATUS, затем START / STOP или звонок.</p></div>
   <div class="card settings-card">
    <h3>Обновление приложения</h3>
@@ -74,6 +130,7 @@
   </div>
   <div class="card settings-card">
    <h3>Получение ответа STATUS</h3>
+   <button class="widebutton secondary" id="readStatusClipboard" type="button">↻ Вставить ответ из буфера SMS</button>
    <p>iPhone не разрешает сайту напрямую читать входящие SMS. Когда придёт ответ, скопируй текст в «Сообщениях», вернись в GSM START и нажми <b>«Из буфера SMS»</b>. На запрос iOS нажми «Вставить». Мы покажем состояние, время и напряжение.</p>
    <p>Можно создать автоматизацию Apple «Команды»: при получении сообщения <b>от контакта SIM-карты GSM START</b>, содержащего <code>Heater:</code>, выполнить <b>«Копировать в буфер обмена»</b> с переменной <b>«Входные данные команды» → «Содержимое сообщения»</b>. Включить «Запускать немедленно». Тогда копирование будет происходить автоматически, а обновление статуса — одним нажатием.</p>
    <p>Это экспериментальный локальный способ. Новое SMS может заменить скопированный текст. Сообщение и отправитель не проверяются приложением криптографически: перед использованием проверь, от какого номера пришёл ответ.</p><p><b>Эксперимент: передача ответа ссылкой без буфера.</b> В автоматизации входящего SMS от GSM START настрой действие «URL» со строкой <code>webapp://jovial-bubblegum-c3d76c.netlify.app/#gsm-slot=1&amp;gsm-status=</code>, добавь к ней URL-кодированный текст входящего SMS и действие «Открыть URL». Для другого автомобиля измени номер слота. Это неофициальная схема открытия установленной PWA: на некоторых версиях iOS не работает, особенно при заблокированном экране. Если откроется Safari вместо GSM START, данные в установленном приложении не обновятся.</p>
@@ -87,10 +144,10 @@
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.4.4<br>На основе Android-протокола GSM START</div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.4.5<br>На основе Android-протокола GSM START</div>
  </section>
 </main>
-<nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home"><span>⌂</span><small>Главная</small></button><button class="navitem" data-page="Cars"><span>▣</span><small>Авто</small></button><button class="navitem" data-page="History"><span>◷</span><small>История</small></button><button class="navitem" data-page="Settings"><span>⚙</span><small>Настройки</small></button></nav>
+<nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home" type="button"><span aria-hidden="true">⏻</span><small>Управление</small></button><button class="navitem" data-page="Settings" type="button"><span aria-hidden="true">⚙</span><small>Настройки</small></button></nav>
 <div id="modalBackdrop" class="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-label="Действие"><button class="dialog-close" id="closeDialog" aria-label="Закрыть">✕</button><div id="dialogBody"></div></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -105,5 +162,5 @@
   <p class="status-entry-note">Обновление по SMS работает без интернета. При необходимости разреши вставку. Отправитель и время получения SMS не проверяются. Совпадающие показания могут приходить в новых SMS. Без отметки получения время SMS проверить нельзя.</p>
  </div>
 </div>
-<script type="module" src="./app.js?v=044"></script>
+<script type="module" src="./app.js?v=045"></script>
 </body></html>
