@@ -560,7 +560,7 @@ test('Vehicle form auto-allocates a stable internal slot without asking the iPho
  assert.match(app,/const requestedSlot=Number\(item\.slot\)/);
  assert.doesNotMatch(index,/id="fSlot"|Газель NEXT/);
  assert.doesNotMatch(readFileSync(new URL('../setup.html',import.meta.url),'utf8'),/Газель NEXT/);
- assert.match(app,/directSettings\.mode==='shortcuts'\?'Слот №'\+c\.slot/);
+ assert.match(app,/:'Слот №'\+c\.slot\+' · '/); // Shortcuts-only slot label preserved in Garage
 });
 
 test('Garage matches home design and car editor no longer changes heater duration',()=>{
