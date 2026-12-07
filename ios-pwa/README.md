@@ -1,7 +1,15 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.7
-**By default, phone numbers and SMS commands are owned by Apple Shortcuts, not the PWA. An optional, explicitly enabled direct-SMS mode also exists; it stores a recipient locally in the PWA and is less secure.**
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.8
+**Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Android functional parity upgrade (v0.5.8)
+- Direct mode confirms the module phone and SMS command in an app-owned modal. Fast `sms:<number>&body=<command>` prefill remains experimental (not documented by Apple). A reliable separate copy-text and official `sms:<number>` recipient-only fallback is provided.
+- Calls now require explicit confirmation explaining that calling toggles heater state; no PWA claim of successful switching.
+- The Messages shortcut opens the selected module conversation instead of an empty new-message view.
+- In Settings, a user can paste a real SMS response and parse STATUS, balance and OK/error, with explicit unverified-source warnings. A parsed balance is saved locally per car and shown on Home and Settings; never fabricated. Native iOS SMS inbox reading is not available in a PWA.
+- Backup still excludes direct-mode recipient numbers; any PWA URL change/origin migration may separate saved data. No old Apple Shortcuts or automations are needed for direct mode.
+- Existing approved Android and module firmware remain untouched.
 
 ## Simple QR onboarding (v0.5.7)
 - Fresh installs default to direct SMS mode, no Apple Shortcuts required. Existing saved choice is preserved.

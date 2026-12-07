@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const docs=readFileSync(new URL('../SHORTCUTS_SETUP.html',import.meta.url),'utf8');
-test('Default flow uses Shortcuts; optional direct SMS requires explicit consent',()=>{
+test('Fresh install prefers direct SMS with explicit phone consent; protected Shortcuts remains optional',()=>{
   assert.equal(/\bsmsHref\s*\(/.test(app),false);
   assert.equal(/\bshortcutUrl\s*\(/.test(app),false);
   assert.match(app,/directSettings\.mode==='direct'/);
@@ -29,10 +29,10 @@ test('Native Shortcut requires fixed local dictionary and confirmation',()=>{
   assert.match(docs,/Shortcut Input как текст SMS/);
 });
 
-test('Control actions open local Shortcuts immediately, without a full-screen window',()=>{
+test('Shortcuts still opens directly and direct mode previews each SMS before opening Messages',()=>{
  const action=app.split('function prepareCommand(cmd){')[1].split('function rejectRepeatedStatus(')[0];
  assert.ok(action);
- assert.equal(action.includes('openModal('),false);
+ assert.equal(action.includes('openModal('),false); // SMS composer lives in showSmsComposer()
  assert.ok(action.includes('window.location.href=goUrl;'));
  assert.ok(action.includes("directSettings.mode==='direct'"));
  assert.doesNotMatch(index,/id="pendingBar"/);
@@ -327,7 +327,7 @@ test('Settings cannot fake Android SMS permissions, balance or notification supp
  assert.match(index,/Новые SMS не читаются PWA автоматически/);
  assert.match(index,/Время и отправитель вставленного ответа не проверяются/);
  assert.match(index,/Фоновые уведомления не подтверждены/);
- assert.match(app,/\$\('settingsBalanceValue'\)\.textContent='Нет данных'/);
+ assert.match(app,/\$\('settingsBalanceValue'\)\.textContent=Number\.isFinite\(c\?\.balanceRub\)/);
  assert.match(app,/\$\('settingsMyNumber'\)\.textContent='Не сохраняется'/);
  assert.doesNotMatch(index,/3 из 3/);
  assert.match(app,/\$\('settingsLastStatus'\)\.textContent=status&&status\.kind==='status'/);
@@ -375,4 +375,27 @@ test('QR onboarding does not embed phone numbers or pretend automations install 
  assert.ok(app.includes("directSettings.numbers[slot]=moduleNumber;"));
  assert.match(index,/href="\.\/setup\.html"/);
  assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/'\.\/setup\.html'/);
+});
+
+
+test('Android parity: outgoing SMS reviewed, copy fallback, module conversation and safe call',()=>{
+ assert.match(app,/function showSmsComposer\(car,cmd\)/);
+ for(const id of ['smsDraftBody','smsOpenPrefilled','smsCopyText','smsRecipientOpen'])assert.ok(app.includes(id));
+ assert.match(app,/nativeSmsRecipientUrl\(selectedDirectNumber\(car\)\)/);
+ assert.match(app,/navigator\.clipboard\.writeText\(cmd\)/);
+ assert.match(app,/ask\('Подтвердить звонок'/);
+ assert.match(app,/звонок ПЕРЕКЛЮЧАЕТ/i);
+ assert.match(app,/const c=requireCar\(\);if\(!c\)return;window\.location\.href=directSettings\.mode==='direct'/);
+ assert.doesNotMatch(app,/SMS успешно отправлено|Отопитель гарантированно включён/);
+});
+
+test('Android parity: user-pasted balance and reply information is local and never faked',()=>{
+ assert.match(index,/id="settingsImportReply"/);
+ assert.match(app,/function acceptManualReply\(car,raw\)/);
+ assert.match(app,/function showReplyImportModal\(\)/);
+ assert.match(app,/parsed\.kind==='balance'/);
+ assert.match(app,/car\.balanceRub=/);
+ assert.match(app,/balanceRub:!oldHasRecipient/);
+ assert.match(app,/Вставить ответ GSM START/);
+ assert.match(app,/Отправитель SMS и время его получения не проверяются/);
 });

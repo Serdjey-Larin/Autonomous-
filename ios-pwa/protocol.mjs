@@ -76,6 +76,12 @@ export function nativeSmsUrl(command,phone){
  if(typeof command!=='string'||!allowed.test(command))throw Error('Недопустимая SMS-команда');
  return 'sms:'+recipient+'&body='+encodeURIComponent(command);
 }
+// Officially documented iOS SMS URL supports recipient only, not a message body.
+export function nativeSmsRecipientUrl(phone){
+ const recipient=normalizePhone(phone);
+ if(!validPhone(recipient))throw Error('Номер GSM START должен быть в формате +7...');
+ return 'sms:'+recipient;
+}
 export function nativeCallUrl(phone){
  const recipient=normalizePhone(phone);
  if(!validPhone(recipient))throw Error('Номер GSM START должен быть в формате +7...');

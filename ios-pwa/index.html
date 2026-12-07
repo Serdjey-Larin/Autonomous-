@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-v049-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-v049-192.png">
-<link rel="stylesheet" href="./styles.css?v=057">
+<link rel="stylesheet" href="./styles.css?v=058">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -170,7 +170,8 @@
    <button id="settingsCheckBalance" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-wallet"/></svg><span><strong>Проверить баланс</strong></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
    <button id="settingsDeleteUssd" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-trash"/></svg><span><strong>Удалить код из модуля</strong></span><svg class="as-chevron" aria-hidden="true"><use href="#as-chevron"/></svg></button>
   </div>
-  <p class="as-help">Данные баланса появятся только после получения и обработки ответа; сумма не подставляется из примера.</p>
+  <button id="settingsImportReply" class="as-main-button as-secondary" type="button"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-message"/></svg>Вставить ответ GSM START (STATUS / баланс / OK)</button>
+  <p class="as-help">Сумма появляется только после ручной обработки реального SMS. Получатель и время ответа не проверяются.</p>
  </section>
  <section class="as-card" aria-labelledby="as-theme-title">
   <h2 id="as-theme-title"><svg class="as-icon" aria-hidden="true" focusable="false"><use href="#as-moon"/></svg>Оформление</h2>
@@ -191,7 +192,7 @@
   <p class="as-description">Поддержка: <a href="mailto:larin-cold@yandex.ru">larin-cold@yandex.ru</a></p>
   <div class="as-update-area"><div class="card settings-card">
    <h3>Обновление приложения</h3>
-   <p>Текущая версия: <strong id="appVersion">0.5.7</strong></p>
+   <p>Текущая версия: <strong id="appVersion">0.5.8</strong></p>
    <button id="checkUpdate" class="widebutton primary" type="button">Проверить обновления</button>
    <p id="updateStatus" role="status" aria-live="polite">Проверка обновлений требует интернета. Автомобили сохраняются.</p>
   </div></div>
@@ -220,7 +221,7 @@
   </div>
   <div class="card settings-card">
    <h3>Получение ответа STATUS</h3>
-   <p>iPhone не разрешает сайту напрямую читать входящие SMS. Когда придёт ответ, скопируй текст в «Сообщениях», вернись в GSM START и нажми <b>«Из буфера SMS»</b>. На запрос iOS нажми «Вставить». Мы покажем состояние, время и напряжение.</p>
+   <p>iPhone не разрешает сайту напрямую читать входящие SMS. Когда придёт ответ, скопируй текст в «Сообщениях», вернись в GSM START и нажми <b>«Из буфера SMS»</b>. Для BALANCE и других ответов используй кнопку «Вставить ответ GSM START» ниже. На запрос iOS нажми «Вставить».</p>
    <p>Можно создать автоматизацию Apple «Команды»: при получении сообщения <b>от контакта SIM-карты GSM START</b>, содержащего <code>Heater:</code>, выполнить <b>«Копировать в буфер обмена»</b> с переменной <b>«Входные данные команды» → «Содержимое сообщения»</b>. Включить «Запускать немедленно». Тогда копирование будет происходить автоматически, а обновление статуса — одним нажатием.</p>
    <p>Это экспериментальный локальный способ. Новое SMS может заменить скопированный текст. Сообщение и отправитель не проверяются приложением криптографически: перед использованием проверь, от какого номера пришёл ответ.</p><p><b>Эксперимент: передача ответа ссылкой без буфера.</b> В автоматизации входящего SMS от GSM START настрой действие «URL» со строкой <code>webapp://jovial-bubblegum-c3d76c.netlify.app/#gsm-slot=1&amp;gsm-status=</code>, добавь к ней URL-кодированный текст входящего SMS и действие «Открыть URL». Для другого автомобиля измени номер слота. Это неофициальная схема открытия установленной PWA: на некоторых версиях iOS не работает, особенно при заблокированном экране. Если откроется Safari вместо GSM START, данные в установленном приложении не обновятся.</p>
   </div>
@@ -233,10 +234,10 @@
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.5.7<br>На основе Android-протокола GSM START</div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.5.8<br>На основе Android-протокола GSM START</div>
 </div>
  </details>
- <div class="as-version">LARIN COLD GSM START · iPhone 0.5.7</div>
+ <div class="as-version">LARIN COLD GSM START · iPhone 0.5.8</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home" type="button"><span aria-hidden="true">⏻</span><small>Управление</small></button><button class="navitem" data-page="Settings" type="button"><span aria-hidden="true">⚙</span><small>Настройки</small></button></nav>
@@ -254,5 +255,5 @@
   <p class="status-entry-note">Обновление по SMS работает без интернета. При необходимости разреши вставку. Отправитель и время получения SMS не проверяются. Совпадающие показания могут приходить в новых SMS. Без отметки получения время SMS проверить нельзя.</p>
  </div>
 </div>
-<script type="module" src="./app.js?v=057"></script>
+<script type="module" src="./app.js?v=058"></script>
 </body></html>

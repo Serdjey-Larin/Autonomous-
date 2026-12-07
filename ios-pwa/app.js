@@ -1,10 +1,10 @@
-import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,nativeSmsUrl,nativeCallUrl,commandAdd,commandDel,commandMaster,commandBalanceCode} from './protocol.mjs';
+import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,nativeSmsUrl,nativeSmsRecipientUrl,nativeCallUrl,commandAdd,commandDel,commandMaster,commandBalanceCode} from './protocol.mjs';
 import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './status-freshness.mjs';
 
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.7';
+const APP_VERSION='0.5.8';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -173,7 +173,10 @@ function normalizedData(raw){
    recentStatusSignatures:!oldHasRecipient&&Array.isArray(item.recentStatusSignatures)?item.recentStatusSignatures.filter(x=>typeof x==='string'&&x.length<=80).slice(-24):[],
    lastDuplicateAttemptAt:null, // Clear obsolete 0.4.0–0.4.2 duplicate warning on upgrade.
    requested:!oldHasRecipient&&typeof item.requested==='string'?item.requested:null,
-   requestedAt:!oldHasRecipient&&Number.isFinite(item.requestedAt)?item.requestedAt:null
+   requestedAt:!oldHasRecipient&&Number.isFinite(item.requestedAt)?item.requestedAt:null,
+   balanceRub:!oldHasRecipient&&Number.isFinite(item.balanceRub)&&item.balanceRub>=0&&item.balanceRub<1000000?item.balanceRub:null,
+   balanceText:!oldHasRecipient&&typeof item.balanceText==='string'?item.balanceText.slice(0,180):null,
+   balanceAt:!oldHasRecipient&&Number.isFinite(item.balanceAt)?item.balanceAt:null
   });
  }
  const selected=cars.find(c=>c.id===raw.selected)?.id||cars[0]?.id||null;
@@ -223,6 +226,57 @@ function requireCar(){
 }
 // Command actions bypass the full-screen web prompt. The trusted local Shortcut
 // independently validates slot, recipient and message, and shows confirmation.
+// Android parity: built-in commands and recipients, but iOS must ask the user to
+// send the SMS in Messages. Never represent a draft or an outgoing call as success.
+function recordPreparedAction(car,cmd){
+ car.requested=cmd;
+ car.requestedAt=Date.now();
+ if(cmd==='START'||cmd==='STOP'||cmd==='CALL')car.estimateUntil=null;
+ persist();renderHome();
+}
+function showSmsComposer(car,cmd){
+ const phone=selectedDirectNumber(car);
+ if(!validPhone(phone)){editCar(car.id);return;}
+ // All phone numbers and SMS commands are HTML escaped before insertion.
+ openModal('<div class="eyebrow">SMS · GSM START</div>'+
+  '<h2>Подготовить SMS</h2>'+
+  '<p>Автомобиль: <strong>'+esc(car.name)+'</strong></p>'+
+  '<p>Получатель: <strong>'+esc(phone)+'</strong></p>'+
+  '<label for="smsDraftBody">Готовая команда</label>'+
+  '<textarea id="smsDraftBody" rows="2" readonly spellcheck="false">'+esc(cmd)+'</textarea>'+
+  '<p class="hint">iOS может не вставить текст автоматически. Проверь номер, команду и самостоятельно нажми «Отправить».</p>'+
+  '<button class="modalbtn strong full" type="button" id="smsOpenPrefilled">Открыть SMS с готовым текстом</button>'+
+  '<button class="modalbtn full" type="button" id="smsCopyText">1. Скопировать команду</button>'+
+  '<button class="modalbtn full" type="button" id="smsRecipientOpen">2. Открыть переписку с модулем</button>'+
+  '<p class="hint">Если первое открытие показывает пустое SMS, нажми «Скопировать команду», затем «Открыть переписку» и вставь текст. Этот способ работает без Apple «Команд».</p>');
+ $('smsOpenPrefilled').onclick=()=>{
+  const goUrl=nativeSmsUrl(cmd,selectedDirectNumber(car));
+  markSmsResponseExpected(car,cmd);
+  recordPreparedAction(car,cmd);
+  log('SMS подготовлено', 'Слот '+car.slot+' · '+cmd+' · отправка не подтверждена',car);
+  closeModal();
+  window.location.href=goUrl;
+ };
+ $('smsCopyText').onclick=async()=>{
+  const input=$('smsDraftBody');
+  try{
+   if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+   await navigator.clipboard.writeText(cmd);
+   toast('Команда скопирована. Теперь открой переписку и вставь её.');
+  }catch(_){
+   input.focus();input.select();
+   toast('Выделен текст. Используй системное меню «Копировать».');
+  }
+ };
+ $('smsRecipientOpen').onclick=()=>{
+  const goUrl=nativeSmsRecipientUrl(selectedDirectNumber(car));
+  markSmsResponseExpected(car,cmd);
+  recordPreparedAction(car,cmd);
+  log('Открыта переписка', 'Слот '+car.slot+' · команда '+cmd+' подготовлена, отправка не подтверждена',car);
+  closeModal();
+  window.location.href=goUrl;
+ };
+}
 function prepareCommand(cmd){
  const c=requireCar();if(!c)return;
  const action=cmd.startsWith('TIME:')?'TIME':cmd;
@@ -230,11 +284,26 @@ function prepareCommand(cmd){
  let goUrl;
  try{
   actionToken(action,c.slot,minutes);
-  goUrl=directSettings.mode==='direct'?(action==='CALL'?nativeCallUrl(selectedDirectNumber(c)):nativeSmsUrl(cmd,selectedDirectNumber(c))):shortcutActionUrl(action,c.slot,minutes,SHORTCUT_NAME);
+  if(directSettings.mode==='direct'){
+   if(action==='CALL'){
+    const phone=selectedDirectNumber(c);
+    // A GSM call TOGGLES heater state and cannot replace a known START.
+    ask('Подтвердить звонок','Модуль '+phone+'. Звонок ПЕРЕКЛЮЧАЕТ состояние отопителя: включённый выключится, выключенный включится. Проверь STATUS перед звонком.','Позвонить',()=>{
+     recordPreparedAction(c,'CALL');
+     log('Открыт телефон','Вызов '+phone+' · соединение и переключение не подтверждены',c);
+     window.location.href=nativeCallUrl(phone);
+    });
+    return;
+   }
+   showSmsComposer(c,cmd);
+   return;
+  }
+  goUrl=shortcutActionUrl(action,c.slot,minutes,SHORTCUT_NAME);
  }catch(e){toast(e.message||'Запрещённое действие');return;}
  markSmsResponseExpected(c,cmd);
- log(directSettings.mode==='direct'?'Открыто штатное приложение связи':'Открыта локальная команда',`Слот ${c.slot}; действие ${action}; отправка не подтверждена`,c);
- // iOS navigation must happen directly within the button tap.
+ recordPreparedAction(c,cmd);
+ log('Открыта локальная команда',`Слот ${c.slot}; действие ${action}; отправка не подтверждена`,c);
+ // Shortcut mode remains a direct native URL on the original user gesture.
  window.location.href=goUrl;
 }
 function rejectRepeatedStatus(car,parsed){
@@ -256,8 +325,8 @@ function renderHome(){const c=activeCar();$('homeCarName').textContent=c?.name||
   button.setAttribute('aria-pressed',selected?'true':'false');
   button.disabled=!c;
  });
- $('balanceValue').textContent='— ₽';
- $('balanceSubtext').textContent='Нет данных · запросить SMS';
+ $('balanceValue').textContent=Number.isFinite(c?.balanceRub)?c.balanceRub.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':'— ₽';
+ $('balanceSubtext').textContent=c?.balanceAt?'Введено '+dateLabel(c.balanceAt)+' · из SMS':'Нет данных · запросить SMS';
  updateCountdown();
 }
 function updateCountdown(){const c=activeCar();const d=c?.duration||60;const elapsed=Number.isFinite(c?.estimateUntil)?Math.max(0,Math.ceil((c.estimateUntil-Date.now())/1000)):0;
@@ -283,13 +352,13 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  const fresh=statusIsRecent(c?.lastStatus);
  const state=$('currentState');state.className='state';
  let text='Нет данных от модуля';let warning='Ожидаемое время не означает подтверждение работы отопителя.';
- if(c&&!linked){text='Номер модуля не настроен';warning=directSettings.mode==='direct'?'Укажи номер в настройках прямых SMS.':'Закрепи номер в Apple «Командах».';}
+ if(c&&!linked){text='Номер модуля не настроен';warning=directSettings.mode==='direct'?'Открой настройки автомобиля и введи номер SIM-карты.':'Закрепи номер в Apple «Командах».';}
  if(fresh&&linked){
    const s=c.lastStatus;
    const isAfterAction=c.requestedAt&&c.requestedAt>s.at;
    if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning=s.source==='shortcut_link_unverified'?'STATUS передан из Apple «Команд». Отправитель не проверен.':'Данные вставлены из SMS. Время получения и отправитель не проверены приложением; для актуальной проверки запрашивай новый STATUS.';}
    else{text=`Запрошена команда ${c.requested} · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
- }else if(c?.requested&&linked){text=`${c.requested} · ${c.requested==='CALL'?'звонок':'SMS'} отмечено пользователем`;warning='Новый STATUS ещё не введён. Действие не подтверждает выполнение.';}
+ }else if(c?.requested&&linked){text=`${c.requested} · ${c.requested==='CALL'?'звонок':'SMS'} подготовлено`;warning='Факт отправки и выполнение не проверены. Запроси новый STATUS.';}
  if(c?.lastStatus&&!fresh&&!c.requested&&linked){
    text='Данные от '+dateLabel(c.lastStatus.at)+' устарели · обновите состояние';
    warning='Дата показывает время ввода STATUS, а не подтверждённое время получения SMS.';
@@ -351,9 +420,9 @@ function editCar(carId){
    if(!saveDirectSettings()){directSettings=prior;return;}
   }
   if(c){const changed=c.slot!==slot,unpaired=c.paired&&!paired;c.name=name;c.slot=slot;c.duration=duration;c.paired=paired&&!changed;
-   if(changed||unpaired){c.estimateUntil=null;c.lastStatus=null;c.recentStatusSignatures=[];c.lastDuplicateAttemptAt=null;c.requested=null;c.requestedAt=null;if(changed&&directSettings.mode==='shortcuts'){delete directSettings.numbers[chosen];saveDirectSettings();}}
+   if(changed||unpaired){c.estimateUntil=null;c.lastStatus=null;c.recentStatusSignatures=[];c.lastDuplicateAttemptAt=null;c.requested=null;c.requestedAt=null;if(changed){c.balanceRub=null;c.balanceText=null;c.balanceAt=null;}if(changed&&directSettings.mode==='shortcuts'){delete directSettings.numbers[chosen];saveDirectSettings();}}
   }else{
-   const newCar={id:id(),name,slot,paired,duration,estimateUntil:null,lastStatus:null,recentStatusSignatures:[],lastDuplicateAttemptAt:null,requested:null,requestedAt:null};
+   const newCar={id:id(),name,slot,paired,duration,estimateUntil:null,lastStatus:null,recentStatusSignatures:[],lastDuplicateAttemptAt:null,requested:null,requestedAt:null,balanceRub:null,balanceText:null,balanceAt:null};
    data.cars.push(newCar);data.selected=newCar.id;
   }
   persist();closeModal();nav('Cars');toast(directSettings.mode==='direct'?'Номер модуля сохранён. Проверь STATUS.':(paired?'Настройки сохранены. Проверь STATUS.':'Сначала настрой номер в Apple «Командах».'));
@@ -434,7 +503,7 @@ function renderSettingsAndroid(){
  $('settingsSimNumber').textContent=!c?'Нет автомобиля':directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?selectedDirectNumber(c):'Номер не задан'):'Номер в Apple «Командах»';
  $('settingsMyNumber').textContent='Не сохраняется';
  for(const id of ['settingsEditCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd'])$(id).disabled=!c;
- $('settingsBalanceValue').textContent='Нет данных';
+ $('settingsBalanceValue').textContent=Number.isFinite(c?.balanceRub)?c.balanceRub.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':(c?.balanceAt?'Ответ без суммы':'Нет данных');
  $('settingsReceiveMode').textContent=directSettings.mode==='direct'?'Прямое SMS · ответы через буфер':'Apple «Команды» · ответы через буфер';
  const status=c?.lastStatus;
  const when=status&&Number.isFinite(status.at)?dateLabel(status.at):null;
@@ -642,6 +711,72 @@ async function readStatusClipboard(){
   return false;
  }
 }
+// Apple does not grant a PWA READ_SMS. Import only when the owner pastes
+// a reply or explicitly chooses clipboard access; sender is not verified.
+function acceptManualReply(car,raw){
+ const content=String(raw||'').trim();
+ if(!content||content.length>1200){toast('Ответ пустой или слишком длинный.');return false;}
+ const parsed=parseReply(content);
+ if(parsed.kind==='status'){
+  if(rejectRepeatedStatus(car,parsed))return true;
+  rememberStatusSignature(car,parsed);
+  car.lastDuplicateAttemptAt=null;
+  car.lastStatus={...parsed,at:Date.now(),source:'clipboard_manual'};
+  car.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;
+  car.requested=null;car.requestedAt=null;
+  clearSmsResponseExpected();
+  log('STATUS вставлен вручную','Получатель и время SMS не проверены.',car);
+  persist();renderHome();renderSettings();
+  toast('STATUS обновлён из SMS. Отправитель не проверен.');
+  return true;
+ }
+ if(parsed.kind==='balance'){
+  car.balanceRub=Number.isFinite(parsed.rub)&&parsed.rub>=0&&parsed.rub<1000000?parsed.rub:null;
+  car.balanceText=content.slice(0,180);
+  car.balanceAt=Date.now();
+  log('Баланс из SMS','Ручной ввод ответа оператора. Отправитель не проверен.',car);
+  persist();renderHome();renderSettings();
+  toast(car.balanceRub===null?'Ответ о балансе сохранён без распознанной суммы.':'Баланс обновлён из SMS.');
+  return true;
+ }
+ if(parsed.kind==='error'){
+  log('Ответ GSM START: ошибка',(parsed.reason||'Неизвестная ошибка').slice(0,160)+' · отправитель не проверен',car);
+  toast(parsed.reason||'GSM START сообщил об ошибке');
+  return true;
+ }
+ if(parsed.kind==='ok'){
+  log('Ответ GSM START: OK','Вставлен вручную. Не доказывает, к какой команде относится.',car);
+  toast('Получен текст OK. Отправитель и команда не проверены.');
+  return true;
+ }
+ toast(parsed.kind==='invalid'?(parsed.reason||'Некорректный ответ'):'Ответ GSM START не распознан. Проверь SMS.');
+ return false;
+}
+function showReplyImportModal(){
+ const c=requireCar();if(!c)return;
+ openModal('<h2>Вставить ответ GSM START</h2>'+
+  '<p>Скопируй ответное SMS в «Сообщениях». Здесь можно обработать STATUS, BALANCE и OK/ERROR, как в Android, но с ручной вставкой.</p>'+
+  '<label for="moduleReplyInput">Текст ответа</label>'+
+  '<textarea id="moduleReplyInput" rows="5" spellcheck="false" maxlength="1200" placeholder="LARIN COLD&#10;Heater: ON&#10;Left: 20 min"></textarea>'+
+  '<button class="modalbtn strong full" type="button" id="moduleReplyPaste">Вставить из буфера обмена</button>'+
+  '<button class="modalbtn full" type="button" id="moduleReplyApply">Обработать ответ</button>'+
+  '<p class="hint">Отправитель SMS и время его получения не проверяются. Вставляй ответ только из переписки с собственным модулем.</p>');
+ $('moduleReplyPaste').onclick=async()=>{
+  try{
+   if(!navigator.clipboard?.readText)throw Error('Clipboard unavailable');
+   $('moduleReplyInput').value=(await navigator.clipboard.readText()).slice(0,1200);
+   toast('Текст вставлен. Нажми «Обработать ответ».');
+  }catch(_){
+   $('moduleReplyInput').focus();
+   toast('Вставь SMS долгим нажатием на поле.');
+  }
+ };
+ $('moduleReplyApply').onclick=()=>{
+  const text=$('moduleReplyInput').value;
+  if(acceptManualReply(c,text))closeModal();
+ };
+}
+
 async function exportData(){const output=JSON.stringify(data,null,2);const blob=new Blob([output],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LARIN-GSM-START-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Сохрани резервную копию в «Файлы»');}
 async function importData(file){if(file.size>200000){toast('Файл слишком большой');return;}try{const content=await file.text();const parsed=normalizedData(JSON.parse(content));if(!parsed||!Array.isArray(parsed.cars)){toast('Неподдерживаемый файл');return;}ask('Восстановить настройки?','Все текущие автомобили и история на этом iPhone будут заменены данными из файла.', 'Восстановить',()=>{data=parsed;directSettings={mode:'shortcuts',numbers:{}};saveDirectSettings();persist();renderSettings();renderHome();toast('Данные восстановлены. Прямые номера нужно ввести заново.');});}catch(e){toast('Не удалось прочитать файл JSON');}}
 function registerEvents(){
@@ -693,12 +828,13 @@ function registerEvents(){
  $('settingsSetUssd').onclick=()=>showAdminCopyModal('Установить USSD-код','Сформируем BALCODE для SIM GSM START. Сначала проверь USSD-код своего оператора.',commandBalanceCode,true,'ussd');
  $('settingsQueryUssd').onclick=()=>showAdminCopyModal('Узнать код модуля','BALCODE? запрашивает сохранённый USSD-код. Поддержка зависит от прошивки.',()=> 'BALCODE?',false);
  $('settingsCheckBalance').onclick=()=>prepareCommand('BALANCE');
+ $('settingsImportReply').onclick=showReplyImportModal;
  $('settingsDeleteUssd').onclick=()=>showAdminCopyModal('Удалить USSD-код','Эта команда удаляет код USSD из модуля. Отправляй только при необходимости.',()=> 'BALCODE:OFF',false);
  $('settingsPrivacy').onclick=()=>showSettingsInfo('Конфиденциальность','Автомобили, ответы STATUS и параметры сохраняются на этом iPhone. В режиме прямых SMS номер SIM хранится локально и доступен коду сайта. Сервер не участвует в отправке команд. Пожалуйста, проверяй получателя и текст SMS.');
  document.querySelectorAll('[data-ui-choice]').forEach(btn=>btn.onclick=()=>chooseUiTheme(btn.dataset.uiChoice));
 
  document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>selectDurationAndSend(Number(b.dataset.duration)));
- $('androidMessages').onclick=()=>{window.location.href='sms:';};$('switchCar').onclick=openCarsSheet;$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=()=>readStatusClipboard().then(handled=>{if(!handled)showStatusPasteFallback()});$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'direct',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
+ $('androidMessages').onclick=()=>{const c=requireCar();if(!c)return;window.location.href=directSettings.mode==='direct'?nativeSmsRecipientUrl(selectedDirectNumber(c)):'sms:';};$('switchCar').onclick=openCarsSheet;$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=()=>readStatusClipboard().then(handled=>{if(!handled)showStatusPasteFallback()});$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'direct',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){appBackgroundSince=Date.now();return;}
    updateCountdown();importStatusFromLink('foreground');
