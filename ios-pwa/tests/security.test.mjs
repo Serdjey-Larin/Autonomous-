@@ -239,12 +239,18 @@ test('Round green Android-style countdown ring tracks actual remaining duration 
  assert.match(css,/\.timer-ring-arc\{[^}]*stroke:#1fa54a/);
  assert.match(css,/stroke-linecap:round/);
  assert.match(css,/\.timer-ring-track\{stroke:#e2f1ff/);
- assert.match(app,/shown>0\?'ОСТАЛОСЬ':'ОТОПИТЕЛЬ ВЫКЛЮЧЕН'/);
+ assert.match(app,/shown>0\?'ОСТАЛОСЬ':'ВЫКЛЮЧЕН'/);
  assert.match(app,/const percent=sec\?Math\.min\(100,Math\.max\(0,\(sec\/\(d\*60\)\)\*100\)\):0/);
  assert.match(app,/for\(const id of \['progressArc','progressArcShine'\]\)/);
- assert.match(app,/segment\.setAttribute\('stroke-dasharray',dash\)/);
+ assert.match(app,/segment\.style\.strokeDasharray=dash/);
  assert.match(app,/segment\.style\.opacity=percent>0\?'1':'0'/);
  assert.match(index,/id="statusEntryUpdate"/);
  assert.match(app,/readStatusClipboard\(\)\.then/);
  assert.match(app,/window\.location\.href=goUrl/);
+});
+
+test('Dynamic SVG arc inline style wins over static CSS stroke-dasharray default',()=>{
+ const js=app.split("for(const id of ['progressArc','progressArcShine'])")[1];
+ assert.match(js,/segment\.style\.strokeDasharray=dash/);
+ assert.doesNotMatch(js,/segment\.setAttribute\('stroke-dasharray'/);
 });

@@ -240,7 +240,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  $('timeRemaining').textContent=`${String(Math.floor(shown/60)).padStart(2,'0')}:${String(shown%60).padStart(2,'0')}`;
  $('ringTotal').textContent='из '+d+' мин';
  const timedOut=!!c?.lastStatus?.on&&shown===0;
- $('ringStatusLabel').textContent=!c?'НЕТ АВТО':!c.lastStatus?'НЕТ ДАННЫХ':timedOut?'ВРЕМЯ ИСТЕКЛО':shown>0?'ОСТАЛОСЬ':'ОТОПИТЕЛЬ ВЫКЛЮЧЕН';
+ $('ringStatusLabel').textContent=!c?'НЕТ АВТО':!c.lastStatus?'НЕТ ДАННЫХ':timedOut?'ВРЕМЯ ИСТЕКЛО':shown>0?'ОСТАЛОСЬ':'ВЫКЛЮЧЕН';
  const percent=sec?Math.min(100,Math.max(0,(sec/(d*60))*100)):0;
  $('progressRing').style.setProperty('--progress',percent.toFixed(2));
  // Identical progress for the emerald rounded arc and its subtle inner shine.
@@ -248,7 +248,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  const dash=percent.toFixed(2)+' 100';
  for(const id of ['progressArc','progressArcShine']){
   const segment=$(id);
-  segment.setAttribute('stroke-dasharray',dash);
+  segment.style.strokeDasharray=dash;
   segment.style.opacity=percent>0?'1':'0';
  }
  const linked=directSettings.mode==='direct'?validPhone(selectedDirectNumber(c)):!!c?.paired;
