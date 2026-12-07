@@ -59,7 +59,7 @@ test('Status-from-clipboard reads only via explicit user tap and marks source un
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
  assert.match(app,/source:'clipboard_manual'/);
  assert.match(app,/Отправитель не проверен/);
- assert.match(app,/\$\('readStatusClipboard'\)\.onclick=readStatusClipboard/);
+ assert.match(app,/\$\('readStatusClipboard'\)\.onclick=\(\)=>readStatusClipboard\(\)\.then/);
 });
 
 test('Shortcuts deep link imports STATUS from URL fragment only, not request query',()=>{
@@ -115,7 +115,7 @@ test('STATUS overlay appears only following outbound SMS request, not on normal 
  assert.match(app,/const pending=getSmsResponseExpected\(\);\s*if\(!pending\)return/);
  assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
  assert.match(app,/if\(appBackgroundSince&&Date\.now\(\)-lastStatusGateClick>30000&&getSmsResponseExpected\(\)\)showStatusEntryGate\(\)/);
- assert.match(app,/function statusEntryUpdateClick\(\)\{\s*const pending=getSmsResponseExpected\(\);\s*clearSmsResponseExpected\(\)/);
+ assert.match(app,/async function statusEntryUpdateClick\(\)\{\s*const pending=getSmsResponseExpected\(\)/);
  assert.match(app,/clearSmsResponseExpected\(\);\s*log\('STATUS вставлен из буфера обмена'/);
  assert.match(index,/После отправки SMS дождись ответного сообщения GSM START/);
  assert.match(index,/id="statusEntryUpdate"/);
@@ -143,8 +143,8 @@ test('Manual STATUS form is removed while single-tap clipboard import and errors
  assert.match(index,/id="readStatusClipboard"/);
  assert.match(index,/id="statusEntryUpdate"/);
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
- assert.match(app,/iOS не разрешила вставку/);
- assert.match(app,/Буфер обмена недоступен/);
+ assert.match(app,/iOS не разрешила автоматическую вставку/);
+ assert.match(app,/iOS не поддерживает чтение буфера/);
  assert.match(app,/source:'clipboard_manual'/);
 });
 
