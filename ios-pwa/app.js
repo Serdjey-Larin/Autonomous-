@@ -1,10 +1,37 @@
-import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,nativeSmsUrl,nativeCallUrl} from './protocol.mjs';
+import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,nativeSmsUrl,nativeCallUrl,commandAdd,commandDel,commandMaster,commandBalanceCode} from './protocol.mjs';
 import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './status-freshness.mjs';
 
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.4.9';
+const APP_VERSION='0.5.0';
+const UI_THEME_STORE='larin_gsm_ios_theme_v1';
+let uiThemeChoice='system';
+function resolveUiTheme(choice){
+ if(choice==='dark'||choice==='light')return choice;
+ return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+}
+function applyUiTheme(){
+ document.body.dataset.uiMode=resolveUiTheme(uiThemeChoice);
+ document.body.dataset.uiTheme=uiThemeChoice;
+ document.querySelectorAll('[data-ui-choice]').forEach(button=>{
+  const selected=button.dataset.uiChoice===uiThemeChoice;
+  button.setAttribute('aria-pressed',selected?'true':'false');
+ });
+}
+function loadUiTheme(){
+ try{
+  const saved=localStorage.getItem(UI_THEME_STORE);
+  if(['light','dark','system'].includes(saved))uiThemeChoice=saved;
+ }catch(_){}
+ applyUiTheme();
+}
+function chooseUiTheme(choice){
+ if(!['light','dark','system'].includes(choice))return;
+ uiThemeChoice=choice;
+ try{localStorage.setItem(UI_THEME_STORE,choice)}catch(_){toast('Не удалось сохранить тему на iPhone.');}
+ applyUiTheme();
+}
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -161,7 +188,7 @@ function toast(message){const t=$('toast');t.textContent=message;t.classList.add
 function log(action,note='',car=activeCar()){data.history.unshift({at:Date.now(),car:car?.name||'Не выбран',action,note});data.history=data.history.slice(0,150);persist();}
 function nav(page){for(const p of document.querySelectorAll('.page'))p.classList.toggle('active',p.id==='page'+page);for(const b of document.querySelectorAll('.navitem'))b.classList.toggle('active',b.dataset.page===page);window.scrollTo(0,0);if(page==='Cars')renderCars();if(page==='History')renderHistory();if(page==='Settings')renderSettings();if(page==='Home')renderHome();}
 function openModal(html){$('dialogBody').innerHTML=html;$('modalBackdrop').hidden=false;document.body.style.overflow='hidden';}
-function closeModal(){$('modalBackdrop').hidden=true;document.body.style.overflow='';}
+function closeModal(){$('modalBackdrop').hidden=true;document.body.style.overflow='';document.body.classList.remove('as-sheet-open');}
 function ask(title,body,yesLabel,yesAction){openModal(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="dialog-actions"><button class="modalbtn" id="askNo">Отмена</button><button class="modalbtn danger" id="askYes">${esc(yesLabel)}</button></div>`);$('askNo').onclick=closeModal;$('askYes').onclick=()=>{closeModal();yesAction()};}
 
 function loadDirectSettings(){
@@ -323,6 +350,93 @@ function editCar(carId){
  if(c)$('removeCar').onclick=()=>ask('Удалить автомобиль?',`Удалятся только данные ${c.name} на этом iPhone. Сам GSM-модуль не изменится.`,'Удалить',()=>{data.cars=data.cars.filter(x=>x.id!==c.id);delete directSettings.numbers[c.slot];saveDirectSettings();if(data.selected===c.id)data.selected=data.cars[0]?.id||null;persist();renderCars();});
 }
 function renderHistory(){const box=$('historyList');box.innerHTML=data.history.length?data.history.map(h=>`<div class="history-item card"><time>${esc(dateLabel(h.at))}</time><p><strong>${esc(h.action)}</strong></p><p>${esc(h.car)} · ${esc(h.note)}</p></div>`).join(''):'<div class="empty card">Пока нет записей. История сохраняется только на этом iPhone.</div>'}
+
+function openCarsSheet(){
+ openModal('<h2>Мои автомобили</h2><div id="asCarsSheetList" class="as-sheet-list"></div>');
+ document.body.classList.add('as-sheet-open');
+ const list=$('asCarsSheetList');
+ list.innerHTML=data.cars.map(c=>'<button type="button" data-as-select="'+esc(c.id)+'">'+
+  '<svg class="as-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l1-8-2-5H6L4 9l1 8ZM4 9h16M8 14h.01M16 14h.01M6 17v2M18 17v2"/></svg>'+
+  '<span><b>'+esc(c.name)+'</b><small>Слот '+c.slot+' · '+(directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?esc(selectedDirectNumber(c)):'номер не задан'):'номер в Apple «Командах»')+'</small></span>'+
+  (c.id===data.selected?'<span class="as-sheet-selected">✓</span>':'')+'</button>').join('')+
+  '<button type="button" id="asSheetAddCar"><span style="font-size:28px;color:#0b57c4;width:24px">+</span><span><b>Добавить автомобиль</b></span></button>';
+ list.querySelectorAll('[data-as-select]').forEach(button=>button.onclick=()=>{
+  data.selected=button.dataset.asSelect;
+  persist();closeModal();renderHome();renderSettings();toast('Автомобиль выбран');
+ });
+ $('asSheetAddCar').onclick=()=>{closeModal();editCar(null);};
+}
+function removeSettingsCar(){
+ const car=activeCar();
+ if(!car)return;
+ ask('Удалить автомобиль?','Удалятся только данные «'+car.name+'» на этом iPhone. Настройки GSM-модуля останутся прежними.','Удалить',()=>{
+  data.cars=data.cars.filter(x=>x.id!==car.id);
+  delete directSettings.numbers[car.slot];
+  saveDirectSettings();
+  if(data.selected===car.id)data.selected=data.cars[0]?.id||null;
+  persist();renderHome();renderSettings();
+ });
+}
+function showAdminCopyModal(title,instruction,factory,needsPhone=true){
+ openModal('<h2>'+esc(title)+'</h2><p>'+esc(instruction)+'</p>'+
+  (needsPhone?'<label for="adminTargetPhone">Номер телефона</label><input id="adminTargetPhone" type="tel" autocomplete="off" placeholder="+79991234567">':'')+
+  '<label for="adminSmsText">Текст команды</label><textarea id="adminSmsText" rows="2" readonly spellcheck="false"></textarea>'+
+  '<div class="dialog-actions"><button type="button" class="modalbtn" id="adminBuildSms">'+(needsPhone?'Сформировать команду':'Показать команду')+'</button><button type="button" class="modalbtn strong" id="adminCopySms">Скопировать SMS</button></div>'+
+  '<p class="hint">Вставь команду в штатные «Сообщения», проверь номер SIM GSM START и подтверди отправку вручную. Этот экран SMS не отправляет.</p>');
+ const output=$('adminSmsText');
+ $('adminCopySms').disabled=true;
+ const build=()=>{
+  try{
+   const command=factory(needsPhone?$('adminTargetPhone').value:undefined);
+   if(typeof command!=='string'||command.length>50)throw Error('Недопустимая команда');
+   output.value=command;
+   $('adminCopySms').disabled=false;
+  }catch(e){output.value='';$('adminCopySms').disabled=true;toast(e.message||'Неверная команда');}
+ };
+ $('adminBuildSms').onclick=build;
+ $('adminCopySms').onclick=async()=>{
+  if(!output.value)return;
+  try{
+   if(!navigator.clipboard?.writeText)throw Error('Clipboard API unavailable');
+   await navigator.clipboard.writeText(output.value);
+   toast('Команда скопирована. Проверь номер модуля перед отправкой.');
+  }catch(_){
+   output.focus();output.select();
+   toast('Выделен текст команды. Нажми «Копировать» в меню iOS.');
+  }
+ };
+ if(!needsPhone)build();
+}
+function adminUserCommand(type){
+ if(!activeCar()){toast('Сначала добавь автомобиль');return;}
+ if(type==='add')showAdminCopyModal('Добавить номер','До трёх дополнительных пользователей. Требуются права мастера.',commandAdd);
+ if(type==='delete')showAdminCopyModal('Удалить номер','Укажи номер, который нужно исключить. Требуются права мастера.',commandDel);
+ if(type==='master')showAdminCopyModal('Сменить мастера','Внимание: команда меняет основной управляющий номер. Сверь инструкцию к установленной прошивке перед отправкой.',commandMaster);
+}
+function showSettingsInfo(title,description){
+ openModal('<h2>'+esc(title)+'</h2><p>'+esc(description)+'</p><button class="modalbtn full" type="button" id="asDismissInfo">Закрыть</button>');
+ $('asDismissInfo').onclick=closeModal;
+}
+function renderSettingsAndroid(){
+ const c=activeCar();
+ $('settingsCarName').textContent=c?.name||'Не выбран';
+ $('settingsSimNumber').textContent=!c?'Нет автомобиля':directSettings.mode==='direct'?(validPhone(selectedDirectNumber(c))?selectedDirectNumber(c):'Номер не задан'):'Номер в Apple «Командах»';
+ $('settingsMyNumber').textContent='Не сохраняется';
+ for(const id of ['settingsEditCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd'])$(id).disabled=!c;
+ $('settingsBalanceValue').textContent='Нет данных';
+ $('settingsReceiveMode').textContent=directSettings.mode==='direct'?'Прямое SMS · ответы через буфер':'Apple «Команды» · ответы через буфер';
+ const status=c?.lastStatus;
+ const when=status&&Number.isFinite(status.at)?dateLabel(status.at):null;
+ $('settingsLastStatusTime').textContent=when?'Последний введённый STATUS · '+when:'Последний ответ модуля · нет данных';
+ $('settingsLastStatus').textContent=status&&status.kind==='status'
+  ?'LARIN COLD\nHeater: '+(status.on?'ON':'OFF')+
+   '\nLeft: '+status.leftMinutes+' min'+
+   '\nBattery: '+(status.battery==null?'—':status.battery.toFixed(1))+' V'+
+   '\nTime: '+status.timeMinutes+' min'
+  :'Данных STATUS ещё нет';
+ applyUiTheme();
+}
+
 function renderSettings(){
  $('appVersion').textContent=APP_VERSION;
  renderLinkDiagnostics();
@@ -337,6 +451,7 @@ function renderSettings(){
  $('saveDirect').disabled=!c;
  $('removeDirect').disabled=!c||!validPhone(selectedDirectNumber(c));
  $('directConsent').checked=false;
+ renderSettingsAndroid();
 }
 function compareVersions(a,b){
  const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);
@@ -553,6 +668,24 @@ function registerEvents(){
  $('menuSettings').onclick=()=>nav('Settings');
  $('openCarsFromSettings').onclick=()=>nav('Cars');
  $('openHistoryFromSettings').onclick=()=>nav('History');
+ $('settingsEditCar').onclick=()=>{const c=activeCar();if(c)editCar(c.id);else editCar(null);};
+ $('settingsChooseCar').onclick=openCarsSheet;
+ $('settingsAddCar').onclick=()=>editCar(null);
+ $('settingsDeleteCar').onclick=removeSettingsCar;
+ $('settingsUsersList').onclick=()=>prepareCommand('ACCLIMLIST');
+ $('settingsUsersAdd').onclick=()=>adminUserCommand('add');
+ $('settingsUsersRemove').onclick=()=>adminUserCommand('delete');
+ $('settingsChangeMaster').onclick=()=>adminUserCommand('master');
+ $('settingsNotifications').onclick=()=>showSettingsInfo('Уведомления','iOS не разрешает установленной веб-версии автоматически читать SMS. Системные уведомления о сообщениях отображаются приложением «Сообщения». Автоматические уведомления от GSM START здесь не подтверждены.');
+ $('settingsBatteryInfo').onclick=()=>showSettingsInfo('Работа в фоне','iOS самостоятельно ограничивает выполнение веб-приложения. Нельзя включить режим «Без ограничений» как на Android. SMS и звонки продолжают поступать через сотовую сеть.');
+ $('settingsSound').onclick=()=>showSettingsInfo('Звук и точное время','В iPhone-версии пока нет собственного фонового звука уведомлений и достоверного времени получения SMS. На экране указывается время ввода STATUS в приложение.');
+ $('settingsSetUssd').onclick=()=>showAdminCopyModal('Установить USSD-код','Сформируем BALCODE для SIM GSM START. Сначала проверь USSD-код своего оператора.',commandBalanceCode,true);
+ $('settingsQueryUssd').onclick=()=>showAdminCopyModal('Узнать код модуля','BALCODE? запрашивает сохранённый USSD-код. Поддержка зависит от прошивки.',()=> 'BALCODE?',false);
+ $('settingsCheckBalance').onclick=()=>prepareCommand('BALANCE');
+ $('settingsDeleteUssd').onclick=()=>showAdminCopyModal('Удалить USSD-код','Эта команда удаляет код USSD из модуля. Отправляй только при необходимости.',()=> 'BALCODE:OFF',false);
+ $('settingsPrivacy').onclick=()=>showSettingsInfo('Конфиденциальность','Автомобили, ответы STATUS и параметры сохраняются на этом iPhone. В режиме прямых SMS номер SIM хранится локально и доступен коду сайта. Сервер не участвует в отправке команд. Пожалуйста, проверяй получателя и текст SMS.');
+ document.querySelectorAll('[data-ui-choice]').forEach(btn=>btn.onclick=()=>chooseUiTheme(btn.dataset.uiChoice));
+
  document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>selectDurationAndSend(Number(b.dataset.duration)));
  $('androidReminder').onclick=()=>openModal('<h2>Напоминание о запуске</h2><p>Функция напоминаний есть в Android-приложении. В версии для iPhone она ещё не настроена: уведомления не будут создаваться. Управление отопителем по SMS продолжит работать.</p>');
  $('androidMessages').onclick=()=>{window.location.href='sms:';};$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=()=>readStatusClipboard().then(handled=>{if(!handled)showStatusPasteFallback()});$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
@@ -566,6 +699,6 @@ function registerEvents(){
    appBackgroundSince=0;
  });
 }
-async function boot(){await loadData();loadDirectSettings();await persist();registerEvents();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>importStatusFromLink('pageshow'));window.addEventListener('focus',()=>importStatusFromLink('focus'));renderHome();renderCars();renderSettings();renderHistory();if(getSmsResponseExpected())showStatusEntryGate();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
+async function boot(){await loadData();loadDirectSettings();loadUiTheme();await persist();registerEvents();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>importStatusFromLink('pageshow'));window.addEventListener('focus',()=>importStatusFromLink('focus'));renderHome();renderCars();renderSettings();renderHistory();if(getSmsResponseExpected())showStatusEntryGate();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
  if(!data.cars.length){setTimeout(()=>toast('Для начала добавь свой GSM-модуль в разделе «Авто»'),800);}}
 boot();
