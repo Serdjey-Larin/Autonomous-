@@ -5,7 +5,7 @@ import {LOCAL_REMINDER_KEY,isReminderTime,createReminderText,safeReminderMarkers
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.1';
+const APP_VERSION='0.5.2';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -264,90 +264,94 @@ function renderReminderHomeLabel(){
  const c=activeCar(),label=$('androidReminderLabel');
  if(!label)return;
  const marker=c&&readReminderMarkers()[c.id];
- label.textContent=marker?'Ежедневно в '+marker.time:'Напомнить о запуске';
- $('androidReminder').setAttribute('aria-label',marker?'Настроенное в iPhone напоминание: ежедневно в '+marker.time:'Создать напоминание о запуске');
+ label.textContent=marker?'Отмечено: '+marker.time:'Напомнить о запуске';
+ $('androidReminder').setAttribute('aria-label',marker?'Отмеченное пользователем напоминание: '+marker.time:'Открыть инструкцию настройки напоминания');
 }
 function openHeaterReminder(){
  const c=activeCar();
  if(!c){toast('Сначала добавь автомобиль.');return;}
  const old=readReminderMarkers()[c.id];
  const time=old?.time||'07:00';
+ let oldUnverified=false;
+ try{
+  const prev=safeReminderMarkers(JSON.parse(localStorage.getItem('larin_gsm_ios_reminders_v1')||'{}'));
+  oldUnverified=!!prev[c.id]&&!old;
+ }catch(_){}
+ const title=createReminderText(c.name,time).title;
  openModal(
  '<div class="reminder-editor">'+
  '<div class="reminder-head-icon" aria-hidden="true">♧</div>'+
  '<h2>Напомнить о запуске</h2>'+
  '<p class="reminder-car-name">'+esc(c.name)+'</p>'+
- '<label for="heaterReminderTime">Во сколько напомнить?</label>'+
+ (oldUnverified?'<p class="reminder-old-warning">В версии 0.5.1 время могло сохраниться в GSM START без системного напоминания. Проверь настройку в iOS заново.</p>':'')+
+ '<label for="heaterReminderTime">Время ежедневного напоминания</label>'+
  '<input id="heaterReminderTime" type="time" required value="'+time+'" step="60">'+
- '<div class="reminder-repeat-pill">↻ Каждый день</div>'+
- '<p class="reminder-desc">После создания и настройки в iOS приложение «Напоминания» уведомит о запуске даже при закрытом GSM START, если на iPhone разрешены уведомления. Отправки START не будет.</p>'+
- '<button id="nativeReminderShare" class="modalbtn strong full" type="button">Создать в «Напоминаниях» iPhone</button>'+
- '<button id="reminderCopyText" class="modalbtn full" type="button">Скопировать текст напоминания</button>'+
+ '<div class="reminder-repeat-pill">↻ Повтор: каждый день</div>'+
+ '<p class="reminder-desc">Чтобы напоминание сработало при закрытом GSM START и без интернета, создай его в приложении iPhone «Напоминания». Сайт не может установить системный сигнал самостоятельно.</p>'+
+ '<label for="reminderTitlePreview">Название для iPhone</label>'+
+ '<textarea id="reminderTitlePreview" rows="2" readonly spellcheck="false">'+esc(title)+'</textarea>'+
+ '<button id="reminderCopyTitle" class="modalbtn strong full" type="button">Скопировать название</button>'+
  '<div class="reminder-steps" id="reminderNativeSteps">'+
-  '<strong>Настройка на iPhone</strong>'+
-  '<p>1. Нажми «Создать» и выбери «Напоминания» в меню «Поделиться». Если пункта нет — скопируй текст и создай новое напоминание вручную.</p>'+
-  '<p>2. Установи выбранное время, включи «Повтор: ежедневно» и сохрани напоминание в iOS.</p>'+
-  '<p>3. После этого вернись сюда и нажми «Я сохранил в iPhone».</p>'+
+   '<strong>Что сделать на iPhone</strong>'+
+   '<p>1. Открой приложение «Напоминания» → «Новое напоминание». Вставь название выше.</p>'+
+   '<p>2. В подробностях включи «Дата» и «Время», укажи <b id="reminderNativeTime">'+time+'</b>.</p>'+
+   '<p>3. Нажми «Повтор» → «Ежедневно» и сохрани напоминание.</p>'+
+   '<p>4. Проверь, что iOS разрешает уведомления приложения «Напоминания».</p>'+
  '</div>'+
- '<button id="reminderConfirmed" class="modalbtn full reminder-confirm" type="button">Я сохранил напоминание в iPhone</button>'+
- (old?'<button id="reminderDisable" class="text-danger full" type="button">Выключить напоминание</button>':'')+
- '<p class="reminder-privacy">Интернет и сервер для уведомления не нужны. Время в GSM START сохраняется только как твоя отметка: приложение не может проверить системные напоминания.</p>'+
+ '<label class="reminder-confirm-check"><input id="reminderCreatedCheck" type="checkbox"> Я создал напоминание в iOS и установил нужное время.</label>'+
+ '<label class="reminder-confirm-check"><input id="reminderRepeatCheck" type="checkbox"> Я выбрал повтор «Ежедневно».</label>'+
+ '<button id="reminderConfirmed" class="modalbtn full reminder-confirm" type="button" disabled>Сохранить отметку о настройке</button>'+
+ (old?'<button id="reminderDisable" class="text-danger full" type="button">Удалить отметку о напоминании</button>':'')+
+ '<p class="reminder-privacy">Это только локальная отметка. GSM START не может проверить наличие, доставку или отключение напоминания в iOS. Напоминание не запускает отопитель автоматически.</p>'+
  '</div>');
- const input=$('heaterReminderTime');
+ const input=$('heaterReminderTime'),preview=$('reminderTitlePreview');
+ const created=$('reminderCreatedCheck'),repeat=$('reminderRepeatCheck');
  const selectedTime=()=>isReminderTime(input.value)?input.value:null;
- $('nativeReminderShare').onclick=async()=>{
-  const desired=selectedTime();
-  if(!desired){toast('Выбери корректное время.');input.focus();return;}
-  const message=createReminderText(c.name,desired);
-  if(!navigator.share){toast('Меню «Поделиться» недоступно. Используй «Скопировать текст».');return;}
-  try{
-   // Native share sheet must be called synchronously from this tap.
-   await navigator.share(message);
-   toast('Теперь задай '+desired+' и «Повтор: ежедневно» в «Напоминаниях».');
-  }catch(error){
-   if(error?.name!=='AbortError')toast('Не удалось открыть «Поделиться». Скопируй текст для iOS.');
-  }
- };
- $('reminderCopyText').onclick=async()=>{
-  const desired=selectedTime();
-  if(!desired){toast('Выбери время.');return;}
-  const message=createReminderText(c.name,desired);
-  const full=message.title+'\n'+message.text;
+ function refreshReminderForm(){
+  const time=selectedTime();
+  $('reminderNativeTime').textContent=time||'—';
+  $('reminderConfirmed').disabled=!(time&&created.checked&&repeat.checked);
+  if(time)preview.value=createReminderText(c.name,time).title;
+ }
+ input.addEventListener('change',()=>{created.checked=false;repeat.checked=false;refreshReminderForm();});
+ created.addEventListener('change',refreshReminderForm);
+ repeat.addEventListener('change',refreshReminderForm);
+ $('reminderCopyTitle').onclick=async()=>{
+  const text=preview.value;
   try{
    if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');
-   await navigator.clipboard.writeText(full);
-   toast('Текст скопирован. Создай напоминание в iOS на '+desired+'.');
+   await navigator.clipboard.writeText(text);
+   toast('Название скопировано. Открой «Напоминания» и создай ежедневное уведомление.');
   }catch(_){
-   const area=document.createElement('textarea');
-   area.value=full;area.setAttribute('readonly','readonly');
-   area.style.cssText='width:100%;height:100px;margin-top:8px;';
-   $('reminderNativeSteps').appendChild(area);
-   area.focus();area.select();
-   toast('Текст выделен — нажми «Копировать» в меню iOS.');
+   preview.focus();preview.select();
+   toast('Название выделено. Нажми системное «Копировать».');
   }
  };
  $('reminderConfirmed').onclick=()=>{
   const desired=selectedTime();
-  if(!desired){toast('Выбери время.');return;}
+  if(!desired||!created.checked||!repeat.checked){
+   toast('Сначала создай напоминание в iOS и подтверди время и повтор.');
+   return;
+  }
   const markers=readReminderMarkers();
   markers[c.id]={time:desired,confirmed:true};
   if(!writeReminderMarkers(markers))return;
   closeModal();
   renderReminderHomeLabel();
-  toast('Отмечено: ежедневно в '+desired+'. Уведомление должно быть сохранено в iOS.');
+  toast('Отметка сохранена: '+desired+'. Проверь уведомление в «Напоминаниях» iPhone.');
  };
  if(old)$('reminderDisable').onclick=()=>{
   closeModal();
-  ask('Выключить напоминание?', 'Сначала удали или отключи напоминание «LARIN COLD · Пора запустить отопитель · '+c.name+'» в приложении iPhone «Напоминания». Сайт не может отключить его самостоятельно.', 'Я удалил в iOS',()=>{
+  ask('Убрать отметку?', 'Если напоминание существует в iOS, отдельно удали его в приложении «Напоминания». GSM START не умеет удалять системные напоминания.', 'Убрать отметку',()=>{
    const markers=readReminderMarkers();
    delete markers[c.id];
    if(!writeReminderMarkers(markers))return;
    renderReminderHomeLabel();
-   toast('Локальная отметка выключена. Проверь напоминания iPhone.');
+   toast('Локальная отметка убрана. Системное напоминание не изменено.');
   });
  };
+ refreshReminderForm();
 }
-
 function renderHome(){const c=activeCar();$('homeCarName').textContent=c?.name||'Добавьте автомобиль';$('homeCarNumber').textContent=c?('Слот '+c.slot+(directSettings.mode==='direct'?' · прямое SMS (локально)':' · номер в Apple «Командах»')):'У каждого владельца свои локальные настройки';$('durationLabel').textContent=(c?.duration||60)+' минут';$('syncDuration').textContent='Отправить время в модуль · TIME:'+(c?.duration||60);
  for(const b of document.querySelectorAll('[data-action]'))b.disabled=!c;
  for(const x of ['minusDuration','plusDuration','syncDuration'])$(x).disabled=!c;
