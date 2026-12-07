@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.17
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.18
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Android-style Garage, simple vehicle editor (v0.5.18)
+- Removed the Timer/Duration control from Add/Edit Vehicle. New cars use a local default of 30 minutes; editing existing cars preserves their previously saved duration. Runtime can be changed only on Home via TIME:XX SMS.
+- Redesigned the full "Мой гараж" view to match the Home page: branded logo, blue background and white rounded cards, blue car icons, selected-car state, easy Edit/Add and Return to Home buttons, dark-mode support. Selected vehicle and saved SIM numbers are unchanged.
+- The Home/Settings vehicle quick switcher and Add/Edit modal now use matching white/blue cards and buttons. Advanced legacy Apple Shortcuts slots remain internal and are shown only in that mode.
+- No changes to firmware, Android application, command protocol, STATUS parsing, or outgoing SMS mechanics.
 
 ## Automatic local vehicle identifiers (v0.5.17)
 - Vehicle add/edit form no longer asks for a slot. The next free internal slot is allocated automatically (maximum 50) and kept stable when editing an existing vehicle so saved SIM numbers and the advanced Apple Shortcuts mapping are not disturbed.

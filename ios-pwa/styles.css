@@ -441,3 +441,69 @@ body.admin-compact-open .admin-compact-prepare:active{background:#0846a0!importa
  body.admin-compact-open .dialog{padding:21px 16px!important}
  body.admin-compact-open .dialog .admin-compact-title{font-size:22px}
 }
+
+/* v0.5.18: Garage and vehicle editor visually match the Android Home page. */
+body:has(#pageCars.active){background:#f3f9ff;color:#08306e}
+body:has(#pageCars.active) .header{display:none}
+body:has(#pageCars.active) .container{padding:0 14px calc(124px + env(safe-area-inset-bottom))}
+#pageCars{font-family:Exo2,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#08306e;position:relative}
+#pageCars::before{content:"";position:absolute;top:0;left:-14px;right:-14px;height:7px;background:#d2edff;border-radius:0 0 25px 0;pointer-events:none}
+#pageCars .garage-header{padding:23px 4px 20px}
+#pageCars .garage-header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:84px}
+#pageCars .garage-logo{display:block;width:min(45%,182px);height:83px;object-fit:contain;object-position:left center}
+#pageCars .garage-start-sticker{border:2px solid #65be83;color:#1fa54a;background:#fffafa;display:block;padding:4px 15px;transform:skewX(-6deg);font-style:italic;font-size:18px;font-weight:900;letter-spacing:1.6px}
+#pageCars .garage-back{display:flex;align-items:center;gap:7px;background:transparent;color:#0b57c4;font-weight:800;font-size:14px;padding:8px 0 13px}
+#pageCars .garage-back span{font-size:21px;line-height:1}
+#pageCars .garage-header h1{margin:2px 0 6px;font-size:clamp(29px,8vw,40px);font-style:italic;font-weight:900;letter-spacing:-.7px;line-height:1.1}
+#pageCars .garage-header p{margin:0;color:#4e6a8e;font-size:14px;line-height:1.45}
+#pageCars .car-list{display:grid;gap:11px;margin:0 0 15px}
+#pageCars .caritem{display:flex;align-items:center;gap:11px;min-height:108px;padding:15px 12px;border:2px solid #cfe7fb;border-radius:25px;background:#fff;color:#08306e;box-shadow:0 5px 16px #0b57c412}
+#pageCars .caritem.active{border-color:#86cba4;background:#f8fffb}
+#pageCars .garage-car-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:17px;background:#e8f3ff;color:#0b57c4}
+#pageCars .garage-car-icon svg{display:block;width:27px;height:27px}
+#pageCars .carselect{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;text-align:left;background:transparent;color:#08306e;padding:3px 0;gap:5px}
+#pageCars .carselect strong{font-size:clamp(16px,4.7vw,21px);line-height:1.2;font-style:italic;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#pageCars .carselect small{color:#4e6a8e;font-size:12px;font-weight:600;line-height:1.35;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin:0}
+#pageCars .garage-car-status{display:inline-flex;align-items:center;font-size:11px;font-weight:800;border-radius:99px;background:#eff6ff;color:#0b57c4;padding:5px 9px;white-space:normal}
+#pageCars .garage-car-status.ready{background:#e8f8ed;color:#167e3b}
+#pageCars .garage-car-status.not-ready{background:#fff3dc;color:#90600b}
+#pageCars .editbtn{flex:none;padding:10px 11px;background:#e9f4ff;color:#0b57c4;border:1px solid #bfdcf6;border-radius:13px;font-size:12px;font-weight:800}
+#pageCars .garage-add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:61px;margin:14px 0 10px;background:#0b57c4;border:3px solid #fff;box-shadow:0 4px 0 #b8d7f4,0 0 0 1px #b8d7f4;border-radius:19px;color:#fff;font-size:19px;font-style:italic;font-weight:900}
+#pageCars .garage-add span{font-size:26px;font-style:normal}
+#pageCars .garage-private{text-align:center;color:#6b7e92;font-size:12px;margin:14px 0 0}
+#pageCars .garage-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:35px 20px;border:2px solid #cfe7fb;border-radius:27px;background:#fff;color:#08306e;box-shadow:0 5px 16px #0b57c412}
+#pageCars .garage-empty-symbol{font-size:39px;margin-bottom:12px}
+#pageCars .garage-empty strong{font-size:20px;font-style:italic}
+#pageCars .garage-empty p{max-width:295px;color:#4e6a8e;font-size:14px;line-height:1.55}
+body:has(#pageCars.active) .bottomnav{background:#fff;border:1px solid #e2f0fc;border-radius:0;box-shadow:0 -3px 10px #0b57c40b;grid-template-columns:repeat(2,1fr)}
+body:has(#pageCars.active) .navitem{background:transparent;color:#4e6a8e;font-family:Exo2,sans-serif;font-weight:700}
+body:has(#pageCars.active) .navitem span{font-size:26px}
+body:has(#pageCars.active) .navitem small{font-size:14px}
+body.garage-editor-open .dialog{background:#fff;border:2px solid #cfe7fb;color:#08366f;font-family:Exo2,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.garage-editor-open .dialog h2{color:#08366f;font-size:clamp(23px,6.6vw,29px);font-style:italic;font-weight:900}
+body.garage-editor-open .dialog label{color:#08366f;font-size:14px;font-weight:800}
+body.garage-editor-open .dialog input:not([type=checkbox]){background:#f3f9ff;color:#08366f;border:2px solid #cfe7fb;border-radius:15px;min-height:53px}
+body.garage-editor-open .dialog .notice{background:#eff7ff;border-color:#cfe7fb;color:#426587}
+body.garage-editor-open .dialog .modalbtn.strong{background:#0b57c4;color:white;font-size:17px;font-style:italic;border-radius:15px;min-height:55px}
+body.garage-editor-open .dialog .dialog-close{background:#e5f2ff;color:#0b57c4}
+body.garage-editor-open .dialog .garage-editor-note{color:#6b7e92;font-size:12px;line-height:1.45}
+body.garage-editor-open .dialog .text-danger{color:#bc3a47}
+body[data-ui-mode="dark"]:has(#pageCars.active){background:#061a38;color:#e4f2ff}
+body[data-ui-mode="dark"] #pageCars{color:#e4f2ff}
+body[data-ui-mode="dark"] #pageCars .garage-header p,body[data-ui-mode="dark"] #pageCars .garage-private{color:#b4cfe6}
+body[data-ui-mode="dark"] #pageCars .caritem,body[data-ui-mode="dark"] #pageCars .garage-empty{background:#0c2b50;border-color:#285986;color:#e4f2ff}
+body[data-ui-mode="dark"] #pageCars .caritem.active{border-color:#3a9969;background:#123d38}
+body[data-ui-mode="dark"] #pageCars .carselect,body[data-ui-mode="dark"] #pageCars .garage-empty strong{color:#e4f2ff}
+body[data-ui-mode="dark"] #pageCars .carselect small,body[data-ui-mode="dark"] #pageCars .garage-empty p{color:#b4cfe6}
+body[data-ui-mode="dark"] #pageCars .garage-car-icon{background:#123862;color:#9acbff}
+body[data-ui-mode="dark"] #pageCars .editbtn{background:#123862;border-color:#285986;color:#afd7ff}
+body[data-ui-mode="dark"].garage-editor-open .dialog{background:#0c2b50;border-color:#285986;color:#e4f2ff}
+body[data-ui-mode="dark"].garage-editor-open .dialog h2,body[data-ui-mode="dark"].garage-editor-open .dialog label{color:#e4f2ff}
+body[data-ui-mode="dark"].garage-editor-open .dialog input:not([type=checkbox]){background:#123862;color:#e4f2ff;border-color:#285986}
+body[data-ui-mode="dark"].garage-editor-open .dialog .notice{background:#123862;border-color:#285986;color:#b4cfe6}
+body[data-ui-mode="dark"].garage-editor-open .dialog .garage-editor-note{color:#b4cfe6}
+@media(max-width:350px){#pageCars .garage-car-icon{flex-basis:40px;width:40px;height:40px}#pageCars .caritem{gap:7px;padding:13px 10px}#pageCars .editbtn{padding:9px 7px;font-size:11px}#pageCars .carselect strong{font-size:16px}}
+/* Vehicle selector is used from Home and Settings; same rounded card style. */
+body.as-sheet-open .dialog .as-sheet-list button[data-as-select]{background:#f8fbff;border:2px solid #cfe7fb;border-radius:17px;padding:13px 12px}
+body.as-sheet-open .dialog .as-sheet-list button[data-as-select] .as-icon{color:#0b57c4}
+body.as-sheet-open .dialog #asSheetAddCar{justify-content:center;background:#eaf4ff;color:#0b57c4;border:2px solid #cfe7fb;border-radius:17px}

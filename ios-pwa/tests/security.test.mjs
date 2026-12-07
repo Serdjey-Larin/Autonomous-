@@ -547,7 +547,7 @@ test('Vehicle form auto-allocates a stable internal slot without asking the iPho
  assert.match(edit,/const slot=c\?\.slot\|\|Array\.from\(\{length:MAX_LOCAL_SLOT\}/);
  assert.match(edit,/if\(!slot\)\{toast\('Достигнут лимит автомобилей \(50\)'\)/);
  assert.match(edit,/placeholder="Введите название автомобиля"/);
- assert.match(edit,/const name=\$\('fName'\)\.value\.trim\(\),duration=/);
+ assert.match(edit,/const name=\$\('fName'\)\.value\.trim\(\),paired=/);
  assert.match(edit,/directSettings\.numbers\[slot\]=moduleNumber/);
  assert.doesNotMatch(edit,/c\.slot=slot/);
  // Deleting an automobile MUST still clear its per-slot SIM recipient; editing must not.
@@ -555,10 +555,33 @@ test('Vehicle form auto-allocates a stable internal slot without asking the iPho
  assert.ok(saveOnly);
  assert.doesNotMatch(saveOnly,/delete directSettings\.numbers\[c\.slot\]/);
  assert.match(edit,/if\(c\)\$\('removeCar'\)\.onclick=/);
- assert.match(edit,/if\(c\)\{const unpaired=c\.paired&&!paired;c\.name=name;c\.duration=duration;c\.paired=paired/);
+ assert.match(edit,/if\(c\)\{const unpaired=c\.paired&&!paired;c\.name=name;c\.paired=paired/);
  assert.match(app,/function normalizedData\(raw\)/);
  assert.match(app,/const requestedSlot=Number\(item\.slot\)/);
  assert.doesNotMatch(index,/id="fSlot"|Газель NEXT/);
  assert.doesNotMatch(readFileSync(new URL('../setup.html',import.meta.url),'utf8'),/Газель NEXT/);
  assert.match(app,/directSettings\.mode==='shortcuts'\?'Слот №'\+c\.slot/);
+});
+
+test('Garage matches home design and car editor no longer changes heater duration',()=>{
+ const edit=app.split('function editCar(carId){')[1].split('function renderHistory(){')[0];
+ const garage=app.split('function renderCars(){')[1].split('function editCar(carId){')[0];
+ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+ assert.doesNotMatch(edit,/id="fDuration"|\$\('fDuration'\)|<label for="fDuration">|c\.duration=duration/);
+ assert.match(edit,/const newCar=\{id:id\(\),name,slot,paired,duration:30,/);
+ assert.match(app,/function selectDurationAndSend\(minutes\)/);
+ assert.match(app,/nativeSmsUrl\(command,phone\)/);
+ assert.match(garage,/data-select=/);
+ assert.match(garage,/data-edit=/);
+ assert.match(garage,/selectedDirectNumber\(c\)/);
+ assert.match(garage,/class="garage-car-status/);
+ assert.match(garage,/c\.id===data\.selected/);
+ assert.match(index,/id="garageBack"/);
+ assert.match(index,/class="garage-logo" src="\.\/larin-cold-logo\.png"/);
+ assert.match(index,/id="pageCars" class="page garage-page"/);
+ assert.match(app,/\$\('garageBack'\)\.onclick=\(\)=>nav\('Home'\)/);
+ assert.match(css,/body:has\(#pageCars\.active\)\{background:#f3f9ff/);
+ assert.match(css,/#pageCars \.caritem\{/);
+ assert.match(css,/body\.garage-editor-open \.dialog\{/);
+ assert.match(css,/body\[data-ui-mode="dark"\]:has\(#pageCars\.active\)/);
 });

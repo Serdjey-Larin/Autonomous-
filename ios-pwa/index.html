@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-v049-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-v049-192.png">
-<link rel="stylesheet" href="./styles.css?v=0517">
+<link rel="stylesheet" href="./styles.css?v=0518">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -103,7 +103,20 @@
    <p id="statusPasteHint" role="status" aria-live="polite">После вставки STATUS обработается автоматически. Кнопка подтверждения не нужна.</p>
   </div>
  </section>
- <section id="pageCars" class="page" aria-label="Автомобили"><div class="pagehead"><div class="eyebrow">МОЙ ГАРАЖ</div><h1>Автомобили</h1><p>Данные каждого пользователя хранятся только на его устройстве.</p></div><div id="carList" class="car-list"></div><button id="addCar" class="widebutton primary">＋ Добавить автомобиль</button></section>
+ <section id="pageCars" class="page garage-page" aria-label="Мой гараж">
+  <div class="garage-header">
+   <div class="garage-header-top">
+    <img class="garage-logo" src="./larin-cold-logo.png" alt="LARIN COLD">
+    <span class="garage-start-sticker">START</span>
+   </div>
+   <button id="garageBack" class="garage-back" type="button"><span aria-hidden="true">←</span> Управление</button>
+   <h1>МОЙ ГАРАЖ</h1>
+   <p>Выбери автомобиль или добавь новый GSM START.</p>
+  </div>
+  <div id="carList" class="car-list" aria-label="Список автомобилей"></div>
+  <button id="addCar" class="widebutton primary garage-add" type="button"><span aria-hidden="true">＋</span> Добавить автомобиль</button>
+  <p class="garage-private">Данные автомобилей сохраняются на этом iPhone.</p>
+ </section>
  <section id="pageHistory" class="page" aria-label="История"><div class="pagehead"><div class="eyebrow">ЛОКАЛЬНЫЙ ЖУРНАЛ</div><h1>История запросов</h1><p>Записаны нажатия и отметки пользователя. Это не журнал событий SIM800L.</p></div><div id="historyList"></div><button id="clearHistory" class="widebutton secondary">Очистить историю</button></section>
  <section id="pageSettings" class="page android-settings" aria-label="Настройки">
  <svg class="as-icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -175,7 +188,7 @@
   <p class="as-description">Поддержка: <a href="mailto:larin-cold@yandex.ru">larin-cold@yandex.ru</a></p>
   <div class="as-update-area"><div class="card settings-card">
    <h3>Обновление приложения</h3>
-   <p>Текущая версия: <strong id="appVersion">0.5.17</strong></p>
+   <p>Текущая версия: <strong id="appVersion">0.5.18</strong></p>
    <button id="checkUpdate" class="widebutton primary" type="button">Проверить обновления</button>
    <p id="updateStatus" role="status" aria-live="polite">Проверка обновлений требует интернета. Автомобили сохраняются.</p>
   </div></div>
@@ -217,10 +230,10 @@
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.5.17<br>На основе Android-протокола GSM START</div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.5.18<br>На основе Android-протокола GSM START</div>
 </div>
  </details>
- <div class="as-version">LARIN COLD GSM START · iPhone 0.5.17</div>
+ <div class="as-version">LARIN COLD GSM START · iPhone 0.5.18</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home" type="button"><span aria-hidden="true">⏻</span><small>Управление</small></button><button class="navitem" data-page="Settings" type="button"><span aria-hidden="true">⚙</span><small>Настройки</small></button></nav>
@@ -246,5 +259,5 @@
   </div>
  </div>
 </div>
-<script type="module" src="./app.js?v=0517"></script>
+<script type="module" src="./app.js?v=0518"></script>
 </body></html>
