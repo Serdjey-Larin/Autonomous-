@@ -10,7 +10,7 @@ test('Fresh install prefers direct SMS with explicit phone consent; protected Sh
   assert.match(app,/directSettings\.mode==='direct'/);
   assert.match(index,/id="directConsent"/);
   assert.ok(app.includes("$('directConsent').checked"));
-  assert.ok(app.includes('nativeSmsUrl(cmd,selectedDirectNumber(c))'));
+  assert.ok(app.includes('nativeSmsUrl(cmd,selectedDirectNumber(car))'));
   assert.equal(/sms:\+|tel:\+/.test(app),false);
   assert.match(index,/data-action="CALL"/);
   assert.match(app,/prepareCommand\('TIME:'\+c\.duration\)/);
@@ -224,7 +224,7 @@ test('Android-theme home uses true local values, never a fabricated balance',()=
  assert.match(css,/#1fa54a/i);
  assert.match(css,/#c8323c/i);
  assert.match(css,/@font-face\{font-family:Exo2/);
- assert.match(app,/\$\('balanceValue'\)\.textContent='— ₽'/);
+ assert.match(app,/\$\('balanceValue'\)\.textContent=Number\.isFinite\(c\?\.balanceRub\)/);
  assert.match(app,/\$\('batteryValue'\)\.textContent=c\?\.lastStatus\?\.battery/);
  assert.match(index,/Выбор времени откроет SMS для подтверждения/);
 });
