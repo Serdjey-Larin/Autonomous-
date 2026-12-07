@@ -4,7 +4,9 @@
  * Heater START is never sent as part of this feature.
  */
 // v2 deliberately invalidates v0.5.1 indicators that were shown without a native reminder.
-export const LOCAL_REMINDER_KEY='larin_gsm_ios_reminders_v2';
+export const LOCAL_REMINDER_KEY='larin_gsm_ios_reminders_v3';
+export const ALARM_SHORTCUT_NAME='LARIN Alarm';
+export const ALARM_LABEL='LARIN COLD · ЗАПУСК';
 export function isReminderTime(time){
  return typeof time==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
 }
@@ -32,4 +34,15 @@ export function safeReminderMarkers(value){
   markers[id]={time:entry.time,confirmed:true};
  }
  return markers;
+}
+
+/** Deep-link runs a preinstalled user-created Shortcut, with only a local time.
+ * It cannot signal whether the Shortcut exists or whether Clock created an alarm.
+ */
+export function dailyAlarmShortcutUrl(time){
+ displayReminderTime(time);
+ return 'shortcuts://run-shortcut?name='+encodeURIComponent(ALARM_SHORTCUT_NAME)+'&input=text&text='+encodeURIComponent(time);
+}
+export function dailyAlarmShortcutEditUrl(){
+ return 'shortcuts://open-shortcut?name='+encodeURIComponent(ALARM_SHORTCUT_NAME);
 }
