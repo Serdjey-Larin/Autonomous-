@@ -369,10 +369,10 @@ test('QR onboarding does not embed phone numbers or pretend automations install 
  assert.match(page,/STATUS/);
  assert.doesNotMatch(page,/Напомнить о запуске/);
  assert.equal(config.shortcutIcloudUrl,null);
- assert.match(app,/let directSettings=\\{mode:'direct',numbers:\\{\\}\\}/);
+ assert.ok(app.includes("let directSettings={mode:'direct',numbers:{}};"));
  assert.match(app,/id="fModuleNumber"/);
  assert.match(app,/id="fModuleConsent"/);
- assert.match(app,/directSettings\\.numbers\\[slot\\]=moduleNumber/);
+ assert.ok(app.includes("directSettings.numbers[slot]=moduleNumber;"));
  assert.match(index,/href="\.\/setup\.html"/);
  assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/'\.\/setup\.html'/);
 });
