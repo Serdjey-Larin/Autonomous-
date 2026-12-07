@@ -9,6 +9,7 @@ QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draf
 - The Messages shortcut opens the selected module conversation instead of an empty new-message view.
 - In Settings, a user can paste a real SMS response and parse STATUS, balance and OK/error, with explicit unverified-source warnings. A parsed balance is saved locally per car and shown on Home and Settings; never fabricated. Native iOS SMS inbox reading is not available in a PWA.
 - Backup still excludes direct-mode recipient numbers; any PWA URL change/origin migration may separate saved data. No old Apple Shortcuts or automations are needed for direct mode.
+- For administrative SMS (master, add/delete user, BALCODE/USSD), the app now supplies a recipient-only Messages shortcut after command preview/copy. Sending and checking the recipient are explicitly performed by the owner; privileged SMS is never dispatched automatically.
 - Existing approved Android and module firmware remain untouched.
 
 ## Simple QR onboarding (v0.5.7)

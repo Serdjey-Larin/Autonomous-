@@ -462,16 +462,19 @@ function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind=
   (needsPhone?'<label for="adminTargetPhone">'+(inputKind==='ussd'?'USSD-код':'Номер телефона')+'</label><input id="adminTargetPhone" type="tel" autocomplete="off" placeholder="'+(inputKind==='ussd'?'*100#':'+79991234567')+'">':'')+
   '<label for="adminSmsText">Текст команды</label><textarea id="adminSmsText" rows="2" readonly spellcheck="false"></textarea>'+
   '<div class="dialog-actions"><button type="button" class="modalbtn" id="adminBuildSms">'+(needsPhone?'Сформировать команду':'Показать команду')+'</button><button type="button" class="modalbtn strong" id="adminCopySms">Скопировать SMS</button></div>'+
+  '<button type="button" class="modalbtn full" id="adminOpenSms">Открыть переписку с модулем</button>'+
   '<p class="hint">Вставь команду в штатные «Сообщения», проверь номер SIM GSM START и подтверди отправку вручную. Этот экран SMS не отправляет.</p>');
  const output=$('adminSmsText');
  $('adminCopySms').disabled=true;
+ $('adminOpenSms').disabled=true;
  const build=()=>{
   try{
    const command=factory(needsPhone?$('adminTargetPhone').value:undefined);
    if(typeof command!=='string'||command.length>50)throw Error('Недопустимая команда');
    output.value=command;
    $('adminCopySms').disabled=false;
-  }catch(e){output.value='';$('adminCopySms').disabled=true;toast(e.message||'Неверная команда');}
+   $('adminOpenSms').disabled=false;
+  }catch(e){output.value='';$('adminCopySms').disabled=true;$('adminOpenSms').disabled=true;toast(e.message||'Неверная команда');}
  };
  $('adminBuildSms').onclick=build;
  $('adminCopySms').onclick=async()=>{
@@ -484,6 +487,17 @@ function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind=
    output.focus();output.select();
    toast('Выделен текст команды. Нажми «Копировать» в меню iOS.');
   }
+ };
+ $('adminOpenSms').onclick=()=>{
+  // The command is displayed and must be copied or typed by the owner.
+  // Apple's documented sms: URL only selects the recipient, not the body.
+  if(!output.value)return;
+  const car=activeCar();
+  const number=selectedDirectNumber(car);
+  const target=directSettings.mode==='direct'&&validPhone(number)?nativeSmsRecipientUrl(number):'sms:';
+  log('Административная SMS подготовлена','Команда сформирована вручную. Отправка не подтверждена.',car);
+  closeModal();
+  window.location.href=target;
  };
  if(!needsPhone)build();
 }

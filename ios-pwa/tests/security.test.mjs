@@ -399,3 +399,13 @@ test('Android parity: user-pasted balance and reply information is local and nev
  assert.match(app,/Вставить ответ GSM START/);
  assert.match(app,/Отправитель SMS и время его получения не проверяются/);
 });
+
+
+test('Android admin parity: privileged commands show recipient-only Messages link after explicit build',()=>{
+ assert.match(app,/id="adminOpenSms"/);
+ assert.match(app,/\$\('adminOpenSms'\)\.disabled=true/);
+ assert.match(app,/\$\('adminOpenSms'\)\.onclick=/);
+ assert.match(app,/nativeSmsRecipientUrl\(number\)/);
+ assert.match(app,/Команда сформирована вручную/);
+ assert.doesNotMatch(app,/Автоматическая отправка административной SMS выполнена/);
+});
