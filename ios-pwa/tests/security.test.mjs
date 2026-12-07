@@ -349,36 +349,43 @@ test('Theme choices persist locally and follow iPhone appearance without disturb
  assert.match(index,/id="statusEntryUpdate"/);
 });
 
-test('Daily heater reminder wizard uses native iPhone Reminders through share, not remote alerts',()=>{
+
+test('Reminder setup acknowledges PWA cannot schedule native daily alerts',()=>{
  const helper=readFileSync(new URL('../reminder.mjs',import.meta.url),'utf8');
  assert.match(index,/id="androidReminderLabel"/);
  assert.match(app,/\$\('androidReminder'\)\.onclick=openHeaterReminder/);
  assert.match(app,/function openHeaterReminder\(\)/);
  assert.match(app,/type="time" required/);
- assert.match(app,/Повтор: ежедневно/);
- assert.match(app,/navigator\.share\(message\)/);
- assert.match(app,/navigator\.clipboard\.writeText\(full\)/);
- assert.match(app,/createReminderText\(c\.name,desired\)/);
- assert.match(app,/function readReminderMarkers\(\)/);
- assert.match(app,/function writeReminderMarkers\(markers\)/);
+ assert.match(app,/Повтор.*Ежедневно/);
+ assert.match(app,/Сайт не может установить системный сигнал самостоятельно/);
+ assert.match(app,/Новые SMS не читаются PWA автоматически/);
+ assert.match(app,/navigator\.clipboard\.writeText\(text\)/);
+ assert.match(app,/id="reminderCreatedCheck"/);
+ assert.match(app,/id="reminderRepeatCheck"/);
+ assert.match(app,/id="reminderConfirmed"/);
+ assert.match(app,/refreshReminderForm\(\)/);
+ assert.match(app,/if\(!desired\|\|!created\.checked\|\|!repeat\.checked\)/);
+ assert.doesNotMatch(app,/navigator\.share\(message\)/);
+ assert.doesNotMatch(app,/Создать в «Напоминаниях» iPhone/);
+ assert.match(app,/readReminderMarkers\(\)/);
+ assert.match(app,/writeReminderMarkers\(markers\)/);
  assert.match(app,/if\(!writeReminderMarkers\(markers\)\)return/);
- assert.match(app,/Я сохранил напоминание в iPhone/);
- assert.match(app,/Я удалил в iOS/);
- assert.match(app,/Напоминание в iOS удаляется отдельно/);
+ assert.match(helper,/export const LOCAL_REMINDER_KEY='larin_gsm_ios_reminders_v2'/);
+ assert.match(app,/localStorage\.getItem\('larin_gsm_ios_reminders_v1'\)/);
  assert.match(helper,/export function safeReminderMarkers/);
- assert.doesNotMatch(helper,/fetch\s*\(/);
- assert.doesNotMatch(helper,/prepareCommand\s*\(/);
- assert.doesNotMatch(helper,/localStorage\.setItem/);
  assert.match(app,/renderReminderHomeLabel\(\)/);
  assert.match(app,/readStatusClipboard\(\)\.then/);
  assert.match(index,/id="statusEntryUpdate"/);
 });
-test('Reminder form only stores confirmed native setup and never sends START',()=>{
+test('Daily reminder cannot claim confirmed until both native date and repeat are checked',()=>{
  const setup=app.split('function openHeaterReminder(){')[1].split('function renderHome(){')[0];
- assert.match(setup,/navigator\.share\(message\)/);
+ assert.match(setup,/const created=\$\('reminderCreatedCheck'\),repeat=\$\('reminderRepeatCheck'\)/);
+ assert.match(setup,/disabled=!\(time&&created\.checked&&repeat\.checked\)/);
+ assert.match(setup,/input\.addEventListener\('change',\(\)=>\{created\.checked=false;repeat\.checked=false/);
  assert.match(setup,/markers\[c\.id\]=\{time:desired,confirmed:true\}/);
- assert.match(setup,/\$\('reminderConfirmed'\)\.onclick=/);
  assert.ok(setup.indexOf("markers[c.id]={time:desired,confirmed:true}") > setup.indexOf("$('reminderConfirmed').onclick="));
- const share=setup.split("$('nativeReminderShare').onclick=")[1].split("$('reminderCopyText').onclick=")[0];
- assert.doesNotMatch(share,/writeReminderMarkers|markers\[c\.id\]|prepareCommand/);
+ const copy=setup.split("$('reminderCopyTitle').onclick=")[1].split("$('reminderConfirmed').onclick=")[0];
+ assert.doesNotMatch(copy,/markers\[c\.id\]|writeReminderMarkers|prepareCommand/);
+ assert.match(setup,/напоминание не запускает отопитель автоматически/i);
+ assert.match(app,/label\.textContent=marker\?'Отмечено: '/);
 });

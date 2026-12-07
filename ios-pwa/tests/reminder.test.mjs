@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {isReminderTime,displayReminderTime,createReminderText,safeReminderMarkers} from '../reminder.mjs';
+import {LOCAL_REMINDER_KEY,isReminderTime,displayReminderTime,createReminderText,safeReminderMarkers} from '../reminder.mjs';
 test('Daily reminder time strictly accepts HH:MM',()=>{
  for(const t of ['00:00','07:00','19:59','23:59'])assert.equal(isReminderTime(t),true);
  for(const t of ['24:00','7:00','12:60','12:2','-1:00','08:00\nSTART','','START','12:00|S'])assert.equal(isReminderTime(t),false);
@@ -23,4 +23,8 @@ test('Markers contain only user-confirmed valid local times, no phone numbers',(
  assert.equal(v['car-bad'],undefined);
  assert.equal(v['bad / key'],undefined);
  assert.equal(Object.keys(v).length,1);
+});
+
+test('Stale 0.5.1 false-positive reminder markers are never used as current ones',()=>{
+ assert.equal(LOCAL_REMINDER_KEY,'larin_gsm_ios_reminders_v2');
 });
