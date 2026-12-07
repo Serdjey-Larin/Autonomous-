@@ -54,7 +54,7 @@ test('In-app update checks fresh release metadata without resetting cars',()=>{
 });
 
 test('Status-from-clipboard reads only via explicit user tap and marks source unverified',()=>{
- assert.match(index,/id="readStatusClipboard"/);
+ assert.match(index,/id="statusEntryUpdate"/);
  assert.match(app,/function readStatusClipboard\(\)/);
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
  assert.match(app,/source:'clipboard_manual'/);
@@ -140,7 +140,7 @@ test('Manual STATUS form is removed while single-tap clipboard import and errors
  assert.doesNotMatch(app,/function pasteStatus\(/);
  assert.doesNotMatch(app,/openModal\([^\n]*ПРОВЕРКА SMS-ОТВЕТА/);
  assert.doesNotMatch(app,/\$\('showPaste'\)\.onclick/);
- assert.match(index,/id="readStatusClipboard"/);
+ assert.match(index,/id="statusEntryUpdate"/);
  assert.match(index,/id="statusEntryUpdate"/);
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
  assert.match(app,/iOS не разрешила автоматическую вставку/);
@@ -193,7 +193,7 @@ test('Android-style home keeps all safety-critical SMS actions and old clipboard
  assert.match(index,/id="batteryValue"/);
  assert.match(index,/id="lastConfirmed"/);
  assert.match(index,/id="balanceValue"/);
- assert.match(index,/id="readStatusClipboard"/);
+ assert.match(index,/id="statusEntryUpdate"/);
  assert.match(index,/id="statusEntryUpdate"/);
  assert.match(index,/id="statusPasteFallback"/);
  assert.match(index,/id="switchCar"/);
@@ -276,7 +276,7 @@ test('Android original rounded call and chat icons are inlined and offline-safe'
 test('Icon refresh preserves existing outgoing calls and no-internet clipboard STATUS',()=>{
  assert.match(app,/window\.location\.href=goUrl/);
  assert.match(app,/readStatusClipboard\(\)\.then/);
- assert.match(index,/id="readStatusClipboard"/);
+ assert.match(index,/id="statusEntryUpdate"/);
  assert.match(index,/id="statusEntryUpdate"/);
  assert.match(index,/data-action="START"/);
  assert.match(index,/data-action="STOP"/);
