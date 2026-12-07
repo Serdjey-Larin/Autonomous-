@@ -313,7 +313,7 @@ test('Settings car sheet and admin SMS commands are attached safely',()=>{
  assert.match(app,/\$\('settingsChooseCar'\)\.onclick=openCarsSheet/);
  assert.match(app,/function removeSettingsCar\(\)/);
  assert.match(app,/ask\('Удалить автомобиль\?'/);
- assert.match(app,/\$\('settingsUsersList'\)\.onclick=\(\)=>showAdminCopyModal\('Список пользователей'/);
+ assert.match(app,/\$\('settingsUsersList'\)\.onclick=openAllowedNumbersList/);
  assert.match(app,/commandAdd,commandDel,commandMaster,commandBalanceCode/);
  assert.match(app,/function showAdminCopyModal\(/);
  assert.match(app,/navigator\.clipboard\.writeText\(command\)/);

@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.12
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.13
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Direct allowed-number SMS actions (v0.5.13)
+- Settings > Allowed numbers > List users directly opens a Messages draft for `ACCLIMLIST` using the selected module's validated local SIM number, with no intermediate PWA dialog.
+- Add user, remove user, transfer master retain the single-field Android-style modal. Pressing Prepare SMS validates the entered phone, builds the correct `ACCLIMADD:+...`, `ACCLIMDEL:+...` or `ACCLIM:+...` command, then directly opens Messages (no second PWA screen).
+- This direct path only applies to the direct-SMS transport. The optional Apple Shortcuts transport retains its separate fallback; USSD and other Settings dialogs are unchanged.
+- iOS may omit the draft body from a custom `sms:` URL; the user must inspect recipient and command and manually press Send. The app does not claim delivery or apply changes before receiving a verified response.
 
 ## Direct STATUS home control (v0.5.12)
 - The Home STATUS state tile now directly opens a Messages draft for the selected GSM module with the literal `STATUS` via `nativeSmsUrl` without any PWA dialog in direct SMS mode.

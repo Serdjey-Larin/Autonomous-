@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.12';
+const APP_VERSION='0.5.13';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -557,7 +557,7 @@ function showAdminFallback(car,command){
   window.location.href='sms:';
  };
 }
-function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind='phone'){
+function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind='phone',directOnPrepare=false){
  const car=activeCar();
  if(!car){toast('Сначала добавь автомобиль');return;}
  // No long description, SMS text field or multi-step action buttons in this dialog.
@@ -583,6 +583,15 @@ function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind=
     if(!validPhone(selectedDirectNumber(car))){
      closeModal();editCar(car.id);toast('Сначала укажи SIM-карту модуля');return;
     }
+    if(directOnPrepare){
+     // Recipient and privileged command must both be validated before navigation.
+     // Do not await: native Messages must be opened in the actual button gesture.
+     const goUrl=nativeAdminSmsUrl(command,selectedDirectNumber(car));
+     log('SMS разрешённых номеров подготовлена','Слот '+car.slot+' · отправка не подтверждена',car);
+     closeModal();
+     window.location.href=goUrl;
+     return;
+    }
     closeModal();
     showSmsComposer(car,command);
    }else{
@@ -600,11 +609,31 @@ function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind=
   field.focus();
  }
 }
+// A list request has no user-entered phone: open Messages in one tap.
+function openAllowedNumbersList(){
+ const car=activeCar();
+ if(!car){nav('Cars');toast('Сначала добавь автомобиль');return;}
+ if(directSettings.mode!=='direct'){
+  prepareCommand('ACCLIMLIST');
+  return;
+ }
+ const phone=selectedDirectNumber(car);
+ if(!validPhone(phone)){
+  editCar(car.id);
+  toast('Укажи номер SIM-карты GSM START для этого автомобиля.');
+  return;
+ }
+ try{
+  const goUrl=nativeSmsUrl('ACCLIMLIST',phone);
+  log('Список пользователей подготовлен','Слот '+car.slot+' · отправка не подтверждена',car);
+  window.location.href=goUrl;
+ }catch(error){toast(error.message||'Не удалось открыть «Сообщения».');}
+}
 function adminUserCommand(type){
  if(!activeCar()){toast('Сначала добавь автомобиль');return;}
- if(type==='add')showAdminCopyModal('Добавить пользователя','До трёх дополнительных пользователей. Требуются права мастера.',commandAdd);
- if(type==='delete')showAdminCopyModal('Удалить пользователя','Укажи номер, который нужно исключить. Требуются права мастера.',commandDel);
- if(type==='master')showAdminCopyModal('Передать мастер-номер','Внимание: команда меняет основной управляющий номер. Сверь инструкцию к установленной прошивке перед отправкой.',commandMaster);
+ if(type==='add')showAdminCopyModal('Добавить пользователя','До трёх дополнительных пользователей. Требуются права мастера.',commandAdd,true,'phone',true);
+ if(type==='delete')showAdminCopyModal('Удалить пользователя','Укажи номер, который нужно исключить. Требуются права мастера.',commandDel,true,'phone',true);
+ if(type==='master')showAdminCopyModal('Передать мастер-номер','Внимание: команда меняет основной управляющий номер. Сверь инструкцию к установленной прошивке перед отправкой.',commandMaster,true,'phone',true);
 }
 function showSettingsInfo(title,description){
  openModal('<h2>'+esc(title)+'</h2><p>'+esc(description)+'</p><button class="modalbtn full" type="button" id="asDismissInfo">Закрыть</button>');
@@ -931,7 +960,7 @@ function registerEvents(){
  $('settingsChooseCar').onclick=openCarsSheet;
  $('settingsAddCar').onclick=()=>editCar(null);
  $('settingsDeleteCar').onclick=removeSettingsCar;
- $('settingsUsersList').onclick=()=>showAdminCopyModal('Список пользователей','Запросить разрешённые номера модуля.',()=> 'ACCLIMLIST',false);
+ $('settingsUsersList').onclick=openAllowedNumbersList;
  $('settingsUsersAdd').onclick=()=>adminUserCommand('add');
  $('settingsUsersRemove').onclick=()=>adminUserCommand('delete');
  $('settingsChangeMaster').onclick=()=>adminUserCommand('master');
