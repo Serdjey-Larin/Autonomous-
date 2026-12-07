@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.15';
+const APP_VERSION='0.5.16';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){

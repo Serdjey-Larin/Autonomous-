@@ -24,20 +24,83 @@
 .status-actions .tiny-button{white-space:normal;line-height:1.2;padding:10px 8px;min-height:39px}
 .status-actions .status-read{background:#08775f;color:#eafff8;border-color:#32ae8b}
 
-/* Standalone STATUS entry screen: one interactive action; underlying controls remain inert. */
+/* STATUS response screen matches the Android-style light Home page.
+   Only the one real action is interactive; underlying app stays inert until tap. */
 body.status-entry-active{overflow:hidden}
 .status-entry-gate[hidden]{display:none!important}
-.status-entry-gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:calc(22px + env(safe-area-inset-top)) 19px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 25%,#144779 0%,#092752 55%,#05172e 100%);color:#eaf5ff}
-.status-entry-panel{width:100%;max-width:420px;display:flex;align-items:center;flex-direction:column;text-align:center;padding:35px 20px 29px;border:1px solid #3379a3;border-radius:26px;background:linear-gradient(155deg,#14406d,#0b274e);box-shadow:0 16px 55px #0006}
-.status-entry-brand{display:flex;align-items:center;gap:12px;font-style:italic;font-size:23px;font-weight:900;letter-spacing:-.7px}
-.status-entry-brand img{object-fit:contain;background:#e8f6ff;border-radius:12px}
-.status-entry-brand b{color:#65dfb2}
-.status-entry-eyebrow{margin-top:22px;font-size:12px;letter-spacing:1.9px;color:#90caf3;font-weight:800}
-.status-entry-panel h1{font-size:26px;line-height:1.2;margin:16px 0 8px}
-.status-entry-panel>p{font-size:14px;line-height:1.55;color:#c1d9ed;margin:8px 0 17px}
-.status-entry-update{width:100%;min-height:84px;border-radius:19px;background:linear-gradient(135deg,#19ba72,#087f64);border:1px solid #65efb9;color:white;font-size:21px;font-weight:900;box-shadow:0 12px 24px #0006;touch-action:manipulation}
-.status-entry-update:active{transform:scale(.99)}
-.status-entry-panel p.status-entry-note{font-size:11px;line-height:1.5;color:#a6c8df;margin:22px 4px 0}
+.status-entry-gate{
+ position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;
+ justify-content:center;overflow-y:auto;overscroll-behavior:contain;
+ padding:calc(18px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+ background:#f3f9ff;color:#08306e;font-family:Exo2,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.status-entry-content{width:100%;max-width:510px;margin:auto}
+.status-entry-header{
+ display:flex;align-items:center;justify-content:space-between;
+ min-height:94px;gap:14px;padding:4px 6px 15px;
+}
+.status-entry-logo{display:block;width:min(46%,180px);height:78px;object-fit:contain;object-position:left center}
+.status-entry-sticker{
+ border:2px solid #65be83;border-radius:2px;background:#fffafa;color:#1fa54a;
+ padding:5px 15px;transform:skewX(-6deg);
+ font-size:clamp(16px,5vw,19px);font-style:italic;font-weight:900;letter-spacing:1.6px;
+}
+.status-entry-panel{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:100%;text-align:center;padding:25px 20px 23px;
+ border:2px solid #cfe7fb;border-radius:29px;background:#fff;
+ box-shadow:0 9px 22px #0b57c415;
+}
+.status-entry-ring{
+ width:152px;height:152px;flex:none;display:grid;place-items:center;
+ border:15px solid #e2f1ff;border-radius:50%;background:#fff;color:#0b57c4;
+}
+.status-entry-ring svg{display:block;width:69px;height:69px}
+.status-entry-eyebrow{
+ margin:18px 0 0;color:#4e6a8e;font-size:12px;
+ font-weight:800;letter-spacing:1.35px;
+}
+.status-entry-panel h1{
+ margin:10px 0 8px;color:#08306e;font-size:clamp(24px,6.6vw,31px);
+ font-weight:900;font-style:italic;line-height:1.2;letter-spacing:-.4px;
+}
+.status-entry-panel p.status-entry-description{
+ max-width:330px;margin:6px 0 20px;color:#4e6a8e;
+ font-size:clamp(13px,3.8vw,15px);line-height:1.5;
+}
+.status-entry-update{
+ width:100%;max-width:340px;min-height:67px;display:flex;align-items:center;
+ justify-content:center;gap:10px;padding:12px 14px;
+ border:4px solid #fff;border-radius:21px;background:#1fa54a;color:#fff;
+ box-shadow:0 7px 0 #bfe8cb,0 0 0 1px #bae5c8;
+ transform:skewX(-5deg);touch-action:manipulation;
+}
+.status-entry-update>*{transform:skewX(5deg)}
+.status-entry-update span{font-size:28px;line-height:1}
+.status-entry-update strong{font-family:Exo2,sans-serif;font-style:italic;font-weight:900;font-size:clamp(17px,5.3vw,23px)}
+.status-entry-update:active{transform:skewX(-5deg) translateY(3px);box-shadow:0 4px 0 #bfe8cb,0 0 0 1px #bae5c8}
+.status-entry-update:focus-visible{outline:3px solid #0b57c4;outline-offset:3px}
+.status-entry-panel p.status-entry-note{
+ max-width:335px;margin:19px 0 0;color:#6b7e92;
+ font-size:11px;font-weight:500;line-height:1.45;
+}
+body[data-ui-mode="dark"] .status-entry-gate{background:#061a38;color:#e4f2ff}
+body[data-ui-mode="dark"] .status-entry-panel{background:#0c2b50;border-color:#285986}
+body[data-ui-mode="dark"] .status-entry-ring{background:#0c2b50;border-color:#20456b;color:#87beff}
+body[data-ui-mode="dark"] .status-entry-panel h1{color:#e4f2ff}
+body[data-ui-mode="dark"] .status-entry-eyebrow,
+body[data-ui-mode="dark"] .status-entry-panel p.status-entry-description,
+body[data-ui-mode="dark"] .status-entry-panel p.status-entry-note{color:#b4cfe6}
+@media(max-width:350px){
+ .status-entry-header{min-height:75px}
+ .status-entry-logo{height:65px}
+ .status-entry-panel{padding:18px 15px 20px}
+ .status-entry-ring{width:116px;height:116px;border-width:11px}
+ .status-entry-ring svg{width:54px;height:54px}
+ .status-entry-eyebrow{margin-top:14px}
+ .status-entry-panel p.status-entry-description{margin-bottom:15px}
+ .status-entry-update{min-height:61px}
+}
 
 /* Hidden until iOS denies Clipboard.readText; no duplicate manual-status modal. */
 .status-paste-inline[hidden]{display:none}

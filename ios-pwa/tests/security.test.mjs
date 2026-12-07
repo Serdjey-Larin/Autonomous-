@@ -514,3 +514,27 @@ test('Home START and STOP open iPhone Messages directly, without SMS preview pop
  assert.match(app,/function markSmsResponseExpected\(car,cmd\)/);
  assert.match(app,/function showStatusEntryGate\(\)/);
 });
+
+test('STATUS entry screen visually matches the Android Home while keeping one safe action',()=>{
+ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+ const gate=index.split('id="statusEntryGate"')[1].split('</div>\n<script type="module"')[0];
+ assert.match(index,/class="status-entry-header"/);
+ assert.match(index,/class="status-entry-logo" src="\.\/larin-cold-logo\.png"/);
+ assert.match(index,/class="status-entry-sticker">START/);
+ assert.match(index,/class="status-entry-ring"/);
+ assert.match(index,/class="status-entry-description"/);
+ assert.match(index,/После отправки SMS дождись ответного сообщения GSM START/);
+ assert.match(index,/Время получения и отправитель не проверяются/);
+ assert.match(index,/id="statusEntryUpdate"/);
+ assert.equal((gate.match(/<button\b/g)||[]).length,1);
+ assert.match(css,/\.status-entry-gate\{/);
+ assert.match(css,/background:#f3f9ff;color:#08306e/);
+ assert.match(css,/\.status-entry-panel\{/);
+ assert.match(css,/border:2px solid #cfe7fb;border-radius:29px;background:#fff/);
+ assert.match(css,/\.status-entry-update\{/);
+ assert.match(css,/background:#1fa54a;color:#fff/);
+ assert.match(css,/body\[data-ui-mode="dark"\] \.status-entry-gate/);
+ assert.match(css,/@media\(max-width:350px\)/);
+ assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
+ assert.match(app,/function showStatusEntryGate\(\)/);
+});
