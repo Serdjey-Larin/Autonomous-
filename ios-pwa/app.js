@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.10';
+const APP_VERSION='0.5.11';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -409,9 +409,25 @@ function changeDuration(diff){const c=requireCar();if(!c)return;const next=Math.
 function selectDurationAndSend(minutes){
  const c=requireCar();if(!c)return;
  if(![15,30,45,60,90,120].includes(minutes))return;
+ const command='TIME:'+minutes;
+ // Each duration tile should act like Home > Balance: directly open Messages.
+ // In protected Shortcuts mode retain the existing command flow.
+ if(directSettings.mode==='direct'){
+  const phone=selectedDirectNumber(c);
+  if(!validPhone(phone)){editCar(c.id);toast('Укажи номер SIM-карты модуля.');return;}
+  try{
+   actionToken('TIME',c.slot,minutes);
+   const goUrl=nativeSmsUrl(command,phone);
+   c.duration=minutes;
+   markSmsResponseExpected(c,command);
+   recordPreparedAction(c,command);
+   log('Время прогрева подготовлено','Слот '+c.slot+' · '+command+' · отправка не подтверждена',c);
+   // Do not await before iOS SMS handoff; sends are user-confirmed in Messages.
+   window.location.href=goUrl;
+  }catch(error){toast(error.message||'Не удалось открыть «Сообщения».');}
+  return;
+ }
  c.duration=minutes;persist();renderHome();
- // SMS composition/recipient confirmation happens in the existing native path.
- // The UI never claims the heating module accepted the new duration.
  prepareCommand('TIME:'+minutes);
 }
 function renderCars(){const list=$('carList');if(!data.cars.length){list.innerHTML='<div class="empty card">Нет автомобилей. Добавь автомобиль и введи номер SIM-карты своего GSM START.</div>';return;}

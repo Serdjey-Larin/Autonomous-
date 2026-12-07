@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.10
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.11
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Direct TIME duration tiles (v0.5.11)
+- Tapping any of the Home time-choice buttons (15, 30, 45, 60, 90, 120 minutes) immediately opens the iOS Messages draft to the current module with `TIME:XX` without an intermediate PWA dialog in direct SMS mode.
+- Both user choice and outgoing command are validated. The local duration changes at tap, but draft preparation is explicitly not evidence that the module accepted the command. SMS delivery requires the user to confirm Send.
+- Shortcuts-only installations preserve their previous action dispatch. Existing balance tile and settings remain unchanged.
+- As with the balance tile, SMS body prefill is iOS dependent and must be confirmed on-device.
 
 ## Direct BALANCE home tile (v0.5.10)
 - A single tap on Home > Balance uses the direct native `sms:<stored-device-number>&body=BALANCE` URL with no intermediate modal, while preserving the general SMS compose flow for other actions and compact Android-style admin screens in Settings.

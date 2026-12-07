@@ -446,3 +446,18 @@ test('Single tap on Home Balance opens Messages directly with BALANCE and select
  assert.doesNotMatch(action,/openModal\(|showSmsComposer\(|showAdminCopyModal\(|shortcutActionUrl\(/);
  assert.match(app,/\$\('settingsCheckBalance'\)\.onclick=\(\)=>showAdminCopyModal/);
 });
+
+test('Home duration selection goes directly to native Messages with TIME:XX and no dialog in direct mode',()=>{
+ assert.match(index,/id="durationChoices"/);
+ for(const m of [15,30,45,60,90,120])assert.match(index,new RegExp('data-duration="'+m+'"'));
+ const fn=app.split('function selectDurationAndSend(minutes){')[1].split('function renderCars(){')[0];
+ assert.ok(fn);
+ assert.match(fn,/const command='TIME:'\+minutes/);
+ assert.match(fn,/nativeSmsUrl\(command,phone\)/);
+ assert.match(fn,/actionToken\('TIME',c.slot,minutes\)/);
+ assert.match(fn,/directSettings\.mode==='direct'/);
+ assert.match(fn,/window\.location\.href=goUrl/);
+ assert.doesNotMatch(fn,/showSmsComposer\(|openModal\(|showAdminCopyModal\(/);
+ assert.match(fn,/prepareCommand\('TIME:'\+minutes\)/); // protected mode is retained
+ assert.match(app,/\$\('homeBalance'\)\.onclick=openHomeBalanceSms/);
+});
