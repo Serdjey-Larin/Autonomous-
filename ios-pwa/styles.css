@@ -376,3 +376,14 @@ body[data-ui-mode="dark"] .reminder-editor .reminder-steps p{color:#bfd4e7}
 .reminder-editor #reminderNativeTime{color:#0b57c4;font-weight:900;font-size:15px}
 body[data-ui-mode="dark"] .reminder-editor #reminderTitlePreview{background:#103c65;color:#e4f2ff;border-color:#285986}
 body[data-ui-mode="dark"] .reminder-editor .reminder-confirm-check{background:#103c65;color:#e4f2ff!important;border-color:#285986}
+
+/* Native Clock daily alarm shortcut handoff: no browser background tasks. */
+.shortcut-alarm-editor .reminder-head-icon{background:#e8f4ff;color:#0b57c4}
+.shortcut-alarm-editor #nativeReminderShortcut{background:#0b57c4!important;color:#fff;min-height:54px}
+.shortcut-alarm-editor #reminderOpenShortcut{background:#dfefff;color:#0b57c4;min-height:44px}
+.shortcut-alarm-editor .reminder-steps b{color:#0b57c4}
+.shortcut-alarm-editor .reminder-steps p:last-child{padding:10px 11px;background:#fff5da;border-radius:12px;color:#7a5418;border:1px solid #e8d2a7}
+.shortcut-alarm-editor .reminder-privacy{font-size:11px;color:#6b8198}
+.shortcut-alarm-editor .reminder-confirm-check{margin-top:17px!important}
+body[data-ui-mode="dark"] .shortcut-alarm-editor .reminder-steps b{color:#9bcfff}
+body[data-ui-mode="dark"] .shortcut-alarm-editor .reminder-steps p:last-child{background:#483b23;color:#f5d699;border-color:#86704e}

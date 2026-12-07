@@ -1,6 +1,6 @@
 // Versioned assets and network-first updates prevent old app code from staying in iOS/Chrome caches.
-const CACHE='larin-gsm-ios-v052';
-const ASSETS=['./','./index.html','./styles.css?v=052','./app.js?v=052','./protocol.mjs','./status-freshness.mjs','./reminder.mjs','./fonts/Exo2-Medium.ttf','./fonts/Exo2-Bold.ttf','./fonts/Exo2-BoldItalic.ttf','./fonts/Exo2-ExtraBoldItalic.ttf','./manifest.webmanifest','./larin-cold-logo.png','./app-icon-v049-180.png','./app-icon-v049-192.png','./app-icon-v049-512.png','./SHORTCUTS_SETUP.html','./version.json'];
+const CACHE='larin-gsm-ios-v053';
+const ASSETS=['./','./index.html','./styles.css?v=053','./app.js?v=053','./protocol.mjs','./status-freshness.mjs','./reminder.mjs','./fonts/Exo2-Medium.ttf','./fonts/Exo2-Bold.ttf','./fonts/Exo2-BoldItalic.ttf','./fonts/Exo2-ExtraBoldItalic.ttf','./manifest.webmanifest','./larin-cold-logo.png','./app-icon-v049-180.png','./app-icon-v049-192.png','./app-icon-v049-512.png','./SHORTCUTS_SETUP.html','./version.json'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>x.startsWith('larin-gsm-ios-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

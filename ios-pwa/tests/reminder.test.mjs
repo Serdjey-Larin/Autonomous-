@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LOCAL_REMINDER_KEY,isReminderTime,displayReminderTime,createReminderText,safeReminderMarkers} from '../reminder.mjs';
+import {LOCAL_REMINDER_KEY,isReminderTime,displayReminderTime,createReminderText,safeReminderMarkers,ALARM_SHORTCUT_NAME,ALARM_LABEL,dailyAlarmShortcutUrl,dailyAlarmShortcutEditUrl} from '../reminder.mjs';
 test('Daily reminder time strictly accepts HH:MM',()=>{
  for(const t of ['00:00','07:00','19:59','23:59'])assert.equal(isReminderTime(t),true);
  for(const t of ['24:00','7:00','12:60','12:2','-1:00','08:00\nSTART','','START','12:00|S'])assert.equal(isReminderTime(t),false);
@@ -26,5 +26,13 @@ test('Markers contain only user-confirmed valid local times, no phone numbers',(
 });
 
 test('Stale 0.5.1 false-positive reminder markers are never used as current ones',()=>{
- assert.equal(LOCAL_REMINDER_KEY,'larin_gsm_ios_reminders_v2');
+ assert.equal(LOCAL_REMINDER_KEY,'larin_gsm_ios_reminders_v3');
+});
+
+test('Alarm shortcut safely passes only the selected time through local Shortcuts scheme',()=>{
+ assert.equal(ALARM_SHORTCUT_NAME,'LARIN Alarm');
+ assert.equal(ALARM_LABEL,'LARIN COLD · ЗАПУСК');
+ assert.equal(dailyAlarmShortcutUrl('07:05'),'shortcuts://run-shortcut?name=LARIN%20Alarm&input=text&text=07%3A05');
+ assert.equal(dailyAlarmShortcutEditUrl(),'shortcuts://open-shortcut?name=LARIN%20Alarm');
+ for(const bad of ['START','07:00&input=clipboard','24:01','07:00\nSTART'])assert.throws(()=>dailyAlarmShortcutUrl(bad));
 });
