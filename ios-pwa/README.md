@@ -1,7 +1,15 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.5
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.6
 **By default, phone numbers and SMS commands are owned by Apple Shortcuts, not the PWA. An optional, explicitly enabled direct-SMS mode also exists; it stores a recipient locally in the PWA and is less secure.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## QR onboarding (v0.5.6)
+- `setup.html` is a public client setup landing page on the same origin as the PWA.
+- `setup-config.json` contains an optional *verified* Apple iCloud Shortcut share URL; the field is null until a real owner signs/shares and verifies one on iPhone.
+- iOS Home Screen installation and personal automations cannot be silently installed through QR; user consent and manual setup are required.
+- QR contains no customer phone, vehicle or SMS text. Client configures each phone locally.
+- Optional Message automation copies STATUS from a selected GSM module contact to clipboard only; background reliability is unverified. It must not send START/STOP.
+- Staging installation URL: https://serdjey-larin.github.io/Autonomous-/setup.html . Use a permanent controlled domain before printing many labels.
 
 ## Release 0.5.5
 The optional heater-start reminder feature and its interface were removed from the PWA. Existing iOS Shortcuts or Clock automations/alarms, if created manually, are not controlled by the PWA and must be disabled in those native apps by the device owner. START, STOP, SMS, CALL, STATUS and heating timer remain unchanged.

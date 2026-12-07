@@ -357,3 +357,18 @@ test('Startup reminders are absent from the PWA interface and runtime',()=>{
  const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
  assert.doesNotMatch(sw,/reminder\.mjs/);
 });
+
+
+test('QR onboarding does not embed phone numbers or pretend automations install silently',()=>{
+ const page=readFileSync(new URL('../setup.html',import.meta.url),'utf8');
+ const config=JSON.parse(readFileSync(new URL('../setup-config.json',import.meta.url),'utf8'));
+ assert.match(page,/Открыть GSM START/);
+ assert.match(page,/На экран Домой/);
+ assert.match(page,/SHORTCUTS_SETUP\.html/);
+ assert.match(page,/Автоматизация/);
+ assert.match(page,/Heater:/);
+ assert.doesNotMatch(page,/Напомнить о запуске/);
+ assert.equal(config.shortcutIcloudUrl,null);
+ assert.match(index,/href="\.\/setup\.html"/);
+ assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/'\.\/setup\.html'/);
+});

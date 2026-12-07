@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f9ff">
+<title>LARIN COLD GSM START — установка на iPhone</title>
+<meta name="description" content="Установка LARIN COLD GSM START для iPhone по QR-коду">
+<link rel="icon" type="image/png" href="./app-icon-v049-192.png">
+<style>
+:root{--blue:#0b57c4;--ink:#08366f;--border:#cfe7fa;--muted:#55718f}
+*{box-sizing:border-box}body{margin:0;background:#f3f9ff;color:var(--ink);font:500 16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:710px;margin:auto;padding:20px 17px 48px}
+header{display:flex;align-items:center;gap:12px;margin:0 0 24px}header img{width:53px;height:53px;object-fit:contain}header b{font-size:21px;font-weight:900}header b span{color:#18a44e}header small{display:block;color:var(--muted);font-size:12px}
+h1{font-size:clamp(28px,7vw,41px);line-height:1.13;letter-spacing:-.7px;margin:0 0 12px}h2{font-size:20px;margin:0}.lead{color:var(--muted);margin:0 0 22px}
+.card{background:#fff;border:2px solid var(--border);border-radius:24px;padding:21px 18px;margin:13px 0}.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.num{flex:0 0 38px;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#dcedff;color:var(--blue);font-weight:900;font-size:19px}
+ol{padding-left:22px;margin:12px 0}li{margin:0 0 10px}.btn{display:block;background:var(--blue);color:#fff;text-align:center;padding:14px;min-height:51px;border-radius:14px;text-decoration:none;font-weight:800;margin:13px 0 8px}.btn.alt{background:#e8f3ff;color:var(--blue);border:1px solid var(--border)}.btn[hidden]{display:none}
+.note{padding:12px 13px;border-radius:13px;background:#e8f4ff;color:#22476a;margin:13px 0;font-size:14px}.warn{background:#fff5e3;color:#7b511e}.good{background:#ebf9ee;color:#175d36}.choice{padding:14px;border:1px solid var(--border);background:#f9fcff;border-radius:15px;margin-top:12px}.choice strong{display:block}.choice p{font-size:14px;color:var(--muted);margin:5px 0}
+p{margin:0 0 12px}code{background:#eef5ff;padding:2px 5px;border-radius:4px}details{margin-top:13px;padding:12px;border:1px solid var(--border);border-radius:14px}summary{cursor:pointer;color:var(--blue);font-weight:800}.small{font-size:13px;color:var(--muted)}footer{font-size:13px;color:var(--muted);padding:20px 4px}a{color:var(--blue)}
+</style>
+</head><body><main>
+<header><img src="./larin-cold-logo.png" alt=""><div><b>LARIN <span>COLD</span></b><small>GSM START · для iPhone</small></div></header>
+<h1>Установка GSM START на iPhone</h1>
+<p class="lead">Этот QR-код открывает единую инструкцию. Приложение работает без App Store. Для SMS требуется SIM-карта установленного GSM-модуля.</p>
+<section class="card" id="install"><div class="head"><span class="num">1</span><h2>Установить приложение</h2></div>
+<ol><li>Откройте страницу в <b>Safari</b> на iPhone.</li><li>Нажмите <b>«Открыть GSM START»</b>.</li><li>В Safari выберите <b>«Поделиться» → «На экран Домой» → «Добавить»</b>. Если есть переключатель «Открыть как веб-приложение», включите его.</li><li>Запускайте приложение со значка на экране iPhone.</li></ol>
+<a class="btn" href="./index.html">Открыть GSM START</a><p class="small">Установку на главный экран нужно подтвердить на самом iPhone.</p></section>
+<section class="card" id="sms"><div class="head"><span class="num">2</span><h2>Добавить номер модуля</h2></div>
+<p>В установленном приложении добавьте автомобиль, затем выберите способ управления.</p>
+<div class="choice"><strong>Быстрый режим — SMS напрямую</strong><p>«Настройки» → «Дополнительно · SMS» → «Как открывать SMS» → «Сразу в Сообщения». Введите телефон SIM-карты GSM START в формате <code>+79991234567</code>, примите предупреждение и сохраните номер. Перед отправкой проверяйте получателя и текст.</p><p>Режим хранит номер локально в памяти веб-приложения и менее защищён, чем Apple «Команды».</p></div>
+<div class="choice"><strong>Защищённый режим — Apple «Команды»</strong><p>Номер хранится в локальном словаре Apple «Команд». Приложение передаёт только слот и код действия. Перед отправкой SMS или звонком выполняется проверка на iPhone.</p>
+<a class="btn" id="shortcutDownload" hidden href="#" rel="noopener noreferrer">Добавить команду Larin GSM</a>
+<p class="note warn" id="shortcutPending">Проверенная ссылка на готовую Apple «Команду» ещё не опубликована. Настройте команду вручную по инструкции.</p>
+<a class="btn alt" href="./SHORTCUTS_SETUP.html">Инструкция по настройке Apple «Команд»</a></div>
+<div class="note">Важно: номер владельца должен быть разрешён в самом GSM-модуле. Добавление телефона в приложение не заменяет регистрацию владельца.</div>
+</section>
+<section class="card" id="status"><div class="head"><span class="num">3</span><h2>Получать STATUS</h2></div>
+<p>По умолчанию после ответа GSM START скопируйте входящее SMS, откройте приложение и нажмите <b>«Обновить статус»</b>. Это работает без отдельной автоматизации.</p>
+<details><summary>Настроить автоматизацию входящих SMS (необязательно)</summary>
+<ol><li>Сохраните номер модуля в контактах iPhone.</li><li>Откройте <b>«Команды» → «Автоматизация» → «+» → «Сообщение»</b>.</li><li>Выберите отправителя — контакт вашего модуля. В «Содержит» укажите <code>Heater:</code>.</li><li>Добавьте действие <b>«Копировать в буфер обмена»</b> с переменной <b>«Входные данные команды» → «Содержимое сообщения»</b>. Названия могут отличаться в разных версиях iOS.</li><li>Если доступно, выберите <b>«Запускать немедленно»</b>, подтвердите разрешения и протестируйте на реальном входящем STATUS.</li><li>Вернитесь в GSM START и нажмите «Обновить статус». При необходимости вставьте текст вручную.</li></ol>
+<p class="note warn">Экспериментальная функция: в фоне и при блокировке экрана копирование может не работать. Автоматизация не запускает отопитель, а веб-приложение не подтверждает подлинность отправителя.</p>
+<a class="btn alt" href="shortcuts://">Открыть «Команды» на iPhone</a>
+</details><div class="note good">Сначала проверьте STATUS. Только после проверки номера и SMS испытывайте START, STOP и звонок. Звонок переключает состояние отопителя.</div></section>
+<footer><p>QR-код общий для всех клиентов. Он не содержит номеров модулей или личных данных. Каждый владелец вводит свой номер на собственном iPhone.</p><p>Поддержка: <a href="mailto:larin-cold@yandex.ru">larin-cold@yandex.ru</a></p><p><a href="https://support.apple.com/guide/iphone/iphea86e5236/ios">Добавление веб-приложения на iPhone — Apple</a></p></footer>
+</main>
+<script type="module">
+const link=document.getElementById('shortcutDownload');
+const note=document.getElementById('shortcutPending');
+try{
+ const r=await fetch('./setup-config.json',{cache:'no-store'});
+ if(r.ok){
+  const c=await r.json(),u=typeof c.shortcutIcloudUrl==='string'?c.shortcutIcloudUrl.trim():'';
+  if(/^https:\/\/(?:www\.)?icloud\.com\/shortcuts\/[A-Za-z0-9]+$/.test(u)){
+   link.href=u;link.hidden=false;note.textContent='Установите проверенную команду по ссылке iCloud, затем впишите собственный номер SIM-карты в её словарь и подтвердите разрешения на iPhone.';
+   note.classList.remove('warn');
+  }
+ }
+}catch(_){/* Manual setup remains available. */}
+</script>
+</body></html>
