@@ -26,8 +26,25 @@ jobs:
     steps:
       - name: Checkout test branch
         uses: actions/checkout@v4
+      - name: Build new home screen icon assets from SVG
+        run: |
+          python3 -m venv .pwa-icons-venv
+          .pwa-icons-venv/bin/python -m pip install --disable-pip-version-check --quiet CairoSVG==2.8.2
+          .pwa-icons-venv/bin/python - <<'PY'
+          from pathlib import Path
+          import cairosvg
+          source=Path('ios-pwa/app-icon.svg')
+          assert source.exists()
+          for size in (180,192,512):
+              dest=Path(f'ios-pwa/app-icon-v049-{size}.png')
+              cairosvg.svg2png(url=str(source),write_to=str(dest),output_width=size,output_height=size)
+              assert dest.stat().st_size>1000
+          PY
       - name: Verify iPhone PWA files
         run: |
+          test -f ios-pwa/app-icon-v049-180.png
+          test -f ios-pwa/app-icon-v049-192.png
+          test -f ios-pwa/app-icon-v049-512.png
           test -f ios-pwa/index.html
           test -f ios-pwa/version.json
           test -f ios-pwa/sw.js
