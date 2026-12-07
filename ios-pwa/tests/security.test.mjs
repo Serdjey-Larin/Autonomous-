@@ -254,3 +254,12 @@ test('Dynamic SVG arc inline style wins over static CSS stroke-dasharray default
  assert.match(js,/segment\.style\.strokeDasharray=dash/);
  assert.doesNotMatch(js,/segment\.setAttribute\('stroke-dasharray'/);
 });
+
+test('Warm-up duration choices display only numbers, while SMS duration and ring units remain unchanged',()=>{
+ const block=index.split('id="durationChoices"')[1].split('</div>')[0];
+ const labels=[...block.matchAll(/data-duration="(\d+)">([^<]+)<\/button>/g)];
+ assert.deepEqual(labels.map(x=>[x[1],x[2]]),[['15','15'],['30','30'],['45','45'],['60','60'],['90','90'],['120','120']]);
+ assert.match(index,/id="ringTotal">из 30 мин/);
+ assert.match(app,/prepareCommand\('TIME:'\+minutes\)/);
+ assert.match(app,/readStatusClipboard\(\)\.then/);
+});

@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="./styles.css?v=046">
+<link rel="stylesheet" href="./styles.css?v=047">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -78,7 +78,7 @@
    <h2>ВРЕМЯ ПРОГРЕВА</h2>
    <div class="android-duration-options" id="durationChoices">
     <button type="button" data-duration="15">15</button>
-    <button type="button" data-duration="30">30 мин</button>
+    <button type="button" data-duration="30">30</button>
     <button type="button" data-duration="45">45</button>
     <button type="button" data-duration="60">60</button>
     <button type="button" data-duration="90">90</button>
@@ -149,7 +149,7 @@
   <div class="card settings-card"><h3>Диагностика модуля</h3><div class="button-row"><button class="pill" data-action="IMEI">IMEI</button><button class="pill" data-action="ACCLIMLIST">Список номеров</button></div><p class="hint">Административные SMS (регистрация мастера, добавление или удаление номеров) отправляются только самостоятельно из «Сообщений» с проверенного iPhone, а не через сайт.</p></div>
   <div class="card settings-card"><h3>Сохранение данных</h3><div class="button-row"><button id="exportData" class="pill">Экспорт JSON</button><button id="importData" class="pill">Восстановить</button><input id="fileImport" type="file" accept="application/json,.json" hidden></div><small>Данные останутся на устройстве; перед удалением веб-приложения сохраните копию.</small></div>
   <div class="card settings-card"><h3>Конфиденциальность</h3><p>По умолчанию номер SIM-карты задаётся только в Apple «Командах». В добровольном прямом режиме он хранится в локальном хранилище PWA. Сервер не участвует в отправке SMS, но JavaScript веб-приложения может прочитать локальный номер. Вредоносное обновление PWA всё ещё может запрашивать разрешённые действия, поэтому перед отправкой нужно проверять номер и команду на iPhone.</p><button id="clearAllData" class="text-danger">Удалить локальные настройки</button></div>
-  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.4.6<br>На основе Android-протокола GSM START</div>
+  <div class="version">LARIN COLD GSM START · iOS PWA prototype 0.4.7<br>На основе Android-протокола GSM START</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home" type="button"><span aria-hidden="true">⏻</span><small>Управление</small></button><button class="navitem" data-page="Settings" type="button"><span aria-hidden="true">⚙</span><small>Настройки</small></button></nav>
@@ -167,5 +167,5 @@
   <p class="status-entry-note">Обновление по SMS работает без интернета. При необходимости разреши вставку. Отправитель и время получения SMS не проверяются. Совпадающие показания могут приходить в новых SMS. Без отметки получения время SMS проверить нельзя.</p>
  </div>
 </div>
-<script type="module" src="./app.js?v=046"></script>
+<script type="module" src="./app.js?v=047"></script>
 </body></html>
