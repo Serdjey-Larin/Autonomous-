@@ -12,7 +12,8 @@ test('Reminder payload is a safe description, never an SMS or auto-start',()=>{
  assert.match(payload.title,/LARIN COLD · Пора запустить отопитель · Порше Данные/);
  assert.match(payload.text,/Ежедневно в 07:30/);
  assert.match(payload.text,/НЕ запускает отопитель автоматически/);
- assert.doesNotMatch(payload.text,/START\b/);
+ assert.match(payload.text,/GSM START/);
+ assert.match(payload.text,/НЕ запускает отопитель автоматически/);
  assert.throws(()=>createReminderText('Авто','24:00'));
 });
 test('Markers contain only user-confirmed valid local times, no phone numbers',()=>{

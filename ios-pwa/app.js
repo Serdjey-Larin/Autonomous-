@@ -280,7 +280,7 @@ function openHeaterReminder(){
  '<label for="heaterReminderTime">Во сколько напомнить?</label>'+
  '<input id="heaterReminderTime" type="time" required value="'+time+'" step="60">'+
  '<div class="reminder-repeat-pill">↻ Каждый день</div>'+
- '<p class="reminder-desc">Системное «Напоминание» iPhone прозвучит в указанное время, даже если GSM START закрыт. Действие START автоматически не отправляется.</p>'+
+ '<p class="reminder-desc">После создания и настройки в iOS приложение «Напоминания» уведомит о запуске даже при закрытом GSM START, если на iPhone разрешены уведомления. Отправки START не будет.</p>'+
  '<button id="nativeReminderShare" class="modalbtn strong full" type="button">Создать в «Напоминаниях» iPhone</button>'+
  '<button id="reminderCopyText" class="modalbtn full" type="button">Скопировать текст напоминания</button>'+
  '<div class="reminder-steps" id="reminderNativeSteps">'+
