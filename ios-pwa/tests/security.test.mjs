@@ -297,3 +297,54 @@ test('Home-screen logo is dot-free in new apple-touch-icon and PWA manifest',()=
  assert.match(app,/readStatusClipboard\(\)\.then/);
  assert.match(app,/window\.location\.href=goUrl/);
 });
+
+test('Android-style Settings renders core cards and keeps all previous operational IDs',()=>{
+ for(const id of ['pageSettings','settingsCarName','settingsSimNumber','settingsMyNumber','settingsEditCar','settingsChooseCar','settingsAddCar','settingsDeleteCar','settingsUsersList','settingsUsersAdd','settingsUsersRemove','settingsChangeMaster','settingsReceiveMode','settingsLastStatus','settingsLastStatusTime','readStatusClipboard','settingsNotifications','settingsBatteryInfo','settingsSound','settingsBalanceValue','settingsSetUssd','settingsQueryUssd','settingsCheckBalance','settingsDeleteUssd','settingsPrivacy','settingsAdvanced','checkUpdate','appVersion','modeDirect','modeShortcuts','directConsent','saveDirect','exportData','importData','clearAllData']){
+  assert.match(index,new RegExp('id="'+id+'"'),'Missing '+id);
+ }
+ for(const heading of ['Автомобиль и SIM-карта','Разрешённые номера','Ответы модуля и уведомления','Баланс SIM-карты','Оформление','Информация']){
+  assert.ok(index.includes(heading),'Missing section '+heading);
+ }
+ const tabs=[...index.matchAll(/class="navitem(?: active)?" data-page="([^"]+)"/g)].map(x=>x[1]);
+ assert.deepEqual(tabs,['Home','Settings']);
+});
+test('Settings car sheet and admin SMS commands are attached safely',()=>{
+ assert.match(app,/function openCarsSheet\(\)/);
+ assert.match(app,/\$\('switchCar'\)\.onclick=openCarsSheet/);
+ assert.match(app,/\$\('settingsChooseCar'\)\.onclick=openCarsSheet/);
+ assert.match(app,/function removeSettingsCar\(\)/);
+ assert.match(app,/ask\('Удалить автомобиль\?'/);
+ assert.match(app,/\$\('settingsUsersList'\)\.onclick=\(\)=>prepareCommand\('ACCLIMLIST'\)/);
+ assert.match(app,/commandAdd,commandDel,commandMaster,commandBalanceCode/);
+ assert.match(app,/function showAdminCopyModal\(/);
+ assert.match(app,/navigator\.clipboard\.writeText\(output\.value\)/);
+ assert.match(app,/Этот экран SMS не отправляет/);
+ assert.match(app,/\$\('settingsCheckBalance'\)\.onclick=\(\)=>prepareCommand\('BALANCE'\)/);
+ assert.match(app,/\$\('settingsQueryUssd'\)\.onclick=/);
+ assert.match(app,/commandBalanceCode,true,'ussd'/);
+ assert.match(app,/data\.cars=data\.cars\.filter/);
+});
+test('Settings cannot fake Android SMS permissions, balance or notification support',()=>{
+ assert.match(index,/Новые SMS не читаются PWA автоматически/);
+ assert.match(index,/Время и отправитель вставленного ответа не проверяются/);
+ assert.match(index,/Фоновые уведомления не подтверждены/);
+ assert.match(app,/\$\('settingsBalanceValue'\)\.textContent='Нет данных'/);
+ assert.match(app,/\$\('settingsMyNumber'\)\.textContent='Не сохраняется'/);
+ assert.doesNotMatch(index,/3 из 3/);
+ assert.match(app,/\$\('settingsLastStatus'\)\.textContent=status&&status\.kind==='status'/);
+ assert.match(app,/renderSettingsAndroid\(\)/);
+});
+test('Theme choices persist locally and follow iPhone appearance without disturbing SMS',()=>{
+ for(const theme of ['light','dark','system']){
+  assert.match(index,new RegExp('data-ui-choice="'+theme+'"'));
+ }
+ assert.match(app,/const UI_THEME_STORE='larin_gsm_ios_theme_v1'/);
+ assert.match(app,/function loadUiTheme\(\)/);
+ assert.match(app,/function chooseUiTheme\(choice\)/);
+ assert.match(app,/localStorage\.setItem\(UI_THEME_STORE,choice\)/);
+ assert.match(app,/window\.matchMedia\('\(prefers-color-scheme: dark\)'\)/);
+ assert.match(app,/loadDirectSettings\(\);loadUiTheme\(\)/);
+ assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.match(app,/function statusEntryUpdateClick\(\)/);
+ assert.match(index,/id="statusEntryUpdate"/);
+});
