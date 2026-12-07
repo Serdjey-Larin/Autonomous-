@@ -100,8 +100,23 @@ test('Single STATUS action locks all controls on launch but unlocks for emergenc
  const tap=app.split('function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
  assert.ok(tap.indexOf('hideStatusEntryGate()')>=0);
  assert.ok(tap.indexOf('readStatusClipboard()')>tap.indexOf('hideStatusEntryGate()'));
- assert.match(app,/showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
+ assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
  assert.match(app,/document\.addEventListener\('visibilitychange',/);
  assert.match(index,/type="button" id="statusEntryUpdate"/);
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
+});
+
+test('STATUS overlay appears only following outbound SMS request, not on normal app opening',()=>{
+ assert.match(app,/const SMS_RESPONSE_WINDOW_MS=5\*60\*1000/);
+ assert.match(app,/function markSmsResponseExpected\(car,cmd\)/);
+ assert.match(app,/if\(cmd==='CALL'\)return/);
+ assert.match(app,/markSmsResponseExpected\(c,cmd\)/);
+ assert.match(app,/function getSmsResponseExpected\(\)/);
+ assert.match(app,/const pending=getSmsResponseExpected\(\);\s*if\(!pending\)return/);
+ assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
+ assert.match(app,/if\(appBackgroundSince&&Date\.now\(\)-lastStatusGateClick>30000&&getSmsResponseExpected\(\)\)showStatusEntryGate\(\)/);
+ assert.match(app,/function statusEntryUpdateClick\(\)\{\s*const pending=getSmsResponseExpected\(\);\s*clearSmsResponseExpected\(\)/);
+ assert.match(app,/clearSmsResponseExpected\(\);\s*log\('STATUS вставлен из буфера обмена'/);
+ assert.match(index,/После отправки SMS дождись ответного сообщения GSM START/);
+ assert.match(index,/id="statusEntryUpdate"/);
 });
