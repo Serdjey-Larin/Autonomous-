@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.14';
+const APP_VERSION='0.5.15';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -351,6 +351,18 @@ function prepareCommand(cmd){
      log('Открыт телефон','Вызов '+phone+' · соединение и переключение не подтверждены',c);
      window.location.href=nativeCallUrl(phone);
     });
+    return;
+   }
+   if(action==='START'||action==='STOP'){
+    // Same one-tap native SMS flow as Home STATUS / Balance / duration.
+    // The device recipient is validated by requireCar() and nativeSmsUrl().
+    // A prepared draft is not proof of sending or heater-state change.
+    const smsUrl=nativeSmsUrl(action,selectedDirectNumber(c));
+    markSmsResponseExpected(c,action);
+    recordPreparedAction(c,action);
+    log('Управление отопителем подготовлено','Слот '+c.slot+' · '+action+' · отправка не подтверждена',c);
+    // Keep this inside the trusted tap: do not show a PWA modal or await.
+    window.location.href=smsUrl;
     return;
    }
    showSmsComposer(c,cmd);

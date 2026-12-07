@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.14
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.15
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Direct START and STOP home controls (v0.5.15)
+- Home > START and Home > STOP immediately open iPhone Messages to the locally saved selected module's validated number with SMS draft `START` / `STOP` in direct-SMS mode; no intermediate PWA composer.
+- User reviews recipient and command and taps Send manually. iOS may omit the draft body. A prepared SMS is not proof of delivery or actual heater state.
+- The existing STATUS-return/copy import and unconfirmed-pending display are preserved; users can still send STOP from the unlocked Home.
+- Optional Apple Shortcuts transport remains on its existing path, and the settings/other commands stay unchanged.
 
 ## Simplified iPhone Settings (v0.5.14)
 - Removed the entire "Ответы модуля и уведомления" Settings card, including inactive iOS notification, background and sound controls and the redundant standalone clipboard STATUS button.

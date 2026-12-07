@@ -494,3 +494,23 @@ test('iPhone Settings omits nonfunctional replies and notifications panel but ke
  assert.match(app,/readStatusClipboard\(\)\.then/);
  assert.match(app,/function acceptManualReply\(car,raw\)/);
 });
+
+test('Home START and STOP open iPhone Messages directly, without SMS preview popup',()=>{
+ const prepare=app.split('function prepareCommand(cmd){')[1].split('function rejectRepeatedStatus(')[0];
+ assert.ok(prepare);
+ assert.match(index,/data-action="START"/);
+ assert.match(index,/data-action="STOP"/);
+ assert.match(prepare,/if\(action==='START'\|\|action==='STOP'\)\{/);
+ assert.match(prepare,/nativeSmsUrl\(action,selectedDirectNumber\(c\)\)/);
+ assert.match(prepare,/markSmsResponseExpected\(c,action\)/);
+ assert.match(prepare,/recordPreparedAction\(c,action\)/);
+ assert.match(prepare,/window\.location\.href=smsUrl/);
+ const start=prepare.indexOf("if(action==='START'||action==='STOP')");
+ const fallback=prepare.indexOf('showSmsComposer(c,cmd)');
+ assert.ok(start>=0&&fallback>start,'Direct control must precede modal composer fallback');
+ const branch=prepare.slice(start,fallback);
+ assert.doesNotMatch(branch,/showSmsComposer\(|openModal\(|await /);
+ assert.match(prepare,/shortcutActionUrl\(action,c.slot,minutes,SHORTCUT_NAME\)/);
+ assert.match(app,/function markSmsResponseExpected\(car,cmd\)/);
+ assert.match(app,/function showStatusEntryGate\(\)/);
+});
