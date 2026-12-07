@@ -38,3 +38,11 @@ body.status-entry-active{overflow:hidden}
 .status-entry-update{width:100%;min-height:84px;border-radius:19px;background:linear-gradient(135deg,#19ba72,#087f64);border:1px solid #65efb9;color:white;font-size:21px;font-weight:900;box-shadow:0 12px 24px #0006;touch-action:manipulation}
 .status-entry-update:active{transform:scale(.99)}
 .status-entry-panel p.status-entry-note{font-size:11px;line-height:1.5;color:#a6c8df;margin:22px 4px 0}
+
+/* Hidden until iOS denies Clipboard.readText; no duplicate manual-status modal. */
+.status-paste-inline[hidden]{display:none}
+.status-paste-inline{margin-top:12px;padding:15px 16px}
+.status-paste-inline label{display:block;color:#f0f9ff;font-size:14px;font-weight:800;margin-bottom:5px}
+.status-paste-inline p{color:#bbd4e9;font-size:12px;line-height:1.55;margin:6px 0 11px}
+.status-paste-inline textarea{width:100%;min-height:84px;resize:vertical;border:1px solid #5997c0;background:#092d59;border-radius:12px;padding:12px;color:#eff8ff;font-size:16px;outline-offset:3px}
+.status-paste-inline textarea::placeholder{color:#90b3d2}

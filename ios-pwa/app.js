@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.4.1';
+const APP_VERSION='0.4.2';
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'shortcuts',numbers:{}};
 let directEditorOpen=false;
@@ -76,14 +76,17 @@ function hideStatusEntryGate(){
  document.body.classList.remove('status-entry-active');
  lastStatusGateClick=Date.now();
 }
-function statusEntryUpdateClick(){
+async function statusEntryUpdateClick(){
  const pending=getSmsResponseExpected();
- clearSmsResponseExpected();
- hideStatusEntryGate();
  if(pending&&data.selected!==pending.carId){data.selected=pending.carId;persist();}
+ // Ask iOS to read the clipboard directly from the genuine button press,
+ // BEFORE changing visibility/focus. Moving focus first can lose the paste gesture.
+ const handled=await readStatusClipboard();
+ hideStatusEntryGate();
  nav('Home');
- // Call directly from the trusted tap; iOS clipboard reading needs user activation.
- readStatusClipboard();
+ // No extra modal. If iOS refused programmatic clipboard access,
+ // permit a native long-press paste in a small inline field on the home screen.
+ if(!handled)showStatusPasteFallback();
 }
 function renderLinkDiagnostics(){
  const field=$('linkDiagnostic');if(!field)return;
@@ -211,6 +214,7 @@ function prepareCommand(cmd){
 function rejectRepeatedStatus(car,parsed){
  if(!statusAlreadyProcessed(car,parsed))return false;
  car.lastDuplicateAttemptAt=Date.now();
+ clearSmsResponseExpected();
  log('Повтор STATUS отклонён','Содержимое совпало с обработанным ранее ответом. Время статуса не обновлено.',car);
  renderHome();
  toast('Этот STATUS уже обработан. Дата обновления не изменилась.');
@@ -411,22 +415,64 @@ function importStatusFromLink(trigger='open'){
   toast('Не удалось прочитать STATUS из ссылки');
  }
 }
-async function readStatusClipboard(){
+
+// Inline fallback stays hidden during normal operation. It appears ONLY if iOS
+// blocked Clipboard.readText or the clipboard contained no recognized STATUS.
+// Native long-press Paste into the field works without a second submit button.
+function showStatusPasteFallback(){
+ const pane=$('statusPasteFallback');if(!pane)return;
+ pane.hidden=false;
+ const input=$('statusPasteInput');input.value='';
+ $('statusPasteHint').textContent='Нажми и удерживай поле, затем выбери «Вставить». Ответ обработается сразу, без дополнительной кнопки.';
+ input.focus({preventScroll:true});
+}
+function hideStatusPasteFallback(){
+ const pane=$('statusPasteFallback');if(!pane)return;
+ pane.hidden=true;
+ $('statusPasteInput').value='';
+}
+function onStatusPasteInput(){
+ const text=$('statusPasteInput').value;
+ if(!text.trim())return;
  const c=requireCar();if(!c)return;
- if(!navigator.clipboard||typeof navigator.clipboard.readText!=='function'){
-  toast('Буфер обмена недоступен. Проверь разрешение вставки на iPhone и повтори «Обновить статус».');
+ const parsed=parseReply(text);
+ if(parsed.kind!=='status'){
+  if(text.length>60&&/Heater\s*:/i.test(text))
+   $('statusPasteHint').textContent=parsed.reason||'Не удалось распознать STATUS. Проверь текст SMS.';
   return;
+ }
+ if(rejectRepeatedStatus(c,parsed)){
+  hideStatusPasteFallback();
+  return;
+ }
+ rememberStatusSignature(c,parsed);
+ c.lastDuplicateAttemptAt=null;
+ c.lastStatus={...parsed,at:Date.now(),source:'clipboard_manual'};
+ c.estimateUntil=parsed.on?Date.now()+parsed.leftMinutes*60000:null;
+ c.requested=null;c.requestedAt=null;
+ clearSmsResponseExpected();
+ log('STATUS вставлен через системное меню iOS','SMS введён пользователем. Отправитель не проверен.',c);
+ persist();renderHome();
+ hideStatusPasteFallback();
+ toast('STATUS обновлён. Получение SMS и отправитель приложением не проверены.');
+}
+
+async function readStatusClipboard(){
+ const c=requireCar();if(!c)return false;
+ if(!navigator.clipboard||typeof navigator.clipboard.readText!=='function'){
+  toast('iOS не поддерживает чтение буфера. Используй поле вставки ниже.');
+  return false;
  }
  try{
   // Must run in a direct user tap for iOS Safari clipboard permission.
   const text=await navigator.clipboard.readText();
-  if(!text.trim()){toast('Буфер обмена пустой. Скопируй ответ STATUS из SMS.');return;}
+  if(!text.trim()){toast('Буфер обмена пустой. Скопируй ответ STATUS из SMS.');return false;}
   const parsed=parseReply(text);
   if(parsed.kind!=='status'){
    toast(parsed.kind==='invalid'?(parsed.reason||'Неверный STATUS'):'В буфере нет ответа STATUS от GSM START.');
-   return;
+   return false;
   }
-  if(rejectRepeatedStatus(c,parsed))return;
+  if(rejectRepeatedStatus(c,parsed))return true;
   rememberStatusSignature(c,parsed);
   c.lastDuplicateAttemptAt=null;
   c.lastStatus={...parsed,at:Date.now(),source:'clipboard_manual'};
@@ -435,9 +481,12 @@ async function readStatusClipboard(){
   clearSmsResponseExpected();
   log('STATUS вставлен из буфера обмена','Введён пользователем. Отправитель не проверен.',c);
   persist();renderHome();
+  hideStatusPasteFallback();
   toast('STATUS обновлён из SMS. Номер отправителя не проверен.');
+  return true;
  }catch(_){
-  toast('iOS не разрешила вставку. Скопируй ответ SMS и повтори «Обновить статус».');
+  toast('iOS не разрешила автоматическую вставку. Используй поле ниже.');
+  return false;
  }
 }
 async function exportData(){const output=JSON.stringify(data,null,2);const blob=new Blob([output],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LARIN-GSM-START-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Сохрани резервную копию в «Файлы»');}
@@ -473,7 +522,7 @@ function registerEvents(){
   if(!saveDirectSettings()){directSettings=old;return;}
   directEditorOpen=false;renderSettings();renderHome();toast('Номер прямого SMS удалён.');
  };
- document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=readStatusClipboard;$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
+ document.querySelectorAll('.navitem').forEach(x=>x.onclick=()=>nav(x.dataset.page));$('menuSettings').onclick=()=>nav('Settings');$('switchCar').onclick=()=>nav('Cars');$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('readStatusClipboard').onclick=()=>readStatusClipboard().then(handled=>{if(!handled)showStatusPasteFallback()});$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'shortcuts',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){appBackgroundSince=Date.now();return;}
    updateCountdown();importStatusFromLink('foreground');

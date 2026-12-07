@@ -99,7 +99,7 @@ test('Single STATUS action locks all controls on launch but unlocks for emergenc
  assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
  const tap=app.split('function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
  assert.ok(tap.indexOf('hideStatusEntryGate()')>=0);
- assert.ok(tap.indexOf('readStatusClipboard()')>tap.indexOf('hideStatusEntryGate()'));
+ assert.ok(tap.indexOf('readStatusClipboard()')<tap.indexOf('hideStatusEntryGate()'));
  assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
  assert.match(app,/document\.addEventListener\('visibilitychange',/);
  assert.match(index,/type="button" id="statusEntryUpdate"/);
@@ -124,7 +124,7 @@ test('STATUS overlay appears only following outbound SMS request, not on normal 
 test('Repeated STATUS never resets received-at date or heater estimate; stale state is explicit',()=>{
  assert.match(app,/import \{statusAlreadyProcessed,rememberStatusSignature,statusIsRecent\} from '\.\/status-freshness\.mjs'/);
  assert.match(app,/const fresh=statusIsRecent\(c\?\.lastStatus\)/);
- assert.match(app,/if\(rejectRepeatedStatus\(c,parsed\)\)return/);
+ assert.match(app,/if\(rejectRepeatedStatus\(c,parsed\)\)return true/);
  assert.match(app,/if\(rejectRepeatedStatus\(car,parsed\)\)/);
  assert.match(app,/rememberStatusSignature\(c,parsed\)/);
  assert.match(app,/rememberStatusSignature\(car,parsed\)/);
@@ -146,4 +146,22 @@ test('Manual STATUS form is removed while single-tap clipboard import and errors
  assert.match(app,/iOS не разрешила вставку/);
  assert.match(app,/Буфер обмена недоступен/);
  assert.match(app,/source:'clipboard_manual'/);
+});
+
+test('Single green STATUS button reads clipboard before closing entry screen; inline fallback has no submit modal',()=>{
+ const tap=app.split('async function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
+ assert.ok(tap.indexOf('const handled=await readStatusClipboard()')>=0);
+ assert.ok(tap.indexOf('const handled=await readStatusClipboard()')<tap.indexOf('hideStatusEntryGate()'));
+ assert.match(app,/if\(!handled\)showStatusPasteFallback\(\)/);
+ assert.match(app,/function showStatusPasteFallback\(\)/);
+ assert.match(app,/function onStatusPasteInput\(\)/);
+ assert.match(app,/\$\('statusPasteInput'\)\.addEventListener\('input',onStatusPasteInput\)/);
+ assert.match(index,/id="statusPasteFallback"/);
+ assert.match(index,/id="statusPasteInput"/);
+ assert.match(index,/id="statusPasteHint"/);
+ assert.doesNotMatch(index,/id="checkReply"|id="showPaste"/);
+ assert.doesNotMatch(app,/function pasteStatus\(/);
+ assert.match(app,/navigator\.clipboard\.readText\(\)/);
+ assert.match(app,/return false;/);
+ assert.match(app,/return true;/);
 });
