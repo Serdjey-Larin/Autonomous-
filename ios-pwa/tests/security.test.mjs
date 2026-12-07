@@ -396,3 +396,11 @@ test('Opening native Shortcuts never claims scheduled notification or starts hea
  assert.match(app,/label\.textContent=marker\?'Ежедневно: '/);
  assert.match(setup,/отдельно отключи автоматизацию/);
 });
+
+
+test('Startup reminders are absent from the PWA interface and runtime',()=>{
+ assert.doesNotMatch(index,/androidReminder|Напомнить о запуске/);
+ assert.doesNotMatch(app,/openHeaterReminder|renderReminderHomeLabel|readReminderMarkers|reminder\.mjs/);
+ const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+ assert.doesNotMatch(sw,/reminder\.mjs/);
+});

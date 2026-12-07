@@ -105,7 +105,7 @@ body:has(#pageHome.active) .container{padding:0 14px calc(124px + env(safe-area-
 #pageHome .android-duration-options button.active{background:#0b57c4;color:#fff;border-color:#9cc7f2;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #c0dcf8;transform:skewX(-5deg)}
 #pageHome .android-duration-hint{margin:10px 2px 0;color:#4e6a8e;font-size:12px;font-weight:500;line-height:1.4}
 #pageHome .legacy-duration-controls[hidden]{display:none}
-#pageHome .android-quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+#pageHome .android-quick-links{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:14px 0}
 #pageHome .android-quick-links button{min-height:66px;display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;border:2px solid #cfe7fb;color:#08306e;border-radius:23px;font-family:Exo2,sans-serif;font-weight:800;font-size:clamp(12px,3.7vw,16px);padding:8px}
 #pageHome .android-quick-links span{color:#0b57c4;font-size:21px}
 #pageHome .android-home-note{margin:15px 3px 8px;text-align:center;color:#4e6a8e;font-size:12px;line-height:1.5}
@@ -326,76 +326,3 @@ body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog h2,body[data-ui-mode
 body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog p{color:#a8c4de}
 body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog input,body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog select,body[data-ui-mode="dark"]:has(#pageSettings.active) .dialog textarea{background:#123862;color:#e4f2ff;border-color:#285986}
 
-/* iPhone native recurring reminder setup, v0.5.1. Safe offline UI;
-   sharing proposes a Reminders entry, only the user can schedule it. */
-#pageHome .android-reminder-label{flex:1;min-width:0;text-align:center;line-height:1.28}
-.overlay:has(.reminder-editor) .dialog{background:#fff;color:#08366f;border:2px solid #cfe7fa;box-shadow:0 -16px 40px #031c3e30;max-height:88dvh}
-.overlay:has(.reminder-editor) .dialog h2{color:#08366f;font:italic 900 24px/1.2 Exo2,sans-serif;margin:8px 0}
-.overlay:has(.reminder-editor) .dialog .dialog-close{background:#e8f4ff;color:#0b57c4}
-.overlay:has(.reminder-editor) .dialog p,.overlay:has(.reminder-editor) .dialog label{color:#55718f;font:500 13px/1.45 Exo2,sans-serif}
-.overlay:has(.reminder-editor) .dialog label{display:block;color:#08366f;font-weight:800;font-size:15px;margin-top:18px}
-.overlay:has(.reminder-editor) .dialog input[type="time"]{display:block;width:100%;margin:7px 0 11px;background:#f3f9ff;color:#08366f;border:2px solid #cfe7fa;border-radius:15px;padding:13px;font:800 21px Exo2,sans-serif;min-height:55px}
-.reminder-editor{font-family:Exo2,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.reminder-head-icon{margin:0 auto 5px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#e8f4ff;color:#0b57c4;font-size:31px}
-.reminder-editor h2{text-align:center}
-.reminder-editor .reminder-car-name{text-align:center;font-size:15px;color:#0b57c4!important;font-weight:700!important;margin:6px 0 15px}
-.reminder-repeat-pill{background:#edf7ff;color:#0b57c4;font-size:14px;font-weight:800;border:2px solid #d5e9f9;border-radius:50px;padding:8px 15px;width:max-content;max-width:100%}
-.reminder-editor .reminder-desc{background:#edf9ee;border:1px solid #c5e8ce;color:#16673b!important;padding:12px;border-radius:15px;margin-top:14px!important}
-.reminder-editor .modalbtn.strong{background:#0b57c4!important;border:0;color:#fff;font-size:15px;font-weight:800;min-height:50px;margin-top:13px}
-.reminder-editor .modalbtn:not(.strong){background:#e7f2ff;color:#0b57c4;font-size:14px;min-height:45px}
-.reminder-editor .reminder-steps{margin:17px 0 10px;padding:14px;background:#f3f9ff;border:1px solid #d5e7f8;border-radius:17px;color:#08366f}
-.reminder-editor .reminder-steps>strong{font-size:14px;font-weight:900}
-.reminder-editor .reminder-steps p{margin:8px 0!important;line-height:1.4}
-.reminder-editor .reminder-confirm{background:#1fa54a!important;color:white!important;margin-top:12px}
-.reminder-editor #reminderDisable{display:block;width:100%;padding:12px;color:#bd3544;background:transparent;font-size:14px}
-.reminder-editor .reminder-privacy{font-size:11px!important;color:#6b8198!important;text-align:center;margin:15px 0 0!important}
-body[data-ui-mode="dark"] .overlay:has(.reminder-editor) .dialog{background:#0c2b50;border-color:#285986;color:#e4f2ff}
-body[data-ui-mode="dark"] .overlay:has(.reminder-editor) .dialog h2,body[data-ui-mode="dark"] .overlay:has(.reminder-editor) .dialog label{color:#e4f2ff}
-body[data-ui-mode="dark"] .overlay:has(.reminder-editor) .dialog input[type="time"]{background:#103c65;color:#e4f2ff;border-color:#285986}
-body[data-ui-mode="dark"] .reminder-editor .reminder-steps{background:#103c65;color:#e4f2ff;border-color:#285986}
-body[data-ui-mode="dark"] .reminder-editor .reminder-steps p{color:#bfd4e7}
-@media(max-width:350px){.overlay:has(.reminder-editor) .dialog{padding-left:12px;padding-right:12px}.reminder-editor .reminder-steps{padding:10px}}
-
-/* v0.5.2: remove misleading "share creates a reminder" path.
-   Native setup must be checked, not assumed from local storage. */
-.reminder-editor #reminderTitlePreview{
- display:block;width:100%;margin:7px 0 9px;padding:12px;
- border:2px solid #cfe7fa;border-radius:12px;
- font:600 14px/1.35 Exo2,sans-serif;background:#f3f9ff;color:#08366f;
- resize:none;min-height:60px;
-}
-.reminder-editor .reminder-old-warning{background:#fff5da!important;color:#80571c!important;border:1px solid #e8d2a7;border-radius:14px;padding:11px 12px}
-.reminder-editor .reminder-confirm-check{
- display:flex!important;align-items:flex-start;gap:12px;
- background:#f3f9ff;border:1px solid #d5e7f8;border-radius:12px;
- padding:11px;margin:10px 0 0!important;line-height:1.35!important;
- color:#08366f!important;font-size:13px!important;font-weight:600!important
-}
-.reminder-editor .reminder-confirm-check input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;accent-color:#0b57c4;margin:0}
-.reminder-editor #reminderConfirmed:disabled{opacity:.42;filter:grayscale(.4);cursor:not-allowed}
-.reminder-editor #reminderNativeTime{color:#0b57c4;font-weight:900;font-size:15px}
-body[data-ui-mode="dark"] .reminder-editor #reminderTitlePreview{background:#103c65;color:#e4f2ff;border-color:#285986}
-body[data-ui-mode="dark"] .reminder-editor .reminder-confirm-check{background:#103c65;color:#e4f2ff!important;border-color:#285986}
-
-/* Native Clock daily alarm shortcut handoff: no browser background tasks. */
-.shortcut-alarm-editor .reminder-head-icon{background:#e8f4ff;color:#0b57c4}
-.shortcut-alarm-editor #nativeReminderShortcut{background:#0b57c4!important;color:#fff;min-height:54px}
-.shortcut-alarm-editor #reminderOpenShortcut{background:#dfefff;color:#0b57c4;min-height:44px}
-.shortcut-alarm-editor .reminder-steps b{color:#0b57c4}
-.shortcut-alarm-editor .reminder-steps p:last-child{padding:10px 11px;background:#fff5da;border-radius:12px;color:#7a5418;border:1px solid #e8d2a7}
-.shortcut-alarm-editor .reminder-privacy{font-size:11px;color:#6b8198}
-.shortcut-alarm-editor .reminder-confirm-check{margin-top:17px!important}
-body[data-ui-mode="dark"] .shortcut-alarm-editor .reminder-steps b{color:#9bcfff}
-body[data-ui-mode="dark"] .shortcut-alarm-editor .reminder-steps p:last-child{background:#483b23;color:#f5d699;border-color:#86704e}
-
-/* Native notification automations, not Clock alarms, v0.5.4. */
-.shortcut-notification-editor .reminder-head-icon{background:#e8f4ff;color:#0b57c4}
-.shortcut-notification-editor #nativeReminderShortcut{background:#0b57c4!important;color:#fff;min-height:54px}
-.shortcut-notification-editor #reminderCopyText{background:#dfefff;color:#0b57c4;min-height:44px}
-.shortcut-notification-editor .reminder-steps b{color:#0b57c4}
-.shortcut-notification-editor #reminderNativeTime{color:#0b57c4;font-size:15px;font-weight:900}
-.shortcut-notification-editor .reminder-steps p:last-child{padding:10px 11px;background:#fff5da;border-radius:12px;color:#7a5418;border:1px solid #e8d2a7}
-.shortcut-notification-editor .reminder-privacy{font-size:11px;color:#6b8198}
-.shortcut-notification-editor .reminder-confirm-check{margin-top:17px!important}
-body[data-ui-mode="dark"] .shortcut-notification-editor .reminder-steps b{color:#9bcfff}
-body[data-ui-mode="dark"] .shortcut-notification-editor .reminder-steps p:last-child{background:#483b23;color:#f5d699;border-color:#86704e}
