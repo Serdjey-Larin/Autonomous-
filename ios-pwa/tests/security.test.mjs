@@ -114,7 +114,7 @@ test('STATUS overlay appears only following outbound SMS request, not on normal 
  assert.match(app,/function getSmsResponseExpected\(\)/);
  assert.match(app,/const pending=getSmsResponseExpected\(\);\s*if\(!pending\)return/);
  assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
- assert.match(app,/if\(appBackgroundSince&&Date\.now\(\)-lastStatusGateClick>30000&&getSmsResponseExpected\(\)\)showStatusEntryGate\(\)/);
+ assert.match(app,/if\(appBackgroundSince&&getSmsResponseExpected\(\)\)showStatusEntryGate\(\)/);
  assert.match(app,/function statusEntryUpdateClick\(\)\{\s*\/\/ Restore the flow proven on the iPhone in v0\.3\.9/);
  assert.match(app,/clearSmsResponseExpected\(\);\s*log\('STATUS вставлен из буфера обмена'/);
  assert.match(index,/После отправки SMS дождись ответного сообщения GSM START/);
@@ -174,4 +174,10 @@ test('0.4.4 migration removes stale duplicate-warning state without deleting act
  assert.match(app,/const pending=getSmsResponseExpected\(\);\s*clearSmsResponseExpected\(\);\s*hideStatusEntryGate\(\)/);
  assert.doesNotMatch(app,/const handled=await readStatusClipboard\(\)/);
  assert.match(index,/id="statusEntryUpdate"/);
+});
+
+test('Repeated STATUS requests are never blocked by the old 30-second gate',()=>{
+ assert.doesNotMatch(app,/lastStatusGateClick/);
+ assert.match(app,/if\(appBackgroundSince&&getSmsResponseExpected\(\)\)showStatusEntryGate\(\)/);
+ assert.match(app,/clearSmsResponseExpected\(\);\s*hideStatusEntryGate\(\)/);
 });
