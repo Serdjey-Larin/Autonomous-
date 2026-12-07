@@ -377,9 +377,9 @@ function removeSettingsCar(){
   persist();renderHome();renderSettings();
  });
 }
-function showAdminCopyModal(title,instruction,factory,needsPhone=true){
+function showAdminCopyModal(title,instruction,factory,needsPhone=true,inputKind='phone'){
  openModal('<h2>'+esc(title)+'</h2><p>'+esc(instruction)+'</p>'+
-  (needsPhone?'<label for="adminTargetPhone">Номер телефона</label><input id="adminTargetPhone" type="tel" autocomplete="off" placeholder="+79991234567">':'')+
+  (needsPhone?'<label for="adminTargetPhone">'+(inputKind==='ussd'?'USSD-код':'Номер телефона')+'</label><input id="adminTargetPhone" type="tel" autocomplete="off" placeholder="'+(inputKind==='ussd'?'*100#':'+79991234567')+'">':'')+
   '<label for="adminSmsText">Текст команды</label><textarea id="adminSmsText" rows="2" readonly spellcheck="false"></textarea>'+
   '<div class="dialog-actions"><button type="button" class="modalbtn" id="adminBuildSms">'+(needsPhone?'Сформировать команду':'Показать команду')+'</button><button type="button" class="modalbtn strong" id="adminCopySms">Скопировать SMS</button></div>'+
   '<p class="hint">Вставь команду в штатные «Сообщения», проверь номер SIM GSM START и подтверди отправку вручную. Этот экран SMS не отправляет.</p>');
@@ -679,7 +679,7 @@ function registerEvents(){
  $('settingsNotifications').onclick=()=>showSettingsInfo('Уведомления','iOS не разрешает установленной веб-версии автоматически читать SMS. Системные уведомления о сообщениях отображаются приложением «Сообщения». Автоматические уведомления от GSM START здесь не подтверждены.');
  $('settingsBatteryInfo').onclick=()=>showSettingsInfo('Работа в фоне','iOS самостоятельно ограничивает выполнение веб-приложения. Нельзя включить режим «Без ограничений» как на Android. SMS и звонки продолжают поступать через сотовую сеть.');
  $('settingsSound').onclick=()=>showSettingsInfo('Звук и точное время','В iPhone-версии пока нет собственного фонового звука уведомлений и достоверного времени получения SMS. На экране указывается время ввода STATUS в приложение.');
- $('settingsSetUssd').onclick=()=>showAdminCopyModal('Установить USSD-код','Сформируем BALCODE для SIM GSM START. Сначала проверь USSD-код своего оператора.',commandBalanceCode,true);
+ $('settingsSetUssd').onclick=()=>showAdminCopyModal('Установить USSD-код','Сформируем BALCODE для SIM GSM START. Сначала проверь USSD-код своего оператора.',commandBalanceCode,true,'ussd');
  $('settingsQueryUssd').onclick=()=>showAdminCopyModal('Узнать код модуля','BALCODE? запрашивает сохранённый USSD-код. Поддержка зависит от прошивки.',()=> 'BALCODE?',false);
  $('settingsCheckBalance').onclick=()=>prepareCommand('BALANCE');
  $('settingsDeleteUssd').onclick=()=>showAdminCopyModal('Удалить USSD-код','Эта команда удаляет код USSD из модуля. Отправляй только при необходимости.',()=> 'BALCODE:OFF',false);
@@ -699,6 +699,11 @@ function registerEvents(){
    appBackgroundSince=0;
  });
 }
-async function boot(){await loadData();loadDirectSettings();loadUiTheme();await persist();registerEvents();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>importStatusFromLink('pageshow'));window.addEventListener('focus',()=>importStatusFromLink('focus'));renderHome();renderCars();renderSettings();renderHistory();if(getSmsResponseExpected())showStatusEntryGate();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
+async function boot(){await loadData();loadDirectSettings();loadUiTheme();
+ if(window.matchMedia){
+  const media=window.matchMedia('(prefers-color-scheme: dark)');
+  if(media.addEventListener)media.addEventListener('change',()=>{if(uiThemeChoice==='system')applyUiTheme();});
+ }
+ await persist();registerEvents();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>importStatusFromLink('pageshow'));window.addEventListener('focus',()=>importStatusFromLink('focus'));renderHome();renderCars();renderSettings();renderHistory();if(getSmsResponseExpected())showStatusEntryGate();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
  if(!data.cars.length){setTimeout(()=>toast('Для начала добавь свой GSM-модуль в разделе «Авто»'),800);}}
 boot();
