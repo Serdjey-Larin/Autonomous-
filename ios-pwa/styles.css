@@ -27,3 +27,18 @@
 .status-actions{display:flex;flex-direction:column;gap:7px;flex-shrink:0;max-width:45%}
 .status-actions .tiny-button{white-space:normal;line-height:1.2;padding:10px 8px;min-height:39px}
 .status-actions .status-read{background:#08775f;color:#eafff8;border-color:#32ae8b}
+
+/* Standalone STATUS entry screen: one interactive action; underlying controls remain inert. */
+body.status-entry-active{overflow:hidden}
+.status-entry-gate[hidden]{display:none!important}
+.status-entry-gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:calc(22px + env(safe-area-inset-top)) 19px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 25%,#144779 0%,#092752 55%,#05172e 100%);color:#eaf5ff}
+.status-entry-panel{width:100%;max-width:420px;display:flex;align-items:center;flex-direction:column;text-align:center;padding:35px 20px 29px;border:1px solid #3379a3;border-radius:26px;background:linear-gradient(155deg,#14406d,#0b274e);box-shadow:0 16px 55px #0006}
+.status-entry-brand{display:flex;align-items:center;gap:12px;font-style:italic;font-size:23px;font-weight:900;letter-spacing:-.7px}
+.status-entry-brand img{object-fit:contain;background:#e8f6ff;border-radius:12px}
+.status-entry-brand b{color:#65dfb2}
+.status-entry-eyebrow{margin-top:22px;font-size:12px;letter-spacing:1.9px;color:#90caf3;font-weight:800}
+.status-entry-panel h1{font-size:26px;line-height:1.2;margin:16px 0 8px}
+.status-entry-panel>p{font-size:14px;line-height:1.55;color:#c1d9ed;margin:8px 0 17px}
+.status-entry-update{width:100%;min-height:84px;border-radius:19px;background:linear-gradient(135deg,#19ba72,#087f64);border:1px solid #65efb9;color:white;font-size:21px;font-weight:900;box-shadow:0 12px 24px #0006;touch-action:manipulation}
+.status-entry-update:active{transform:scale(.99)}
+.status-entry-panel p.status-entry-note{font-size:11px;line-height:1.5;color:#a6c8df;margin:22px 4px 0}

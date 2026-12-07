@@ -80,3 +80,24 @@ test('Shortcut launch diagnostics distinguish stripped link payload from parsed 
  assert.doesNotMatch(app,/localStorage\.setItem\(LINK_DIAG_STORE,[^)]*body/);
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
 });
+
+test('Single STATUS action locks all controls on launch but unlocks for emergency STOP after tap',()=>{
+ assert.match(index,/id="statusEntryGate"/);
+ assert.match(index,/aria-modal="true"/);
+ assert.match(index,/id="statusEntryUpdate"/);
+ const screen=index.split('id="statusEntryGate"')[1].split('</div>\n<script type="module"')[0];
+ assert.equal((screen.match(/<button\b/g)||[]).length,1);
+ assert.match(screen,/Обновить статус/);
+ assert.doesNotMatch(screen,/data-action="(?:START|STOP)"/);
+ assert.match(app,/function showStatusEntryGate\(\)/);
+ assert.match(app,/\$\('app'\)\.inert=true/);
+ assert.match(app,/\$\('app'\)\.inert=false/);
+ assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
+ const tap=app.split('function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
+ assert.ok(tap.indexOf('hideStatusEntryGate()')>=0);
+ assert.ok(tap.indexOf('readStatusClipboard()')>tap.indexOf('hideStatusEntryGate()'));
+ assert.match(app,/showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
+ assert.match(app,/document\.addEventListener\('visibilitychange',/);
+ assert.match(index,/type="button" id="statusEntryUpdate"/);
+ assert.match(app,/navigator\.clipboard\.readText\(\)/);
+});
