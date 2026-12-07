@@ -355,3 +355,24 @@ body[data-ui-mode="dark"] .overlay:has(.reminder-editor) .dialog input[type="tim
 body[data-ui-mode="dark"] .reminder-editor .reminder-steps{background:#103c65;color:#e4f2ff;border-color:#285986}
 body[data-ui-mode="dark"] .reminder-editor .reminder-steps p{color:#bfd4e7}
 @media(max-width:350px){.overlay:has(.reminder-editor) .dialog{padding-left:12px;padding-right:12px}.reminder-editor .reminder-steps{padding:10px}}
+
+/* v0.5.2: remove misleading "share creates a reminder" path.
+   Native setup must be checked, not assumed from local storage. */
+.reminder-editor #reminderTitlePreview{
+ display:block;width:100%;margin:7px 0 9px;padding:12px;
+ border:2px solid #cfe7fa;border-radius:12px;
+ font:600 14px/1.35 Exo2,sans-serif;background:#f3f9ff;color:#08366f;
+ resize:none;min-height:60px;
+}
+.reminder-editor .reminder-old-warning{background:#fff5da!important;color:#80571c!important;border:1px solid #e8d2a7;border-radius:14px;padding:11px 12px}
+.reminder-editor .reminder-confirm-check{
+ display:flex!important;align-items:flex-start;gap:12px;
+ background:#f3f9ff;border:1px solid #d5e7f8;border-radius:12px;
+ padding:11px;margin:10px 0 0!important;line-height:1.35!important;
+ color:#08366f!important;font-size:13px!important;font-weight:600!important
+}
+.reminder-editor .reminder-confirm-check input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;accent-color:#0b57c4;margin:0}
+.reminder-editor #reminderConfirmed:disabled{opacity:.42;filter:grayscale(.4);cursor:not-allowed}
+.reminder-editor #reminderNativeTime{color:#0b57c4;font-weight:900;font-size:15px}
+body[data-ui-mode="dark"] .reminder-editor #reminderTitlePreview{background:#103c65;color:#e4f2ff;border-color:#285986}
+body[data-ui-mode="dark"] .reminder-editor .reminder-confirm-check{background:#103c65;color:#e4f2ff!important;border-color:#285986}
