@@ -1,10 +1,10 @@
-import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,nativeSmsUrl,nativeAdminSmsUrl,nativeSmsRecipientUrl,nativeCallUrl,commandAdd,commandDel,commandMaster,commandBalanceCode,isAllowedSms} from './protocol.mjs';
+import {actionToken,shortcutActionUrl,MAX_LOCAL_SLOT,parseReply,normalizePhone,validPhone,carForStatusSender,nativeSmsUrl,nativeAdminSmsUrl,nativeSmsRecipientUrl,nativeCallUrl,commandAdd,commandDel,commandMaster,commandBalanceCode,isAllowedSms} from './protocol.mjs';
 import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './status-freshness.mjs';
 
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.24';
+const APP_VERSION='0.5.25';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -780,7 +780,7 @@ async function installUpdate(){
 // via webapp:// but omit the fragment. Diagnostics never store an SMS body.
 function importStatusFromLink(trigger='open'){
  const hash=location.hash;
- if(!hash.startsWith('#gsm-slot=')){
+ if(!hash.startsWith('#gsm-slot=')&&!hash.startsWith('#gsm-from=')){
   if(trigger!=='hashchange'&&Date.now()-lastLinkSeenAt>2500){
    recordLinkDiagnostic('opened','Параметры STATUS в адресе отсутствуют');
   }
@@ -797,16 +797,24 @@ function importStatusFromLink(trigger='open'){
  try{
   const args=new URLSearchParams(hash.slice(1));
   const rawSlot=args.get('gsm-slot');
+  const from=args.get('gsm-from');
   const body=args.get('gsm-status');
-  const slot=Number(rawSlot);
-  if(!/^(?:[1-9]|[1-4]\d|50)$/.test(rawSlot||'')||!body||body.length>1500){
-   recordLinkDiagnostic('result','Отклонено: неверный слот или нет текста');
+  const senderMode=from!==null;
+  // New shared Shortcut supplies sender. Older local automations may supply slot.
+  if((senderMode&&rawSlot!==null)||(!senderMode&&rawSlot===null)||
+     !body||body.length>1500||
+     (!senderMode&&!/^(?:[1-9]|[1-4]\d|50)$/.test(rawSlot||''))){
+   recordLinkDiagnostic('result','Отклонено: неверные параметры STATUS');
    toast('Некорректный ответ из автоматизации');return;
   }
-  const car=data.cars.find(c=>c.slot===slot);
+  const slot=Number(rawSlot);
+  const car=senderMode
+   ?carForStatusSender(from,data.cars,directSettings.numbers)
+   :data.cars.find(c=>c.slot===slot);
   if(!car){
-   recordLinkDiagnostic('result','Отклонено: нет автомобиля для слота '+slot);
-   toast('Нет автомобиля для слота №'+slot);return;
+   recordLinkDiagnostic('result',senderMode?'Отправитель SMS не соответствует сохранённым SIM':'Нет автомобиля для слота '+slot);
+   toast(senderMode?'Номер отправителя не найден в автомобилях. Проверь номер SIM.':'Нет автомобиля для слота №'+slot);
+   return;
   }
   const parsed=parseReply(body);
   if(parsed.kind!=='status'){
@@ -823,7 +831,7 @@ function importStatusFromLink(trigger='open'){
   clearSmsResponseExpected();
   persist();
   if(data.selected===car.id)renderHome();
-  recordLinkDiagnostic('result','Успешно: STATUS для слота '+slot);
+  recordLinkDiagnostic('result','Успешно: STATUS для автомобиля '+car.name);
   toast('Получен STATUS для '+car.name+' (источник не проверен).');
  }catch(_){
   recordLinkDiagnostic('result','Ошибка разбора параметров ссылки');
