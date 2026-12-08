@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.28';
+const APP_VERSION='0.5.29';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -31,6 +31,92 @@ function chooseUiTheme(choice){
  uiThemeChoice=choice;
  try{localStorage.setItem(UI_THEME_STORE,choice)}catch(_){toast('Не удалось сохранить тему на iPhone.');}
  applyUiTheme();
+}
+const RELAY_SETTINGS_KEY='larin_gsm_relay_pilot_v1';
+const RELAY_LAST_ID_KEY='larin_gsm_relay_pilot_last_id_v1';
+let relayPilot={enabled:false,url:'',readKey:'',carId:''};
+let relayBusy=false;
+function validRelayUrl(text){
+ try{
+  const u=new URL(String(text||''));
+  return u.protocol==='https:'&&/^[a-z0-9-]+\.netlify\.app$/i.test(u.hostname)&&
+    u.pathname==='/api/status'&&!u.search&&!u.hash?u.href:null;
+ }catch(_){return null}
+}
+function loadRelayPilot(){
+ try{
+  const v=JSON.parse(localStorage.getItem(RELAY_SETTINGS_KEY)||'null');
+  if(v&&v.enabled===true&&validRelayUrl(v.url)&&/^[A-Za-z0-9._~+\/-]{32,160}$/.test(v.readKey||'')&&
+     data.cars.some(c=>c.id===v.carId))relayPilot={enabled:true,url:v.url,readKey:v.readKey,carId:v.carId};
+ }catch(_){}
+}
+function relayIndicator(msg){
+ const el=$('relayPilotStatus');
+ if(el)el.textContent=msg;
+}
+function renderRelayPilotSettings(){
+ const url=$('relayPilotUrl'),key=$('relayPilotReadKey'),notice=$('relayPilotStatus');
+ if(!url||!key||!notice)return;
+ url.value=relayPilot.url||'';
+ key.value=relayPilot.readKey||'';
+ relayIndicator(relayPilot.enabled?'Включён для текущего тестового автомобиля. Следующая проверка — после STATUS.':'Отключено. Настройки не используются.');
+}
+function saveRelayPilot(){
+ const car=activeCar();if(!car){relayIndicator('Сначала выбери автомобиль.');return;}
+ const url=validRelayUrl($('relayPilotUrl').value);
+ const key=$('relayPilotReadKey').value.trim();
+ if(!url||!(/^[A-Za-z0-9._~+\/-]{32,160}$/.test(key))){
+  relayIndicator('Укажи HTTPS-адрес /api/status на Netlify и ключ чтения не короче 32 символов.');
+  return;
+ }
+ relayPilot={enabled:true,url,readKey:key,carId:car.id};
+ try{localStorage.setItem(RELAY_SETTINGS_KEY,JSON.stringify(relayPilot))}catch(_){relayIndicator('Не удалось сохранить тестовые настройки');return;}
+ relayIndicator('Сохранено. Отправь STATUS из приложения, затем дождись ответного SMS.');
+}
+function disableRelayPilot(){
+ relayPilot={enabled:false,url:'',readKey:'',carId:''};
+ try{localStorage.removeItem(RELAY_SETTINGS_KEY);localStorage.removeItem(RELAY_LAST_ID_KEY)}catch(_){}
+ $('relayPilotUrl').value='';$('relayPilotReadKey').value='';
+ relayIndicator('Серверный тест отключён. Обычные SMS продолжают работать.');
+}
+async function pollRelayPilot(){
+ if(!relayPilot.enabled||relayBusy||document.hidden)return;
+ const pending=getSmsResponseExpected();
+ if(!pending||pending.carId!==relayPilot.carId)return;
+ const car=data.cars.find(c=>c.id===pending.carId&&c.slot===pending.slot);
+ if(!car)return;
+ relayBusy=true;
+ try{
+  const res=await fetch(relayPilot.url,{method:'GET',headers:{Authorization:'Bearer '+relayPilot.readKey},cache:'no-store',mode:'cors'});
+  if(res.status===204)return;
+  if(!res.ok){relayIndicator('Сервер не ответил: HTTP '+res.status);return;}
+  const item=await res.json();
+  if(!item||typeof item.id!=='string'||!/^[0-9a-f-]{36}$/i.test(item.id)||
+     typeof item.on!=='boolean'||!Number.isInteger(item.leftMinutes)||item.leftMinutes<0||item.leftMinutes>120||
+     !Number.isFinite(item.battery)||item.battery<5||item.battery>30||
+     !Number.isInteger(item.timeMinutes)||item.timeMinutes<15||item.timeMinutes>120||
+     !Number.isFinite(item.receivedAt)){relayIndicator('Сервер вернул неверный формат STATUS.');return;}
+  const lastId=localStorage.getItem(RELAY_LAST_ID_KEY);
+  if(lastId===item.id)return;
+  const now=Date.now();
+  // Only process a new server receipt corresponding to a local outgoing SMS request.
+  if(item.receivedAt<pending.at-5000||item.receivedAt>now+30000||now-item.receivedAt>5*60*1000)return;
+  const parsed={kind:'status',on:item.on,leftMinutes:item.leftMinutes,timeMinutes:item.timeMinutes,battery:item.battery,receiptId:item.id};
+  if(rejectRepeatedStatus(car,parsed))return;
+  rememberStatusSignature(car,parsed);
+  car.lastDuplicateAttemptAt=null;
+  car.lastStatus={...parsed,at:now,source:'server_relay_unverified'};
+  car.estimateUntil=parsed.on?now+parsed.leftMinutes*60000:null;
+  car.requested=null;car.requestedAt=null;
+  clearSmsResponseExpected();
+  try{localStorage.setItem(RELAY_LAST_ID_KEY,item.id)}catch(_){}
+  log('STATUS получен через тестовый сервер','Текст SMS на сервере не хранится; отправка SMS и источник не подтверждены криптографически.',car);
+  persist();
+  if(data.selected===car.id)renderHome();
+  relayIndicator('Получен новый STATUS: '+dateLabel(now)+'.');
+  toast('STATUS обновлён через сервер: '+item.battery.toFixed(1)+' В');
+ }catch(_){relayIndicator('Нет связи с сервером. SMS-управление продолжает работать.');}
+ finally{relayBusy=false;}
 }
 const DIRECT_STORE='larin_gsm_ios_direct_v1';
 let directSettings={mode:'direct',numbers:{}};
@@ -391,7 +477,7 @@ function updateCountdown(){const c=activeCar();const d=c?.duration||60;const ela
  if(fresh&&linked){
    const s=c.lastStatus;
    const isAfterAction=c.requestedAt&&c.requestedAt>s.at;
-   if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning=s.source==='shortcut_link_unverified'?'STATUS передан из Apple «Команд». Отправитель не проверен.':'Данные вставлены из SMS. Время получения и отправитель не проверены приложением; для актуальной проверки запрашивай новый STATUS.';}
+   if(!isAfterAction){state.classList.add(s.on?'on':'off');text=s.on?'STATUS: выход включён':'STATUS: выход выключен';warning=s.source==='server_relay_unverified'?'STATUS передан через тестовый сервер. Отправитель проверен сервером по настроенному номеру, но подлинность SMS криптографически не доказана.':s.source==='shortcut_link_unverified'?'STATUS передан из Apple «Команд». Отправитель не проверен.':'Данные вставлены из SMS. Время получения и отправитель не проверены приложением; для актуальной проверки запрашивай новый STATUS.';}
    else{text=`Команда ${c.requested} подготовлена · нет нового STATUS`;warning='Последнее введённое состояние устарело после новой команды.';}
  }else if(c?.requested&&linked){text=`${c.requested} · ${c.requested==='CALL'?'звонок':'SMS'} подготовлено`;warning='Факт отправки и выполнение не проверены. Запроси новый STATUS.';}
  if(c?.lastStatus&&!fresh&&!c.requested&&linked){
@@ -955,6 +1041,9 @@ function showReplyImportModal(){
 async function exportData(){const output=JSON.stringify(data,null,2);const blob=new Blob([output],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LARIN-GSM-START-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Сохрани резервную копию в «Файлы»');}
 async function importData(file){if(file.size>200000){toast('Файл слишком большой');return;}try{const content=await file.text();const parsed=normalizedData(JSON.parse(content));if(!parsed||!Array.isArray(parsed.cars)){toast('Неподдерживаемый файл');return;}ask('Восстановить настройки?','Все текущие автомобили и история на этом iPhone будут заменены данными из файла.', 'Восстановить',()=>{data=parsed;directSettings={mode:'direct',numbers:{}};saveDirectSettings();persist();renderSettings();renderHome();toast('Данные восстановлены. Номера SIM-карт необходимо ввести заново.');});}catch(e){toast('Не удалось прочитать файл JSON');}}
 function registerEvents(){
+ $('relayPilotSave').onclick=saveRelayPilot;
+ $('relayPilotDisable').onclick=disableRelayPilot;
+ $('relayPilotCheck').onclick=()=>{relayIndicator('Проверяю новый ответ STATUS, если есть свежий запрос…');pollRelayPilot();};
  $('checkUpdate').onclick=()=>latestVersion?installUpdate():checkUpdates(false);
  $('modeDirect').onclick=()=>{directEditorOpen=true;renderSettings();$('directNumber').focus();};
  $('modeShortcuts').onclick=()=>{
@@ -1008,7 +1097,7 @@ function registerEvents(){
  $('androidMessages').onclick=()=>{const c=requireCar();if(!c)return;window.location.href=directSettings.mode==='direct'?nativeSmsRecipientUrl(selectedDirectNumber(c)):'sms:';};$('switchCar').onclick=openCarsSheet;$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('currentState').onclick=openHomeStatusSms;$('homeBalance').onclick=openHomeBalanceSms;$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'direct',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden)return;
-   updateCountdown();importStatusFromLink('foreground');
+   updateCountdown();importStatusFromLink('foreground');pollRelayPilot();
  });
 }
 // Installed iOS home-screen PWA: suppress WebKit pinch gesture when supported.
@@ -1026,6 +1115,6 @@ async function boot(){protectInstalledAppGestures();await loadData();loadDirectS
   const media=window.matchMedia('(prefers-color-scheme: dark)');
   if(media.addEventListener)media.addEventListener('change',()=>{if(uiThemeChoice==='system')applyUiTheme();});
  }
- await persist();registerEvents();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>importStatusFromLink('pageshow'));window.addEventListener('focus',()=>importStatusFromLink('focus'));renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
+ await persist();loadRelayPilot();registerEvents();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>{importStatusFromLink('pageshow');pollRelayPilot();});window.addEventListener('focus',()=>{importStatusFromLink('focus');pollRelayPilot();});renderHome();renderCars();renderSettings();renderHistory();renderRelayPilotSettings();setInterval(updateCountdown,1000);setInterval(()=>{if(!document.hidden)pollRelayPilot()},15000);pollRelayPilot();setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
  if(!data.cars.length){setTimeout(()=>toast('Для начала добавь свой GSM-модуль в разделе «Авто»'),800);}}
 boot();
