@@ -1,0 +1,25 @@
+name: Cloudflare GSM SMS relay pilot tests
+on:
+  push:
+    branches:
+      - prototype/gsm-start-iphone-pwa
+    paths:
+      - 'sms-relay-cloudflare/**'
+      - '.github/workflows/sms-relay-cloudflare-pilot-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test Cloudflare SMS relay auth, sender check, CORS, TTL
+        run: node --test sms-relay-cloudflare/test/worker.test.mjs
+      - name: Syntax check Worker
+        run: node --check sms-relay-cloudflare/src/index.mjs
