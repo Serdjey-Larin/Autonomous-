@@ -3,6 +3,12 @@
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
 
+## One-filter receive-only STATUS onboarding (v0.5.26)
+- Customer no longer repeats module SIM in iOS automation: one Message Contains = `Heater:` trigger, any sender, launches universal `LARIN COLD STATUS` Shortcut; multiple cars are covered.
+- PWA still matches a Shortcuts-supplied sender against exactly one locally stored module SIM; unknown, ambiguous, malformed senders are rejected. This is not cryptographic SMS authentication and other messages containing `Heater:` can activate the Shortcut.
+- Setup wizard hides optional slot and SIM-copy fields and offers one-click copy of `Heater:`.
+- Signed iCloud link and real iPhone validation are still missing. iPhone user must authorize personal automation; standalone PWA opening while locked is not guaranteed. Outgoing SMS and firmware unchanged.
+
 ## Simple receive-only STATUS Shortcut by sender (v0.5.25)
 - A single universal Shortcut should take the incoming Apple Message object with **Sender Phone Number** and **Message Content**. PWA now accepts `#gsm-from=<encoded phone>&gsm-status=<encoded SMS>`, matches it to exactly one locally stored module SIM, and refuses unknown/ambiguous senders.
 - The customer installs the shared Shortcut, creates one SMS trigger filtered by the saved module number and `Heater:`, and chooses the installed Shortcut. No client-side Dictionary, slot, URL or variable-construction steps.
