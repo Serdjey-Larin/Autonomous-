@@ -74,6 +74,17 @@ test('Shortcuts deep link imports STATUS from URL fragment only, not request que
  assert.match(app,/!\/\^\(\?:\[1-9\]/);
 });
 
+test('Auto STATUS only accepts a response while the same car has a recent local SMS request',()=>{
+ const incoming=app.split("function importStatusFromLink(trigger='open'){")[1].split('// Inline fallback')[0];
+ assert.ok(incoming);
+ assert.match(app,/const SMS_RESPONSE_WINDOW_MS=5\*60\*1000/);
+ assert.match(incoming,/const pending=getSmsResponseExpected\(\)/);
+ assert.match(incoming,/!pending\|\|pending\.carId!==car\.id\|\|pending\.slot!==car\.slot/);
+ assert.ok(incoming.indexOf('const pending=getSmsResponseExpected()')<incoming.indexOf('car.lastStatus={...parsed'));
+ assert.match(incoming,/hideStatusEntryGate\(\)/);
+ assert.match(incoming,/Отклонено: нет недавнего запроса/);
+});
+
 test('automatic STATUS saves parsed battery alongside heater time and renders it on the home screen',()=>{
  const imported=app.split("function importStatusFromLink(trigger='open'){")[1].split('// Inline fallback')[0];
  assert.ok(imported,'STATUS link importer is present');
