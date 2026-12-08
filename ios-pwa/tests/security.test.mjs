@@ -74,6 +74,17 @@ test('Shortcuts deep link imports STATUS from URL fragment only, not request que
  assert.match(app,/!\/\^\(\?:\[1-9\]/);
 });
 
+test('automatic STATUS saves parsed battery alongside heater time and renders it on the home screen',()=>{
+ const imported=app.split("function importStatusFromLink(trigger='open'){")[1].split('// Inline fallback')[0];
+ assert.ok(imported,'STATUS link importer is present');
+ assert.match(imported,/const parsed=parseReply\(body\)/);
+ assert.match(imported,/car\.lastStatus=\{\.\.\.parsed,at:Date\.now\(\),source:'shortcut_link_unverified'\}/);
+ assert.match(imported,/car\.estimateUntil=parsed\.on\?Date\.now\(\)\+parsed\.leftMinutes\*60000:null/);
+ assert.match(imported,/if\(data\.selected===car\.id\)renderHome\(\)/);
+ assert.match(app,/\$\('batteryValue'\)\.textContent=c\?\.lastStatus\?\.battery==null\?'— В':c\.lastStatus\.battery\.toFixed\(1\)/);
+ assert.match(index,/id="batteryValue"/);
+});
+
 test('Shortcut launch diagnostics distinguish stripped link payload from parsed STATUS without storing SMS data',()=>{
  assert.match(index,/id="linkDiagnostic"/);
  assert.match(app,/const LINK_DIAG_STORE=/);
