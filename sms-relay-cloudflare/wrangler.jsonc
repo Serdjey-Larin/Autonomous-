@@ -1,0 +1,9 @@
+{
+  // Worker will be deployed to its own Cloudflare workers.dev URL.
+  // Create STATUS_KV binding and 4 private secrets in the Cloudflare dashboard.
+  "name": "larin-cold-gsm-relay-test",
+  "main": "./src/index.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "observability": {"enabled": false}
+}
