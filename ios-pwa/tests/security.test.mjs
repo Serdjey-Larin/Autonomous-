@@ -54,12 +54,12 @@ test('In-app update checks fresh release metadata without resetting cars',()=>{
 });
 
 test('Status-from-clipboard reads only via explicit user tap and marks source unverified',()=>{
- assert.match(index,/id="statusEntryUpdate"/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
  assert.match(app,/function readStatusClipboard\(\)/);
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
  assert.match(app,/source:'clipboard_manual'/);
  assert.match(app,/Отправитель не проверен/);
- assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
+ assert.doesNotMatch(app,/\$\('statusEntryUpdate'\)/);
 });
 
 test('Shortcuts deep link imports STATUS from URL fragment only, not request query',()=>{
@@ -81,7 +81,7 @@ test('Auto STATUS only accepts a response while the same car has a recent local 
  assert.match(incoming,/const pending=getSmsResponseExpected\(\)/);
  assert.match(incoming,/!pending\|\|pending\.carId!==car\.id\|\|pending\.slot!==car\.slot/);
  assert.ok(incoming.indexOf('const pending=getSmsResponseExpected()')<incoming.indexOf('car.lastStatus={...parsed'));
- assert.match(incoming,/hideStatusEntryGate\(\)/);
+ assert.doesNotMatch(incoming,/hideStatusEntryGate\(\)/);
  assert.match(incoming,/Отклонено: нет недавнего запроса/);
 });
 
@@ -110,41 +110,24 @@ test('Shortcut launch diagnostics distinguish stripped link payload from parsed 
 });
 
 test('Single STATUS action locks all controls on launch but unlocks for emergency STOP after tap',()=>{
- assert.match(index,/id="statusEntryGate"/);
- assert.match(index,/aria-modal="true"/);
- assert.match(index,/id="statusEntryUpdate"/);
- const screen=index.split('id="statusEntryGate"')[1].split('</div>\n<script type="module"')[0];
- assert.equal((screen.match(/<button\b/g)||[]).length,1);
- assert.match(screen,/Обновить статус/);
- assert.doesNotMatch(screen,/data-action="(?:START|STOP)"/);
- assert.match(app,/function showStatusEntryGate\(\)/);
- assert.match(app,/\$\('app'\)\.inert=true/);
- assert.match(app,/\$\('app'\)\.inert=false/);
- assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
- const tap=app.split('function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
- assert.ok(tap.indexOf('hideStatusEntryGate()')>=0);
- assert.ok(tap.indexOf('hideStatusEntryGate()')<tap.indexOf('readStatusClipboard().then'));
- assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
- assert.match(app,/document\.addEventListener\('visibilitychange',/);
- assert.match(index,/type="button" id="statusEntryUpdate"/);
- assert.match(app,/navigator\.clipboard\.readText\(\)/);
+assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
+ assert.doesNotMatch(app,/showStatusEntryGate\(|statusEntryUpdateClick\(/);
+ assert.doesNotMatch(app,/\$\('app'\)\.inert=true/);
+ assert.match(index,/data-action="STOP"/);
+ assert.match(index,/id="currentState"[^>]+data-action="STATUS"/);
+ assert.match(app,/window\.addEventListener\('pageshow',\(\)=>importStatusFromLink\('pageshow'\)\)/);
 });
-
 test('STATUS overlay appears only following outbound SMS request, not on normal app opening',()=>{
- assert.match(app,/const SMS_RESPONSE_WINDOW_MS=5\*60\*1000/);
+assert.match(app,/const SMS_RESPONSE_WINDOW_MS=5\*60\*1000/);
  assert.match(app,/function markSmsResponseExpected\(car,cmd\)/);
  assert.match(app,/if\(cmd==='CALL'\)return/);
  assert.match(app,/markSmsResponseExpected\(c,cmd\)/);
  assert.match(app,/function getSmsResponseExpected\(\)/);
- assert.match(app,/const pending=getSmsResponseExpected\(\);\s*if\(!pending\)return/);
- assert.match(app,/if\(getSmsResponseExpected\(\)\)showStatusEntryGate\(\);setInterval\(updateCountdown,1000\)/);
- assert.match(app,/if\(appBackgroundSince&&getSmsResponseExpected\(\)\)showStatusEntryGate\(\)/);
- assert.match(app,/function statusEntryUpdateClick\(\)\{\s*\/\/ Restore the flow proven on the iPhone in v0\.3\.9/);
- assert.match(app,/clearSmsResponseExpected\(\);\s*log\('STATUS вставлен из буфера обмена'/);
- assert.match(index,/После отправки SMS дождись ответного сообщения GSM START/);
- assert.match(index,/id="statusEntryUpdate"/);
+ assert.match(app,/const pending=getSmsResponseExpected\(\)/);
+ assert.doesNotMatch(app,/showStatusEntryGate\(|appBackgroundSince/);
+ assert.doesNotMatch(index,/После отправки SMS дождись ответного сообщения GSM START/);
+ assert.match(app,/clearSmsResponseExpected\(\)/);
 });
-
 test('Repeated STATUS never resets received-at date or heater estimate; stale state is explicit',()=>{
  assert.match(app,/import \{statusAlreadyProcessed,rememberStatusSignature,statusIsRecent\} from '\.\/status-freshness\.mjs'/);
  assert.match(app,/const fresh=statusIsRecent\(c\?\.lastStatus\)/);
@@ -164,8 +147,8 @@ test('Manual STATUS form is removed while single-tap clipboard import and errors
  assert.doesNotMatch(app,/function pasteStatus\(/);
  assert.doesNotMatch(app,/openModal\([^\n]*ПРОВЕРКА SMS-ОТВЕТА/);
  assert.doesNotMatch(app,/\$\('showPaste'\)\.onclick/);
- assert.match(index,/id="statusEntryUpdate"/);
- assert.match(index,/id="statusEntryUpdate"/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
  assert.match(app,/navigator\.clipboard\.readText\(\)/);
  assert.match(app,/iOS не разрешила автоматическую вставку/);
  assert.match(app,/iOS не поддерживает чтение буфера/);
@@ -173,39 +156,31 @@ test('Manual STATUS form is removed while single-tap clipboard import and errors
 });
 
 test('Single green STATUS button restores v0.3.9 gesture order and retains the inline fallback',()=>{
- const tap=app.split('function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
- assert.ok(tap.indexOf('readStatusClipboard().then')>=0);
- assert.ok(tap.indexOf('hideStatusEntryGate()')<tap.indexOf('readStatusClipboard().then'));
- assert.ok(tap.indexOf("nav('Home')")<tap.indexOf('readStatusClipboard().then'));
- assert.ok(tap.indexOf('clearSmsResponseExpected()')<tap.indexOf('readStatusClipboard().then'));
- assert.match(app,/if\(!handled\)showStatusPasteFallback\(\)/);
- assert.match(app,/function showStatusPasteFallback\(\)/);
- assert.match(app,/function onStatusPasteInput\(\)/);
- assert.match(app,/\$\('statusPasteInput'\)\.addEventListener\('input',onStatusPasteInput\)/);
+assert.doesNotMatch(index,/id="statusEntryUpdate"|id="statusEntryGate"/);
+ assert.match(index,/id="currentState"[^>]+data-action="STATUS"/);
  assert.match(index,/id="statusPasteFallback"/);
  assert.match(index,/id="statusPasteInput"/);
  assert.match(index,/id="statusPasteHint"/);
- assert.doesNotMatch(index,/id="checkReply"|id="showPaste"/);
- assert.doesNotMatch(app,/function pasteStatus\(/);
- assert.match(app,/navigator\.clipboard\.readText\(\)/);
- assert.match(app,/return false;/);
- assert.match(app,/return true;/);
+ assert.match(app,/function showStatusPasteFallback\(\)/);
+ assert.match(app,/function onStatusPasteInput\(\)/);
+ assert.match(app,/\$\('statusPasteInput'\)\.addEventListener\('input',onStatusPasteInput\)/);
+ assert.match(app,/function readStatusClipboard\(\)/);
+ assert.match(app,/function acceptManualReply\(car,raw\)/);
 });
-
 test('0.4.4 migration removes stale duplicate-warning state without deleting actual STATUS',()=>{
  assert.match(app,/lastDuplicateAttemptAt:null, \/\/ Clear obsolete 0\.4\.0/);
  assert.match(app,/lastStatus:!oldHasRecipient&&item\.lastStatus/);
- assert.match(app,/const pending=getSmsResponseExpected\(\);\s*clearSmsResponseExpected\(\);\s*hideStatusEntryGate\(\)/);
+ assert.match(app,/function clearSmsResponseExpected\(\)/);
  assert.doesNotMatch(app,/const handled=await readStatusClipboard\(\)/);
- assert.match(index,/id="statusEntryUpdate"/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
 });
 
 test('Repeated STATUS requests are never blocked by the old 30-second gate',()=>{
- assert.doesNotMatch(app,/lastStatusGateClick/);
- assert.match(app,/if\(appBackgroundSince&&getSmsResponseExpected\(\)\)showStatusEntryGate\(\)/);
- assert.match(app,/clearSmsResponseExpected\(\);\s*hideStatusEntryGate\(\)/);
+assert.doesNotMatch(app,/lastStatusGateClick|showStatusEntryGate|appBackgroundSince/);
+ assert.match(app,/markSmsResponseExpected\(car,'STATUS'\)/);
+ assert.match(app,/function getSmsResponseExpected\(\)/);
+ assert.match(app,/const SMS_RESPONSE_WINDOW_MS=5\*60\*1000/);
 });
-
 test('Android-style home keeps all safety-critical SMS actions and old clipboard update',()=>{
  assert.match(index,/id="progressRing"/);
  assert.match(index,/id="timeRemaining"/);
@@ -217,8 +192,8 @@ test('Android-style home keeps all safety-critical SMS actions and old clipboard
  assert.match(index,/id="batteryValue"/);
  assert.match(index,/id="lastConfirmed"/);
  assert.match(index,/id="balanceValue"/);
- assert.match(index,/id="statusEntryUpdate"/);
- assert.match(index,/id="statusEntryUpdate"/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
  assert.match(index,/id="statusPasteFallback"/);
  assert.match(index,/id="switchCar"/);
  assert.match(index,/id="homeCarName"/);
@@ -236,9 +211,8 @@ test('Android-style home keeps all safety-critical SMS actions and old clipboard
  assert.match(app,/function selectDurationAndSend\(minutes\)/);
  assert.match(app,/prepareCommand\('TIME:'\+minutes\)/);
  assert.match(app,/window\.location\.href=goUrl/);
- assert.match(app,/readStatusClipboard\(\)\.then/);
- const tap=app.split('function statusEntryUpdateClick(){')[1].split('function renderLinkDiagnostics(){')[0];
- assert.ok(tap.indexOf('hideStatusEntryGate()')<tap.indexOf('readStatusClipboard().then'));
+ assert.match(app,/function readStatusClipboard\(\)/);
+ assert.doesNotMatch(app,/function statusEntryUpdateClick\(\)/);
 });
 test('Android-theme home uses true local values, never a fabricated balance',()=>{
  const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
@@ -267,8 +241,8 @@ test('Round green Android-style countdown ring tracks actual remaining duration 
  assert.match(app,/for\(const id of \['progressArc','progressArcShine'\]\)/);
  assert.match(app,/segment\.style\.strokeDasharray=dash/);
  assert.match(app,/segment\.style\.opacity=percent>0\?'1':'0'/);
- assert.match(index,/id="statusEntryUpdate"/);
- assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
+ assert.match(app,/function readStatusClipboard\(\)/);
  assert.match(app,/window\.location\.href=goUrl/);
 });
 
@@ -284,7 +258,7 @@ test('Warm-up duration choices display only numbers, while SMS duration and ring
  assert.deepEqual(labels.map(x=>[x[1],x[2]]),[['15','15'],['30','30'],['45','45'],['60','60'],['90','90'],['120','120']]);
  assert.match(index,/id="ringTotal">из 30 мин/);
  assert.match(app,/prepareCommand\('TIME:'\+minutes\)/);
- assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.match(app,/function readStatusClipboard\(\)/);
 });
 
 test('Android original rounded call and chat icons are inlined and offline-safe',()=>{
@@ -298,9 +272,9 @@ test('Android original rounded call and chat icons are inlined and offline-safe'
 });
 test('Icon refresh preserves existing outgoing calls and no-internet clipboard STATUS',()=>{
  assert.match(app,/window\.location\.href=goUrl/);
- assert.match(app,/readStatusClipboard\(\)\.then/);
- assert.match(index,/id="statusEntryUpdate"/);
- assert.match(index,/id="statusEntryUpdate"/);
+ assert.match(app,/function readStatusClipboard\(\)/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
  assert.match(index,/data-action="START"/);
  assert.match(index,/data-action="STOP"/);
 });
@@ -316,7 +290,7 @@ test('Home-screen logo is dot-free in new apple-touch-icon and PWA manifest',()=
  assert.match(index,/href="\.\/app-icon-v049-192\.png"/);
  assert.equal(manifest.icons[0].src,'./app-icon-v049-192.png');
  assert.equal(manifest.icons[1].src,'./app-icon-v049-512.png');
- assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.match(app,/function readStatusClipboard\(\)/);
  assert.match(app,/window\.location\.href=goUrl/);
 });
 
@@ -350,14 +324,14 @@ test('Settings cannot fake Android SMS permissions, balance or notification supp
  assert.doesNotMatch(index,/Ответы модуля и уведомления|id="settingsNotifications"|id="settingsBatteryInfo"|id="settingsSound"/);
  assert.doesNotMatch(index,/id="settingsReceiveMode"|id="settingsLastStatus"|id="settingsLastStatusTime"|id="readStatusClipboard"/);
  assert.match(index,/id="settingsImportReply"/);
- assert.match(index,/id="statusEntryUpdate"/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
  assert.match(app,/\$\('settingsBalanceValue'\)\.textContent=Number\.isFinite\(c\?\.balanceRub\)/);
  assert.doesNotMatch(index,/id="settingsMyNumber"|<span>Ваш номер<\/span>/);
  assert.doesNotMatch(app,/\$\('settingsMyNumber'\)/);
  assert.doesNotMatch(index,/3 из 3/);
  assert.doesNotMatch(app,/\$\('settingsLastStatus'\)\.textContent/);
  assert.match(app,/function showReplyImportModal\(\)/);
- assert.match(app,/function statusEntryUpdateClick\(\)/);
+ assert.doesNotMatch(app,/function statusEntryUpdateClick\(\)/);
  assert.match(app,/renderSettingsAndroid\(\)/);
 });
 test('Theme choices persist locally and follow iPhone appearance without disturbing SMS',()=>{
@@ -370,9 +344,9 @@ test('Theme choices persist locally and follow iPhone appearance without disturb
  assert.match(app,/localStorage\.setItem\(UI_THEME_STORE,choice\)/);
  assert.match(app,/window\.matchMedia\('\(prefers-color-scheme: dark\)'\)/);
  assert.match(app,/loadDirectSettings\(\);loadUiTheme\(\)/);
- assert.match(app,/readStatusClipboard\(\)\.then/);
- assert.match(app,/function statusEntryUpdateClick\(\)/);
- assert.match(index,/id="statusEntryUpdate"/);
+ assert.match(app,/function readStatusClipboard\(\)/);
+ assert.doesNotMatch(app,/function statusEntryUpdateClick\(\)/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
 });
 
 
@@ -514,8 +488,8 @@ test('iPhone Settings omits nonfunctional replies and notifications panel but ke
  }
  assert.match(index,/id="settingsImportReply"/);
  assert.match(app,/\$\('settingsImportReply'\)\.onclick=showReplyImportModal/);
- assert.match(index,/id="statusEntryUpdate"/);
- assert.match(app,/readStatusClipboard\(\)\.then/);
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
+ assert.match(app,/function readStatusClipboard\(\)/);
  assert.match(app,/function acceptManualReply\(car,raw\)/);
 });
 
@@ -536,33 +510,20 @@ test('Home START and STOP open iPhone Messages directly, without SMS preview pop
  assert.doesNotMatch(branch,/showSmsComposer\(|openModal\(|await /);
  assert.match(prepare,/shortcutActionUrl\(action,c.slot,minutes,SHORTCUT_NAME\)/);
  assert.match(app,/function markSmsResponseExpected\(car,cmd\)/);
- assert.match(app,/function showStatusEntryGate\(\)/);
+ assert.doesNotMatch(app,/function showStatusEntryGate\(\)/);
 });
 
 test('STATUS entry screen visually matches the Android Home while keeping one safe action',()=>{
- const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
- const gate=index.split('id="statusEntryGate"')[1].split('</div>\n<script type="module"')[0];
- assert.match(index,/class="status-entry-header"/);
- assert.match(index,/class="status-entry-logo" src="\.\/larin-cold-logo\.png"/);
- assert.match(index,/class="status-entry-sticker">START/);
- assert.match(index,/class="status-entry-ring"/);
- assert.match(index,/class="status-entry-description"/);
- assert.match(index,/После отправки SMS дождись ответного сообщения GSM START/);
- assert.match(index,/Время получения и отправитель не проверяются/);
- assert.match(index,/id="statusEntryUpdate"/);
- assert.equal((gate.match(/<button\b/g)||[]).length,1);
- assert.match(css,/\.status-entry-gate\{/);
- assert.match(css,/background:#f3f9ff;color:#08306e/);
- assert.match(css,/\.status-entry-panel\{/);
- assert.match(css,/border:2px solid #cfe7fb;border-radius:29px;background:#fff/);
- assert.match(css,/\.status-entry-update\{/);
- assert.match(css,/background:#1fa54a;color:#fff/);
- assert.match(css,/body\[data-ui-mode="dark"\] \.status-entry-gate/);
- assert.match(css,/@media\(max-width:350px\)/);
- assert.match(app,/\$\('statusEntryUpdate'\)\.onclick=statusEntryUpdateClick/);
- assert.match(app,/function showStatusEntryGate\(\)/);
+const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"|status-entry-panel/);
+ assert.doesNotMatch(css,/\.status-entry-gate\{|\.status-entry-update\{/);
+ assert.doesNotMatch(app,/showStatusEntryGate\(|statusEntryUpdateClick\(/);
+ assert.match(index,/id="progressRing"/);
+ assert.match(index,/id="currentState"[^>]+data-action="STATUS"/);
+ assert.match(index,/data-action="STOP"/);
+ assert.match(app,/function importStatusFromLink\(trigger='open'\)/);
+ assert.match(app,/if\(data\.selected===car\.id\)renderHome\(\)/);
 });
-
 test('Vehicle form auto-allocates a stable internal slot without asking the iPhone user',()=>{
  const edit=app.split('function editCar(carId){')[1].split('function renderHistory(){')[0];
  assert.ok(edit);
