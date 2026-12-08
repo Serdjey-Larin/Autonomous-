@@ -38,13 +38,15 @@ ol{padding-left:23px;margin:10px 0}li{margin:0 0 13px}code{background:#edf5ff;bo
 <select id="carSelect"><option value="">Загрузка…</option></select>
 <label for="slot">Внутренний слот (1–50)</label><input id="slot" type="number" inputmode="numeric" min="1" max="50" value="1">
 <label for="modulePhone">Отправитель SMS — SIM GSM START</label><input id="modulePhone" type="tel" inputmode="tel" autocomplete="off" placeholder="+79991234567">
-<p class="muted">Номер используется только для инструкции по фильтру SMS. Он не включается в ссылку и не передаётся на сервер.</p>
+<div class="row"><button id="copyModulePhone" type="button">Скопировать номер SIM для «Команд»</button></div>
+<p class="status" id="phoneCopyStatus" role="status" aria-live="polite"></p>
+<p class="muted">Номер автоматически подставляется из настроек выбранного автомобиля. Если Apple «Команды» не разрешают вставку номера в поле «Отправитель», сохрани его в Контактах iPhone и выбери созданный контакт. Номер не включается в ссылку и не передаётся на сервер.</p>
 </section>
 <section class="card">
 <h2>2. Создай автоматизацию на iPhone</h2>
 <ol>
 <li>Открой Apple <b>«Команды» → «Автоматизация» → «+» → «Сообщение»</b>.</li>
-<li>Укажи <b>«Отправитель»</b> — номер SIM модуля из поля выше. Выбери также <b>«Сообщение содержит» → <code>Heater:</code></b>. Если оба фильтра недоступны одновременно, не используй автоматизацию без фильтра по номеру.</li>
+<li>Нажми выше <b>«Скопировать номер SIM»</b>, затем в Apple «Командах» укажи его в поле <b>«Отправитель»</b> (при необходимости через Контакты). Выбери также <b>«Сообщение содержит» → <code>Heater:</code></b>. Если оба фильтра недоступны одновременно, не используй автоматизацию без фильтра по номеру.</li>
 <li>Выбери <b>«Выполнять немедленно»</b> или отключи запрос перед запуском. Система может запросить дополнительные разрешения.</li>
 <li>Добавь действие <b>«Получить текст из входных данных»</b>. У переменной <b>«Ввод команды / Shortcut Input»</b> выбери свойство <b>«Содержимое / Content»</b> сообщения.</li>
 <li>Добавь <b>«Кодировать URL»</b> в режиме <b>«Кодировать / Encode»</b>, передав текст из предыдущего действия.</li>
@@ -120,6 +122,24 @@ function readDb(){
 }
 carSelect.addEventListener("change",onSelected);
 slotEl.addEventListener("input",prefix);
+document.getElementById("copyModulePhone").addEventListener("click",async function(){
+ var phone=normalizePhone(phoneEl.value);
+ var label=document.getElementById("phoneCopyStatus");
+ if(!/^\+[0-9]{10,15}$/.test(phone)){
+  label.textContent="Сначала укажи корректный номер SIM-карты GSM START (например, +79991234567).";
+  phoneEl.focus();
+  return;
+ }
+ try{
+  if(!navigator.clipboard||typeof navigator.clipboard.writeText!=="function")throw new Error("clipboard unavailable");
+  await navigator.clipboard.writeText(phone);
+  label.textContent="Номер SIM скопирован. Открой «Команды» и вставь его в поле «Отправитель» или выбери контакт.";
+ }catch(_){
+  phoneEl.focus();
+  phoneEl.select();
+  label.textContent="Номер выделен. Выбери системное «Копировать», затем укажи отправителя в «Командах».";
+ }
+});
 document.getElementById("copyPrefix").addEventListener("click",async function(){
  var s=document.getElementById("prefix").value;
  var label=document.getElementById("copyStatus");
