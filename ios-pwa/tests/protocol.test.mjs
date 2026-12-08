@@ -18,6 +18,17 @@ test('PWA deep links never include recipient or literal SMS',()=>{for(const [act
 });
 test('STATUS parses firmware reply',()=>{assert.deepEqual(parseReply('LARIN COLD\nHeater: ON\nLeft: 14 min\nBattery: 14.6 V\nTime: 30 min'),{kind:'status',on:true,leftMinutes:14,timeMinutes:30,battery:14.6,already:false,ignored:false});assert.equal(parseReply('OK').kind,'ok');assert.equal(parseReply('Heater: ON').kind,'invalid');assert.equal(parseReply('DENIED').kind,'error');});
 
+test('automatic STATUS updates both heater timer and battery voltage from the same SMS',()=>{
+ const first=parseReply('LARIN COLD\nHeater: ON\nLeft: 28 min\nTime: 30 min\nBattery: 12.6 V');
+ const next=parseReply('LARIN COLD\nHeater: ON\nLeft: 25 min\nTime: 30 min\nBattery: 13.8 V');
+ const off=parseReply('LARIN COLD\nHeater: OFF\nLeft: 0 min\nTime: 30 min\nBattery: 12,4 V');
+ assert.equal(first.kind,'status');
+ assert.deepEqual([first.leftMinutes,first.battery],[28,12.6]);
+ assert.deepEqual([next.leftMinutes,next.battery],[25,13.8]);
+ assert.deepEqual([off.on,off.leftMinutes,off.battery],[false,0,12.4]);
+ assert.equal(parseReply('Heater: ON\nLeft: 10 min\nTime: 30 min\nBattery: 40.0 V').kind,'invalid');
+});
+
 test('optional direct iOS links validate recipients and allow only user SMS commands',()=>{
  assert.equal(nativeSmsUrl('STATUS','+7 (999) 123-45-67'),'sms:+79991234567&body=STATUS');
  assert.equal(nativeSmsUrl('TIME:30','+79991234567'),'sms:+79991234567&body=TIME%3A30');
