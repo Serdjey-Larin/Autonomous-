@@ -1,7 +1,13 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.21
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.22
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Optional receive-only SMS status setup (v0.5.22)
+- Added receive-status.html: mobile receive-only automation wizard, reads saved car slots and SIM numbers locally, builds a correct **fragment-only** PWA STATUS-import URL prefix. Does not transmit module phone numbers to a server.
+- Settings and QR installation page link to the setup wizard. No outgoing SMS handling changes, no firmware change.
+- iOS Message personal automation itself cannot be silently installed or shared via our QR. No signed .shortcut / iCloud link is claimed. Background opening of the standalone PWA is not guaranteed.
+- Incoming SMS sender is filtered in the iPhone's automation configuration, **not verified by the PWA**; existing STATUS import is advisory rather than an authenticated telemetry channel.
 
 ## iPhone touch and selection behavior (v0.5.21)
 - Prevent accidental long-press selection/callouts on interface labels and buttons; editable fields, paste and user input remain selectable.

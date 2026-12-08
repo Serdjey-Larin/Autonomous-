@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f9ff">
+<title>LARIN COLD — приём STATUS</title>
+<link rel="icon" href="./app-icon-v049-192.png" type="image/png">
+<style>
+:root{color-scheme:light;--ink:#08366f;--blue:#0b57c4;--line:#cfe7fb;--bg:#f3f9ff;--muted:#54718c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:670px;margin:auto;padding:21px 16px 55px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+header img{width:53px;height:53px;object-fit:contain}
+header strong{font-size:21px;font-style:italic}header span{color:#16a44f}header small{display:block;color:var(--muted);font-size:12px}
+a{color:var(--blue)}h1{font-size:clamp(27px,7vw,37px);line-height:1.13;margin:0 0 11px}h2{font-size:20px;margin:0 0 10px}
+p{margin:8px 0 14px}.lead,.muted{color:var(--muted)}.muted{font-size:13px}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:17px;margin:13px 0}
+.note{padding:12px;border-radius:12px;background:#e8f4ff;font-size:14px;color:#234667;margin:12px 0}.warn{background:#fff1df;color:#76501c}
+label{display:block;font-weight:800;margin:12px 0 6px}
+input,select,textarea{width:100%;border:2px solid var(--line);border-radius:11px;background:#f9fcff;color:var(--ink);padding:11px 12px;font:inherit;font-size:16px}
+textarea{min-height:110px;resize:vertical;overflow-wrap:anywhere;font-size:13px}
+button,.btn{border:none;background:var(--blue);color:white;border-radius:12px;padding:12px 14px;font:800 15px/1.4 inherit;min-height:44px;display:inline-block;text-decoration:none;cursor:pointer}
+.btn.alt{background:#e8f4ff;color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5ba0ff;outline-offset:3px}
+ol{padding-left:23px;margin:10px 0}li{margin:0 0 13px}code{background:#edf5ff;border-radius:5px;padding:2px 4px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.row>button{flex:1}
+.status{font-size:13px;color:var(--muted);min-height:20px}footer{margin-top:22px;font-size:13px;color:var(--muted)}
+</style></head>
+<body><main>
+<header><img src="./larin-cold-logo.png" alt=""><div><strong>LARIN <span>COLD</span></strong><small>GSM START · iPhone</small></div></header>
+<a href="./index.html">← Вернуться в приложение</a>
+<h1>Приём STATUS из входящего SMS</h1>
+<p class="lead">Дополнительная настройка для iPhone. START и STOP продолжат отправляться привычным способом через «Сообщения». Эта автоматизация только читает текст ответа и передаёт STATUS в приложение.</p>
+<div class="note warn"><b>Не устанавливается автоматически:</b> Apple требует создать и разрешить персональную автоматизацию на самом iPhone. При заблокированном экране открытие веб-приложения может не сработать. Проверяй работу на своём устройстве.</div>
+<section class="card">
+<h2>1. Выбери автомобиль</h2>
+<p class="muted" id="storageHint">Проверяем автомобили на этом iPhone…</p>
+<label for="carSelect">Автомобиль из GSM START</label>
+<select id="carSelect"><option value="">Загрузка…</option></select>
+<label for="slot">Внутренний слот (1–50)</label><input id="slot" type="number" inputmode="numeric" min="1" max="50" value="1">
+<label for="modulePhone">Отправитель SMS — SIM GSM START</label><input id="modulePhone" type="tel" inputmode="tel" autocomplete="off" placeholder="+79991234567">
+<p class="muted">Номер используется только для инструкции по фильтру SMS. Он не включается в ссылку и не передаётся на сервер.</p>
+</section>
+<section class="card">
+<h2>2. Создай автоматизацию на iPhone</h2>
+<ol>
+<li>Открой Apple <b>«Команды» → «Автоматизация» → «+» → «Сообщение»</b>.</li>
+<li>Укажи <b>«Отправитель»</b> — номер SIM модуля из поля выше. Выбери также <b>«Сообщение содержит» → <code>Heater:</code></b>. Если оба фильтра недоступны одновременно, не используй автоматизацию без фильтра по номеру.</li>
+<li>Выбери <b>«Выполнять немедленно»</b> или отключи запрос перед запуском. Система может запросить дополнительные разрешения.</li>
+<li>Добавь действие <b>«Получить текст из входных данных»</b>. У переменной <b>«Ввод команды / Shortcut Input»</b> выбери свойство <b>«Содержимое / Content»</b> сообщения.</li>
+<li>Добавь <b>«Кодировать URL»</b> в режиме <b>«Кодировать / Encode»</b>, передав текст из предыдущего действия.</li>
+<li>Добавь действие <b>«Текст»</b>: вставь <b>основу ссылки</b> из поля ниже, а сразу после неё — <b>магическую переменную результата «Кодировать URL»</b>.</li>
+<li>Добавь <b>«Открыть URL-адреса»</b>, указав результат шага «Текст». Сохрани и проверь на реальном ответе GSM START.</li>
+</ol>
+<div class="note">Для нескольких автомобилей создай отдельную автоматизацию для каждого номера SIM GSM START. Слоты должны совпадать с автомобилями в приложении.</div>
+<a class="btn alt" href="shortcuts://">Открыть Apple «Команды»</a>
+</section>
+<section class="card">
+<h2>3. Скопируй основу ссылки</h2>
+<label for="prefix">Адрес для действия «Текст»</label>
+<textarea id="prefix" readonly spellcheck="false" aria-describedby="prefixHint"></textarea>
+<div class="row"><button id="copyPrefix" type="button">Скопировать основу ссылки</button></div>
+<p class="status" id="copyStatus" role="status" aria-live="polite"></p>
+<p class="muted" id="prefixHint">После вставки этого адреса в действие «Текст» добавь в самом конце магическую переменную результата «Кодировать URL». Саму фразу «Shortcut Input» в текст не вводи.</p>
+<p class="muted"><b>Важно:</b> текст SMS помещается во фрагмент после символа <code>#</code> и не отправляется HTTP-запросом на сервер. Но он может оставаться доступен системе, открывающей URL.</p>
+</section>
+<section class="card">
+<h2>4. Проверь приём</h2>
+<p>Отправь обычное SMS <code>STATUS</code> со своего зарегистрированного номера на GSM-модуль. Его ответ должен начинаться с <code>Heater:</code>.</p>
+<p>Если iOS откроет наше веб-приложение с параметрами, таймер и напряжение обновятся. Если откроется Safari отдельно от установленного приложения, данные могут оказаться в другом хранилище.</p>
+<p>На этот случай <b>ручное обновление STATUS остаётся доступным</b>: скопируй ответ SMS и нажми «Обновить статус» в LARIN COLD.</p>
+<div class="note warn">Фильтр по номеру задаётся в Apple «Командах». Само веб-приложение не умеет проверять номер отправителя и не подтверждает доставку SMS. Не используй эту функцию как единственное подтверждение работы отопителя.</div>
+</section>
+<footer>Это опытная функция. Установка, приём SMS при заблокированном iPhone и открытие Home Screen PWA ещё требуют проверки на реальных устройствах. <a href="https://support.apple.com/guide/shortcuts/communication-triggers-apdd711f9dff/ios">Документация Apple</a>.</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var cars=[],numbers={},carSelect=document.getElementById("carSelect"),slotEl=document.getElementById("slot"),phoneEl=document.getElementById("modulePhone"),hint=document.getElementById("storageHint");
+function validSlot(s){var n=Number(s);return Number.isInteger(n)&&n>=1&&n<=50?n:null;}
+function normalizePhone(s){return String(s||"").replace(/[\s()\-]/g,"");}
+function prefix(){var n=validSlot(slotEl.value);document.getElementById("prefix").value=n?new URL("./index.html",location.href).href+"#gsm-slot="+n+"&gsm-status=":"Сначала введи номер слота от 1 до 50";}
+function onSelected(){var index=Number(carSelect.value);var c=cars[index];if(c){slotEl.value=c.slot;phoneEl.value=numbers[c.slot]||"";}prefix();}
+function render(){
+ carSelect.textContent="";
+ if(!cars.length){
+  var opt=document.createElement("option");opt.textContent="Автомобили не найдены — введи данные вручную";opt.value="";carSelect.appendChild(opt);
+  hint.textContent="Открой мастер из установленного приложения или введи слот и номер модуля самостоятельно.";
+ }else{
+  cars.forEach(function(c,i){var opt=document.createElement("option");opt.value=String(i);opt.textContent=c.name+" (слот "+c.slot+")";carSelect.appendChild(opt);});
+  hint.textContent="Автомобили загружены из локальной памяти этого приложения. Ничего не отправлено на сервер.";
+  var selected=window.__selectedCarId||"";var idx=cars.findIndex(function(c){return c.id===selected});carSelect.value=String(idx>=0?idx:0);
+  onSelected();
+ }
+ prefix();
+}
+function loadDirect(){
+ try{var s=JSON.parse(localStorage.getItem("larin_gsm_ios_direct_v1")||"null");if(s&&s.numbers&&typeof s.numbers==="object")numbers=s.numbers;}catch(_){}
+}
+function setCars(data){
+ if(!data||typeof data!=="object"||!Array.isArray(data.cars))return;
+ cars=data.cars.filter(function(c){return c&&typeof c.name==="string"&&validSlot(c.slot);}).slice(0,50);
+ window.__selectedCarId=data.selected||"";render();
+}
+function readLocal(){
+ try{setCars(JSON.parse(localStorage.getItem("larin_gsm_ios_pwa_v1")||"null"));}catch(_){}}
+function readDb(){
+ return new Promise(function(resolve,reject){
+  if(!("indexedDB" in window)){reject(new Error("No IndexedDB"));return;}
+  var req=indexedDB.open("larin-gsm-ios",1);
+  req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains("settings"))req.result.createObjectStore("settings");};
+  req.onerror=function(){reject(req.error);};
+  req.onsuccess=function(){
+   var db=req.result;
+   try{var tx=db.transaction("settings","readonly");var item=tx.objectStore("settings").get("larin_gsm_ios_pwa_v1");
+   item.onsuccess=function(){setCars(item.result);db.close();resolve();};
+   item.onerror=function(){db.close();reject(item.error);};}
+   catch(e){db.close();reject(e);}
+  };
+ });
+}
+carSelect.addEventListener("change",onSelected);
+slotEl.addEventListener("input",prefix);
+document.getElementById("copyPrefix").addEventListener("click",async function(){
+ var s=document.getElementById("prefix").value;
+ var label=document.getElementById("copyStatus");
+ if(!validSlot(slotEl.value)){label.textContent="Неверный слот";return;}
+ if(!/^\+[0-9]{10,15}$/.test(normalizePhone(phoneEl.value))){label.textContent="Перед продолжением проверь номер SIM GSM START для фильтра сообщений.";return;}
+ try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("no clipboard");await navigator.clipboard.writeText(s);label.textContent="Основа ссылки скопирована. Добавь к ней переменную «Кодировать URL».";}
+ catch(_){document.getElementById("prefix").focus();document.getElementById("prefix").select();label.textContent="Выделен текст ссылки. Нажми «Копировать» в системном меню iPhone.";}
+});
+loadDirect();render();readDb().catch(readLocal);
+})();
+</script>
+</body></html>
