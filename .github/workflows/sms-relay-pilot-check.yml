@@ -1,0 +1,29 @@
+name: LARIN COLD SMS relay pilot tests
+on:
+  push:
+    branches:
+      - prototype/gsm-start-iphone-pwa
+    paths:
+      - 'sms-relay/**'
+      - '.github/workflows/sms-relay-pilot-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test SMS status parsing, auth, CORS, expiry, and isolation
+        run: node --test sms-relay/test/status.test.mjs
+      - name: Check Netlify function and JavaScript syntax
+        run: |
+          node --check sms-relay/lib/api.mjs
+          node --check sms-relay/lib/status.mjs
+          node --check sms-relay/netlify/functions/status.mjs
+          node --check sms-relay/netlify/functions/health.mjs
