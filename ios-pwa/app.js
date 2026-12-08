@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.26';
+const APP_VERSION='0.5.27';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -821,6 +821,14 @@ function importStatusFromLink(trigger='open'){
    recordLinkDiagnostic('result','Отклонено: не распознан STATUS');
    toast('Автоматизация передала не STATUS');return;
   }
+  // Message automations may deliver delayed telemetry. Require a recent local
+  // request for this exact vehicle before updating its timer or battery.
+  // This timestamp marks opening the SMS draft, not confirmed sending.
+  const pending=getSmsResponseExpected();
+  if(!pending||pending.carId!==car.id||pending.slot!==car.slot){
+   recordLinkDiagnostic('result','Отклонено: нет недавнего запроса для этого автомобиля');
+   toast('Нет свежего запроса STATUS для этого автомобиля');return;
+  }
   if(rejectRepeatedStatus(car,parsed)){recordLinkDiagnostic('result','Повтор совпадающего STATUS');return;}
   rememberStatusSignature(car,parsed);
   car.lastDuplicateAttemptAt=null;
@@ -829,6 +837,7 @@ function importStatusFromLink(trigger='open'){
   car.requested=null;car.requestedAt=null;
   log('STATUS импортирован из Apple «Команд»','Автоматизация SMS; номер отправителя не проверен приложением.',car);
   clearSmsResponseExpected();
+  hideStatusEntryGate();
   persist();
   if(data.selected===car.id)renderHome();
   recordLinkDiagnostic('result','Успешно: STATUS для автомобиля '+car.name);
