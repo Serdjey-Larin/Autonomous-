@@ -3,6 +3,12 @@
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
 
+## Only accept an automatic STATUS after an active local request (v0.5.27)
+- Incoming Apple Message automations fire on NEW message receipt, not by reading the SMS inbox. A delayed or unsolicited message can nevertheless be out of date.
+- Auto-import now requires a valid local pending SMS request (STATUS, START, STOP or TIME) within 5 minutes, with exact matching vehicle ID and slot. The existing sender-to-SIM matching and STATUS parser are still required.
+- The PWA sets the pending marker when opening the iOS SMS draft; **it cannot verify the user tapped Send**. A delayed old reply delivered during the window is still indistinguishable without a protocol request ID and echo from firmware. Do not promise guaranteed freshness.
+- Successful automatic import dismisses the manual STATUS gate. Manual paste/clipboard remains a separate explicit opt-in path. No GSM firmware changes or outgoing SMS changes. Still requires real-iPhone verification.
+
 ## One-filter receive-only STATUS onboarding (v0.5.26)
 - Customer no longer repeats module SIM in iOS automation: one Message Contains = `Heater:` trigger, any sender, launches universal `LARIN COLD STATUS` Shortcut; multiple cars are covered.
 - PWA still matches a Shortcuts-supplied sender against exactly one locally stored module SIM; unknown, ambiguous, malformed senders are rejected. This is not cryptographic SMS authentication and other messages containing `Heater:` can activate the Shortcut.
