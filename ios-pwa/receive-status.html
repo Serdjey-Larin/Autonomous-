@@ -30,35 +30,44 @@ ol{padding-left:23px;margin:10px 0}li{margin:0 0 13px}code{background:#edf5ff;bo
 <header><img src="./larin-cold-logo.png" alt=""><div><strong>LARIN <span>COLD</span></strong><small>GSM START · iPhone</small></div></header>
 <a href="./index.html">← Вернуться в приложение</a>
 <h1>Приём STATUS из входящего SMS</h1>
-<p class="lead">Дополнительная настройка для iPhone. START и STOP продолжат отправляться привычным способом через «Сообщения». Эта автоматизация только читает текст ответа и передаёт STATUS в приложение.</p>
+<p class="lead">Номер SIM уже хранится в GSM START. В автоматизации Apple его повторно вводить не нужно: по фразе <b>Heater:</b> готовая команда получает входящее SMS, а приложение определяет автомобиль по отправителю. START и STOP продолжают работать через «Сообщения».</p>
 <div class="note warn"><b>Не устанавливается автоматически:</b> Apple требует создать и разрешить персональную автоматизацию на самом iPhone. При заблокированном экране открытие веб-приложения может не сработать. Проверяй работу на своём устройстве.</div>
 <section class="card">
-<h2>1. Выбери автомобиль</h2>
-<p class="muted" id="storageHint">Проверяем автомобили на этом iPhone…</p>
+<h2>1. Проверь сохранённый номер</h2>
+<p class="muted" id="storageHint">Проверяем автомобили и номера SIM на этом iPhone…</p>
+<p>Номер уже введён при добавлении автомобиля. Не нужно копировать его или создавать контакт для настройки автоматизации.</p>
+<details><summary>Проверить номера автомобилей (необязательно)</summary>
 <label for="carSelect">Автомобиль из GSM START</label>
 <select id="carSelect"><option value="">Загрузка…</option></select>
 <input id="slot" type="hidden" value="1">
-<label for="modulePhone">Номер SIM GSM START (из приложения)</label><input id="modulePhone" type="tel" inputmode="tel" autocomplete="off" readonly placeholder="Добавьте SIM в настройках автомобиля">
-<div class="row"><button id="copyModulePhone" type="button">Скопировать номер SIM для «Команд»</button></div>
+<label for="modulePhone">Сохранённый номер SIM GSM START</label>
+<input id="modulePhone" type="tel" inputmode="tel" autocomplete="off" readonly placeholder="Добавьте SIM в настройках автомобиля">
+<div class="row"><button id="copyModulePhone" type="button">Скопировать номер SIM</button></div>
 <p class="status" id="phoneCopyStatus" role="status" aria-live="polite"></p>
-<p class="muted">Номер автоматически подставляется из настроек выбранного автомобиля. Если Apple «Команды» не разрешают вставку номера в поле «Отправитель», сохрани его в Контактах iPhone и выбери контакт. Из этого поля номер не передаётся на сервер.</p>
+<p class="muted">Дополнительно можно ограничить автоматизацию конкретным отправителем. Но тогда придётся указать номер вручную, а для разных модулей создать отдельные триггеры.</p>
+</details>
 </section>
 <section class="card" id="readyShortcutCard">
-<h2>2. Установите готовую команду</h2>
-<p>Нужна одна готовая команда <b>LARIN COLD STATUS</b>. Она получит текст и номер отправителя сама. После публикации проверенной ссылки iCloud клиент сможет установить её одним нажатием. Никаких «Словарей» и слотов.</p>
+<h2>2. Установи готовую команду</h2>
+<p>Для всех автомобилей нужна одна команда <b>LARIN COLD STATUS</b>. Она получает текст и номер отправителя из входящего SMS. После публикации проверенной ссылки iCloud её можно будет установить одним нажатием. Никаких словарей, слотов и ручных ссылок.</p>
 <p class="status" id="readyShortcutState" role="status" aria-live="polite">Проверяем наличие установочной ссылки…</p>
 <a class="btn" id="installReadyShortcut" href="#" hidden rel="noopener noreferrer">Установить LARIN COLD STATUS</a>
-<p class="muted">Установка самой команды не создаёт SMS-автоматизацию и не выдаёт разрешения. Условие «Отправитель SMS» каждый владелец назначает на iPhone.</p>
+<p class="muted">Команда не устанавливает SMS-автоматизацию. Клиент разрешает её в Apple «Командах» самостоятельно, без указания телефонного номера.</p>
 <details><summary>Для разработчика готовой команды</summary><p>Команда принимает объект входящего <b>Message</b> от Apple, извлекает <b>Sender → Phone Number</b> и <b>Message Content</b>, URL-кодирует оба значения и открывает <code>index.html#gsm-from=[номер]&gsm-status=[текст]</code>. Значения — магические переменные, не буквальный текст. Клиент ничего из этого не вводит.</p></details>
 </section>
 <section class="card">
-<h2>3. Включите приём SMS на iPhone</h2>
+<h2>3. Включи автоматизацию SMS</h2>
+<p>Нужна <b>одна автоматизация</b> для всех автомобилей. В поле «Отправитель» ничего вводить не потребуется.</p>
+<div class="row"><button id="copyTrigger" type="button">Скопировать фразу Heater:</button></div>
+<p class="status" id="triggerCopyStatus" role="status" aria-live="polite"></p>
 <ol>
-<li>Открой Apple <b>«Команды» → «Автоматизация» → «+» → «Сообщение»</b>.</li>
-<li>Нажми выше <b>«Скопировать номер SIM»</b>, затем в Apple «Командах» укажи его в поле <b>«Отправитель»</b> (при необходимости через Контакты). Выбери также <b>«Сообщение содержит» → <code>Heater:</code></b>. Если оба фильтра недоступны одновременно, не используй автоматизацию без фильтра по номеру.</li>
-<li>Выбери <b>«Выполнять немедленно»</b> или отключи запрос перед запуском. Система может запросить дополнительные разрешения.</li>
-<li>Выбери готовую <b>LARIN COLD STATUS</b> в списке команд и сохрани автоматизацию. Если iPhone предлагает только пустой редактор, добавь одно действие <b>«Запустить быструю команду» → «LARIN COLD STATUS»</b>. В поле «Ввод» выбери целиком <b>«Сообщение / Shortcut Input»</b>. Словарь, номер слота и URL вводить не нужно.</li>
+<li>Открой <b>«Команды» → «Автоматизация» → «+» → «Сообщение»</b> (на некоторых версиях iOS — внутри библиотеки команд).</li>
+<li>Выбери условие <b>«Сообщение содержит»</b> и впиши или вставь <code>Heater:</code>. <b>«Отправитель» оставь пустым / «Любой отправитель».</b></li>
+<li>Включи <b>«Выполнять немедленно»</b> (либо отключи «Запрашивать до запуска»).</li>
+<li>Выбери готовую команду <b>LARIN COLD STATUS</b> и сохрани. Если предлагается пустой редактор, добавь одно действие <b>«Запустить быструю команду» → «LARIN COLD STATUS»</b> и передай в поле «Ввод» всё входящее <b>«Сообщение / Shortcut Input»</b>, а не только текст.</li>
 </ol>
+<div class="note">Триггер сработает на SMS с фразой <code>Heater:</code> от любого отправителя. Команда передаёт отправителя в приложение, которое обновит STATUS <b>только при единственном совпадении</b> с сохранённой SIM-картой. Другие сообщения с этой фразой тоже попадут в обработку, поэтому не используйте такую автоматизацию для конфиденциальной переписки.</div>
+<details><summary>Дополнительная фильтрация по отправителю</summary><p>Если нужен строгий отбор ещё до запуска команды, выбери отправителя из контактов iPhone. Это потребует указать номер вручную и создать отдельный триггер для каждого модуля.</p></details>
 <details><summary>Техническая информация: старая настройка со слотом</summary>
 <ol>
 <li>Добавь действие <b>«Получить текст из входных данных»</b>. У переменной <b>«Ввод команды / Shortcut Input»</b> выбери свойство <b>«Содержимое / Content»</b> сообщения.</li>
@@ -67,7 +76,7 @@ ol{padding-left:23px;margin:10px 0}li{margin:0 0 13px}code{background:#edf5ff;bo
 <li>Добавь <b>«Открыть URL-адреса»</b>, указав результат шага «Текст». Сохрани и проверь на реальном ответе GSM START.</li>
 </ol>
 </details>
-<div class="note">Для нескольких автомобилей создай отдельную автоматизацию для каждого номера SIM GSM START. Устанавливать саму команду повторно не нужно — LARIN COLD определит автомобиль по номеру отправителя.</div>
+<div class="note">Для нескольких автомобилей достаточно одной автоматизации по <code>Heater:</code>. Команда устанавливается один раз, приложение определяет автомобиль по SIM отправителя.</div>
 <a class="btn alt" href="shortcuts://">Открыть Apple «Команды»</a>
 </section>
 <details><summary>Техническая поддержка: старая схема передачи по слоту</summary>
@@ -86,7 +95,7 @@ ol{padding-left:23px;margin:10px 0}li{margin:0 0 13px}code{background:#edf5ff;bo
 <p>Отправь обычное SMS <code>STATUS</code> со своего зарегистрированного номера на GSM-модуль. Его ответ должен начинаться с <code>Heater:</code>.</p>
 <p>Команда должна передать номер отправителя и содержимое SMS. LARIN COLD сверит номер с сохранённой SIM-картой и обновит соответствующий автомобиль. Если номер не совпал, STATUS будет отклонён. Если откроется отдельный Safari вместо установленного приложения, данные могут оказаться в другом хранилище.</p>
 <p>На этот случай <b>ручное обновление STATUS остаётся доступным</b>: скопируй ответ SMS и нажми «Обновить статус» в LARIN COLD.</p>
-<div class="note warn">Фильтр по номеру задаётся в Apple «Командах». Само веб-приложение не умеет проверять номер отправителя и не подтверждает доставку SMS. Не используй эту функцию как единственное подтверждение работы отопителя.</div>
+<div class="note warn">Номер берётся из входного объекта Apple «Команд», но URL можно подделать — это не криптографическая проверка SMS. Не используй автоматический STATUS как единственное подтверждение работы отопителя.</div>
 </section>
 <footer>Это опытная функция. Установка, приём SMS при заблокированном iPhone и открытие Home Screen PWA ещё требуют проверки на реальных устройствах. <a href="https://support.apple.com/guide/shortcuts/communication-triggers-apdd711f9dff/ios">Документация Apple</a>.</footer>
 </main>
@@ -102,10 +111,11 @@ function render(){
  carSelect.textContent="";
  if(!cars.length){
   var opt=document.createElement("option");opt.textContent="Автомобили не найдены — введи данные вручную";opt.value="";carSelect.appendChild(opt);
-  hint.textContent="Открой мастер из установленного приложения или введи слот и номер модуля самостоятельно.";
+  hint.textContent="Автомобили не найдены. Сначала добавь автомобиль и номер SIM в установленном GSM START, затем вернись сюда.";
  }else{
   cars.forEach(function(c,i){var opt=document.createElement("option");opt.value=String(i);opt.textContent=c.name+" (слот "+c.slot+")";carSelect.appendChild(opt);});
-  hint.textContent="Автомобили загружены из локальной памяти этого приложения. Ничего не отправлено на сервер.";
+  var configured=cars.filter(function(c){return /^\+[0-9]{10,15}$/.test(normalizePhone(numbers[c.slot]));}).length;
+  hint.textContent=configured===cars.length?"Готово: номера SIM сохранены для всех автомобилей ("+configured+"). Повторно вводить их не нужно.":"Автомобилей: "+cars.length+". С сохранённой SIM: "+configured+". Добавь недостающие номера в настройках GSM START.";
   var selected=window.__selectedCarId||"";var idx=cars.findIndex(function(c){return c.id===selected});carSelect.value=String(idx>=0?idx:0);
   onSelected();
  }
@@ -130,7 +140,7 @@ function readDb(){
   req.onsuccess=function(){
    var db=req.result;
    try{var tx=db.transaction("settings","readonly");var item=tx.objectStore("settings").get("larin_gsm_ios_pwa_v1");
-   item.onsuccess=function(){setCars(item.result);db.close();resolve();};
+   item.onsuccess=function(){if(item.result)setCars(item.result);else readLocal();db.close();resolve();};
    item.onerror=function(){db.close();reject(item.error);};}
    catch(e){db.close();reject(e);}
   };
@@ -183,6 +193,14 @@ async function loadIcloudInstallLink(){
   info.textContent="Не удалось проверить ссылку iCloud. Проверь интернет или используй ручную настройку ниже.";
  }
 }
+document.getElementById("copyTrigger").addEventListener("click",async function(){
+ var label=document.getElementById("triggerCopyStatus");
+ try{
+  if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("clipboard");
+  await navigator.clipboard.writeText("Heater:");
+  label.textContent="Готово. Вставь Heater: в поле «Сообщение содержит» в Apple «Командах».";
+ }catch(_){label.textContent="Впиши вручную ровно Heater: (латинскими буквами, с двоеточием).";}
+});
 loadDirect();render();readDb().catch(readLocal);loadIcloudInstallLink();
 })();
 </script>
