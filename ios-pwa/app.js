@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.27';
+const APP_VERSION='0.5.28';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -42,12 +42,11 @@ let toastTimer;
 const LINK_DIAG_STORE='larin_gsm_ios_linkdiag_v1';
 let linkDiag={opened:'Ещё не проверено',openedAt:null,result:'Ответ по ссылке пока не получен',resultAt:null};
 let lastLinkSeenAt=0;
-let appBackgroundSince=0;
 const SMS_RESPONSE_PENDING_KEY='larin_gsm_ios_sms_response_pending_v1';
 const SMS_RESPONSE_WINDOW_MS=5*60*1000;
 
 // iOS does not tell the PWA whether a prepared SMS was actually sent.
-// Only arm this screen for an SMS command requested from the application.
+// Only record a recent response request initiated by this installation.
 function markSmsResponseExpected(car,cmd){
  if(cmd==='CALL')return;
  // Only heater-control commands and STATUS can produce a heater STATUS gate.
@@ -82,41 +81,8 @@ try{
   };
  }
 }catch(_){}
-// iOS can open the installed PWA without forwarding the SMS payload.
-// Show exactly one action on entry; lock every underlying control until it is tapped.
-// Unlock on tap even if paste fails, so STOP remains available for safety.
-function showStatusEntryGate(){
- const pending=getSmsResponseExpected();
- if(!pending)return;
- if(!data.cars.length||!activeCar())return;
- const gate=$('statusEntryGate');
- if(!gate||!gate.hidden)return;
- gate.hidden=false;
- $('app').inert=true;
- $('app').setAttribute('aria-hidden','true');
- document.body.classList.add('status-entry-active');
- $('statusEntryUpdate').focus({preventScroll:true});
-}
-function hideStatusEntryGate(){
- const gate=$('statusEntryGate');if(!gate)return;
- gate.hidden=true;
- $('app').inert=false;
- $('app').removeAttribute('aria-hidden');
- document.body.classList.remove('status-entry-active');
-}
-function statusEntryUpdateClick(){
- // Restore the flow proven on the iPhone in v0.3.9. The UI is unlocked
- // before Clipboard.readText() is called, and the read starts directly
- // in the actual user gesture (without awaiting between these steps).
- const pending=getSmsResponseExpected();
- clearSmsResponseExpected();
- hideStatusEntryGate();
- if(pending&&data.selected!==pending.carId){data.selected=pending.carId;persist();}
- nav('Home');
- readStatusClipboard().then(handled=>{
-  if(!handled)showStatusPasteFallback();
- });
-}
+// No full-screen STATUS gate: launch the regular Home screen after an SMS.
+// A deep-link reply is imported only when its parameters arrive and match a recent request.
 function renderLinkDiagnostics(){
  const field=$('linkDiagnostic');if(!field)return;
  const stamp=at=>Number.isFinite(at)?dateLabel(at):'—';
@@ -327,7 +293,7 @@ function openHomeStatusSms(){
  }
  try{
   const goUrl=nativeSmsUrl('STATUS',phone);
-  // Preserve the post-SMS STATUS import prompt after returning to this PWA.
+  // Remember the outgoing STATUS request so a valid deep-link reply may update this car.
   markSmsResponseExpected(car,'STATUS');
   log('STATUS подготовлен','Слот '+car.slot+' · STATUS · отправка не подтверждена',car);
   // No await or intermediate modal: iOS navigation stays in the user tap.
@@ -837,7 +803,6 @@ function importStatusFromLink(trigger='open'){
   car.requested=null;car.requestedAt=null;
   log('STATUS импортирован из Apple «Команд»','Автоматизация SMS; номер отправителя не проверен приложением.',car);
   clearSmsResponseExpected();
-  hideStatusEntryGate();
   persist();
   if(data.selected===car.id)renderHome();
   recordLinkDiagnostic('result','Успешно: STATUS для автомобиля '+car.name);
@@ -990,7 +955,6 @@ function showReplyImportModal(){
 async function exportData(){const output=JSON.stringify(data,null,2);const blob=new Blob([output],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LARIN-GSM-START-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Сохрани резервную копию в «Файлы»');}
 async function importData(file){if(file.size>200000){toast('Файл слишком большой');return;}try{const content=await file.text();const parsed=normalizedData(JSON.parse(content));if(!parsed||!Array.isArray(parsed.cars)){toast('Неподдерживаемый файл');return;}ask('Восстановить настройки?','Все текущие автомобили и история на этом iPhone будут заменены данными из файла.', 'Восстановить',()=>{data=parsed;directSettings={mode:'direct',numbers:{}};saveDirectSettings();persist();renderSettings();renderHome();toast('Данные восстановлены. Номера SIM-карт необходимо ввести заново.');});}catch(e){toast('Не удалось прочитать файл JSON');}}
 function registerEvents(){
- $('statusEntryUpdate').onclick=statusEntryUpdateClick;
  $('checkUpdate').onclick=()=>latestVersion?installUpdate():checkUpdates(false);
  $('modeDirect').onclick=()=>{directEditorOpen=true;renderSettings();$('directNumber').focus();};
  $('modeShortcuts').onclick=()=>{
@@ -1043,13 +1007,8 @@ function registerEvents(){
  document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>selectDurationAndSend(Number(b.dataset.duration)));
  $('androidMessages').onclick=()=>{const c=requireCar();if(!c)return;window.location.href=directSettings.mode==='direct'?nativeSmsRecipientUrl(selectedDirectNumber(c)):'sms:';};$('switchCar').onclick=openCarsSheet;$('addCar').onclick=()=>editCar(null);$('minusDuration').onclick=()=>changeDuration(-15);$('plusDuration').onclick=()=>changeDuration(15);$('syncDuration').onclick=()=>{const c=requireCar();if(c)prepareCommand('TIME:'+c.duration)};document.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>prepareCommand(x.dataset.action));$('currentState').onclick=openHomeStatusSms;$('homeBalance').onclick=openHomeBalanceSms;$('statusPasteInput').addEventListener('input',onStatusPasteInput);$('closeDialog').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});$('clearHistory').onclick=()=>ask('Удалить историю?','Локальные записи исчезнут. Это не влияет на модуль.', 'Очистить',()=>{data.history=[];persist();renderHistory()});$('exportData').onclick=exportData;$('importData').onclick=()=>$('fileImport').click();$('fileImport').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value='';});$('clearAllData').onclick=()=>ask('Удалить ВСЕ локальные данные?','Автомобили, слоты, таймеры и история исчезнут из PWA. Номера в Apple «Командах» останутся. Это не изменит настройки SIM800L.', 'Удалить всё',()=>{clearSmsResponseExpected();data={version:2,cars:[],selected:null,history:[]};directSettings={mode:'direct',numbers:{}};try{localStorage.removeItem(DIRECT_STORE)}catch(_){}persist();nav('Home')});
  document.addEventListener('visibilitychange',()=>{
-   if(document.hidden){appBackgroundSince=Date.now();return;}
+   if(document.hidden)return;
    updateCountdown();importStatusFromLink('foreground');
-   // A new SMS request should always open its STATUS gate, including rapid
-   // repeat requests. The clipboard prompt cannot re-open the gate because
-   // the pending marker is cleared synchronously in statusEntryUpdateClick.
-   if(appBackgroundSince&&getSmsResponseExpected())showStatusEntryGate();
-   appBackgroundSince=0;
  });
 }
 // Installed iOS home-screen PWA: suppress WebKit pinch gesture when supported.
@@ -1067,6 +1026,6 @@ async function boot(){protectInstalledAppGestures();await loadData();loadDirectS
   const media=window.matchMedia('(prefers-color-scheme: dark)');
   if(media.addEventListener)media.addEventListener('change',()=>{if(uiThemeChoice==='system')applyUiTheme();});
  }
- await persist();registerEvents();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>importStatusFromLink('pageshow'));window.addEventListener('focus',()=>importStatusFromLink('focus'));renderHome();renderCars();renderSettings();renderHistory();if(getSmsResponseExpected())showStatusEntryGate();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
+ await persist();registerEvents();importStatusFromLink('boot');window.addEventListener('hashchange',importStatusFromLink);window.addEventListener('pageshow',()=>importStatusFromLink('pageshow'));window.addEventListener('focus',()=>importStatusFromLink('focus'));renderHome();renderCars();renderSettings();renderHistory();setInterval(updateCountdown,1000);setTimeout(()=>checkUpdates(true),1600);if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache not registered',e));}
  if(!data.cars.length){setTimeout(()=>toast('Для начала добавь свой GSM-модуль в разделе «Авто»'),800);}}
 boot();
