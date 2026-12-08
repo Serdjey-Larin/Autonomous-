@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-v049-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-v049-192.png">
-<link rel="stylesheet" href="./styles.css?v=0529">
+<link rel="stylesheet" href="./styles.css?v=0530">
 <title>LARIN COLD · GSM START</title>
 </head>
 <body>
@@ -196,7 +196,7 @@
   <p class="as-description">Поддержка: <a href="mailto:larin-cold@yandex.ru">larin-cold@yandex.ru</a></p>
   <div class="as-update-area"><div class="card settings-card">
    <h3>Обновление приложения</h3>
-   <p>Текущая версия: <strong id="appVersion">0.5.29</strong></p>
+   <p>Текущая версия: <strong id="appVersion">0.5.30</strong></p>
    <button id="checkUpdate" class="widebutton primary" type="button">Проверить обновления</button>
    <p id="updateStatus" role="status" aria-live="polite">Проверка обновлений требует интернета. Автомобили сохраняются.</p>
   </div></div>
@@ -238,7 +238,7 @@
     <h3>Тест: автоматический STATUS через сервер</h3>
     <p class="hint">Необязательная функция для одного тестового автомобиля. Требует интернет на iPhone. Управление отопителем по SMS не зависит от сервера.</p>
     <label for="relayPilotUrl">HTTPS-адрес серверного обработчика</label>
-    <input id="relayPilotUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://...netlify.app/api/status">
+    <input id="relayPilotUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://...workers.dev/api/status">
     <label for="relayPilotReadKey">Секретный ключ чтения</label>
     <input id="relayPilotReadKey" type="password" autocomplete="off" placeholder="Секрет из настроек сервера">
     <p class="hint">Ключ сохраняется на этом iPhone и доступен коду веб-приложения. Вводи его только для собственного сервера. Не передавай ключ отправки SMS в это поле.</p>
@@ -257,7 +257,7 @@
    </div>
   </div>
  </details>
- <div class="as-version">LARIN COLD GSM START · iPhone 0.5.29</div>
+ <div class="as-version">LARIN COLD GSM START · iPhone 0.5.30</div>
  </section>
 </main>
 <nav class="bottomnav" aria-label="Навигация"><button class="navitem active" data-page="Home" type="button"><span aria-hidden="true">⏻</span><small>Управление</small></button><button class="navitem" data-page="Settings" type="button"><span aria-hidden="true">⚙</span><small>Настройки</small></button></nav>
@@ -265,5 +265,5 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 </div>
-<script type="module" src="./app.js?v=0529"></script>
+<script type="module" src="./app.js?v=0530"></script>
 </body></html>
