@@ -4,7 +4,7 @@ import {statusAlreadyProcessed,rememberStatusSignature,statusIsRecent} from './s
 const $=id=>document.getElementById(id);
 const STORE='larin_gsm_ios_pwa_v1';
 const SHORTCUT_NAME='Larin GSM';
-const APP_VERSION='0.5.29';
+const APP_VERSION='0.5.30';
 const UI_THEME_STORE='larin_gsm_ios_theme_v1';
 let uiThemeChoice='system';
 function resolveUiTheme(choice){
@@ -39,7 +39,8 @@ let relayBusy=false;
 function validRelayUrl(text){
  try{
   const u=new URL(String(text||''));
-  return u.protocol==='https:'&&/^[a-z0-9-]+\.netlify\.app$/i.test(u.hostname)&&
+  return u.protocol==='https:'&&(/^[a-z0-9-]+\.netlify\.app$/i.test(u.hostname)||
+    /^[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/i.test(u.hostname))&&
     u.pathname==='/api/status'&&!u.search&&!u.hash?u.href:null;
  }catch(_){return null}
 }
@@ -66,7 +67,7 @@ function saveRelayPilot(){
  const url=validRelayUrl($('relayPilotUrl').value);
  const key=$('relayPilotReadKey').value.trim();
  if(!url||!(/^[A-Za-z0-9._~+\/-]{32,160}$/.test(key))){
-  relayIndicator('Укажи HTTPS-адрес /api/status на Netlify и ключ чтения не короче 32 символов.');
+  relayIndicator('Укажи HTTPS-адрес /api/status на Cloudflare Workers или Netlify и ключ чтения не короче 32 символов.');
   return;
  }
  relayPilot={enabled:true,url,readKey:key,carId:car.id};
