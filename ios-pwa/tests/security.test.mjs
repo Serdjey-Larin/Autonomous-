@@ -67,6 +67,8 @@ test('Shortcuts deep link imports STATUS from URL fragment only, not request que
  assert.match(app,/location\.hash/);
  assert.match(app,/new URLSearchParams\(hash\.slice\(1\)\)/);
  assert.match(app,/source:'shortcut_link_unverified'/);
+ assert.match(app,/carForStatusSender\(from,data\.cars,directSettings\.numbers\)/);
+ assert.match(app,/!hash\.startsWith\('#gsm-from='\)/);
  assert.match(app,/history\.replaceState\(null,''/);
  assert.match(app,/window\.addEventListener\('hashchange',importStatusFromLink\)/);
  assert.match(app,/!\/\^\(\?:\[1-9\]/);
@@ -76,7 +78,7 @@ test('Shortcut launch diagnostics distinguish stripped link payload from parsed 
  assert.match(index,/id="linkDiagnostic"/);
  assert.match(app,/const LINK_DIAG_STORE=/);
  assert.match(app,/recordLinkDiagnostic\('opened','Параметры STATUS в адресе отсутствуют'\)/);
- assert.match(app,/recordLinkDiagnostic\('result','Успешно: STATUS для слота '/);
+ assert.match(app,/recordLinkDiagnostic\('result','Успешно: STATUS для автомобиля '/);
  assert.match(app,/window\.addEventListener\('pageshow',/);
  assert.match(app,/window\.addEventListener\('focus',/);
  assert.match(app,/document\.addEventListener\('visibilitychange',/);
