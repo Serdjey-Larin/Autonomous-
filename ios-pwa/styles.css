@@ -466,3 +466,9 @@ button,a,[role="button"],.navitem{touch-action:manipulation}
 @media (display-mode:standalone){
   html,body{touch-action:pan-x pan-y}
 }
+
+/* Isolated opt-in test of server-relayed STATUS; default UI unchanged. */
+.relay-pilot input{width:100%;margin:7px 0 13px;min-height:44px;padding:10px;border:1px solid var(--as-line,#b9cee5);border-radius:11px;background:var(--as-card,#fff);color:inherit;font:inherit}
+.relay-pilot label{display:block;font-weight:700;font-size:13px;margin-top:8px}
+.relay-pilot .button-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#relayPilotStatus{font-size:12px;line-height:1.55;white-space:pre-line}
