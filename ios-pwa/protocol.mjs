@@ -6,6 +6,22 @@ export const COMMANDS = Object.freeze({
 });
 export function normalizePhone(raw='') { return String(raw).replace(/[\s()\-]/g,''); }
 export function validPhone(raw='') { return /^\+[0-9]{10,15}$/.test(normalizePhone(raw)); }
+// Match the sender of a Message automation against the SIM stored on this iPhone.
+// A missing, non-numeric or ambiguous sender must never select a vehicle.
+export function canonicalStatusSender(raw='') {
+ if(typeof raw!=='string'||raw.length>80)return null;
+ const p=raw.trim().replace(/[\s()\-]/g,'');
+ if(/^8[0-9]{10}$/.test(p))return '+7'+p.slice(1);
+ if(/^\+?[1-9][0-9]{9,14}$/.test(p))return p.startsWith('+')?p:'+'+p;
+ return null;
+}
+export function carForStatusSender(sender,cars,savedNumbers) {
+ const phone=canonicalStatusSender(sender);
+ if(!phone||!Array.isArray(cars)||!savedNumbers||typeof savedNumbers!=='object')return null;
+ const matches=cars.filter(c=>c&&Number.isInteger(c.slot)&&
+   canonicalStatusSender(savedNumbers[c.slot])===phone);
+ return matches.length===1?matches[0]:null;
+}
 export function commandTime(n) { const m = Number(n); if (!Number.isInteger(m) || m<15 || m>120) throw Error('Время от 15 до 120 минут'); return `TIME:${m}`; }
 export function commandMaster(phone) { const p=normalizePhone(phone);if(!validPhone(p))throw Error('Номер должен быть в формате +7…');return `ACCLIM:${p}`; }
 export function commandAdd(phone) { const p=normalizePhone(phone);if(!validPhone(p))throw Error('Неверный номер');return `ACCLIMADD:${p}`; }
