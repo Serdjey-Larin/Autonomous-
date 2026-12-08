@@ -1,5 +1,8 @@
 {
   "shortcutIcloudUrl": null,
   "shortcutName": "Larin GSM",
-  "note": "Add an Apple-verified shared iCloud URL here only after testing on a real iPhone. Never place customer phone numbers in this URL."
+  "note": "Add an Apple-verified shared iCloud URL here only after testing on a real iPhone. Never place customer phone numbers in this URL.",
+  "receiveStatusShortcutName": "LARIN COLD STATUS",
+  "receiveStatusIcloudUrl": null,
+  "receiveStatusNote": "Set only a real Apple iCloud URL after signing and testing the receive-only Shortcut on a physical iPhone. The URL does not install a personal SMS automation."
 }

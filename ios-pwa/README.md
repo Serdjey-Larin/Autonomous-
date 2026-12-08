@@ -1,7 +1,14 @@
-# LARIN COLD GSM START — iPhone PWA prototype 0.5.23
+# LARIN COLD GSM START — iPhone PWA prototype 0.5.24
 **Fresh installations default to direct SMS. Apple Shortcuts is an optional advanced mode for owners who configure it; direct mode stores the module number on this iPhone.**
 
 QA prototype only. Not deployed on larin-cold.ru. PWA launch and native SMS draft handoff were observed on an iPhone, but SMS delivery failed at the operator level; direct-SMS mode is still unverified. No .shortcut file or iCloud shortcut link yet. Do not distribute to customers.
+
+## Receive-only Shortcut distribution readiness (v0.5.24)
+- The status-receive setup wizard now has a dedicated **Install ready Shortcut** card which is dynamically shown only when `setup-config.json.receiveStatusIcloudUrl` is a validated `https://www.icloud.com/shortcuts/<id>` URL.
+- `receiveStatusIcloudUrl` intentionally remains `null` pending Apple publication from a physical iPhone. The unsigned local prototype is **NOT** a distributable Shortcut.
+- The manual 4-action setup remains under an expandable test-only section. Once the ready Shortcut is published, SMS trigger configuration is **still manual**, including sender filter and input mapping `{slot, sms}`; Apple does not expose a PWA API for installing or enabling personal automations.
+- Readiness UI does not claim that URL opening while locked or data interchange between Safari and standalone PWA has been validated.
+- No changes to outgoing SMS, status parsing, heater logic, or existing vehicle/SIM storage.
 
 ## Copy saved GSM module SIM number for Shortcuts sender configuration (v0.5.23)
 - The optional receive-status wizard loads the selected car's locally stored module SIM number and offers a one-tap **Copy SIM number for Shortcuts** button.

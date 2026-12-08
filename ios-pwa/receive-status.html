@@ -42,22 +42,36 @@ ol{padding-left:23px;margin:10px 0}li{margin:0 0 13px}code{background:#edf5ff;bo
 <p class="status" id="phoneCopyStatus" role="status" aria-live="polite"></p>
 <p class="muted">Номер автоматически подставляется из настроек выбранного автомобиля. Если Apple «Команды» не разрешают вставку номера в поле «Отправитель», сохрани его в Контактах iPhone и выбери созданный контакт. Номер не включается в ссылку и не передаётся на сервер.</p>
 </section>
+<section class="card" id="readyShortcutCard">
+<h2>2. Готовая команда без ручной сборки</h2>
+<p>Команда <b>LARIN COLD STATUS</b> содержит обработку текста входящего SMS и передачу ответа в приложение. Когда появится проверенная ссылка Apple iCloud, клиент сможет установить её одним нажатием.</p>
+<p class="status" id="readyShortcutState" role="status" aria-live="polite">Проверяем наличие установочной ссылки…</p>
+<a class="btn" id="installReadyShortcut" href="#" hidden rel="noopener noreferrer">Установить LARIN COLD STATUS</a>
+<p class="muted">Установка самой команды не создаёт SMS-автоматизацию и не выдаёт разрешения. Условие «Отправитель SMS» каждый владелец назначает на iPhone.</p>
+</section>
 <section class="card">
-<h2>2. Создай автоматизацию на iPhone</h2>
+<h2>3. Назначь SMS-автоматизацию на iPhone</h2>
 <ol>
 <li>Открой Apple <b>«Команды» → «Автоматизация» → «+» → «Сообщение»</b>.</li>
 <li>Нажми выше <b>«Скопировать номер SIM»</b>, затем в Apple «Командах» укажи его в поле <b>«Отправитель»</b> (при необходимости через Контакты). Выбери также <b>«Сообщение содержит» → <code>Heater:</code></b>. Если оба фильтра недоступны одновременно, не используй автоматизацию без фильтра по номеру.</li>
 <li>Выбери <b>«Выполнять немедленно»</b> или отключи запрос перед запуском. Система может запросить дополнительные разрешения.</li>
+<li><b>Если команда LARIN COLD STATUS уже установлена через iCloud:</b> выбери её в автоматизации и передай в неё словарь с двумя полями: <code>slot</code> (номер автомобиля из шага 1) и <code>sms</code> (переменная входящего сообщения → «Содержимое»). Действия кодирования и открытия ссылки уже внутри готовой команды. Связь между автоматизацией и командой необходимо проверить на реальном iPhone.</li>
+</ol>
+<details><summary>Ручная настройка для теста, пока ссылки iCloud нет</summary>
+<ol>
 <li>Добавь действие <b>«Получить текст из входных данных»</b>. У переменной <b>«Ввод команды / Shortcut Input»</b> выбери свойство <b>«Содержимое / Content»</b> сообщения.</li>
 <li>Добавь <b>«Кодировать URL»</b> в режиме <b>«Кодировать / Encode»</b>, передав текст из предыдущего действия.</li>
 <li>Добавь действие <b>«Текст»</b>: вставь <b>основу ссылки</b> из поля ниже, а сразу после неё — <b>магическую переменную результата «Кодировать URL»</b>.</li>
 <li>Добавь <b>«Открыть URL-адреса»</b>, указав результат шага «Текст». Сохрани и проверь на реальном ответе GSM START.</li>
 </ol>
+</details>
+<ol style="display:none">
+</ol>
 <div class="note">Для нескольких автомобилей создай отдельную автоматизацию для каждого номера SIM GSM START. Слоты должны совпадать с автомобилями в приложении.</div>
 <a class="btn alt" href="shortcuts://">Открыть Apple «Команды»</a>
 </section>
 <section class="card">
-<h2>3. Скопируй основу ссылки</h2>
+<h2>4. Основа ссылки для ручной проверки</h2>
 <label for="prefix">Адрес для действия «Текст»</label>
 <textarea id="prefix" readonly spellcheck="false" aria-describedby="prefixHint"></textarea>
 <div class="row"><button id="copyPrefix" type="button">Скопировать основу ссылки</button></div>
@@ -66,7 +80,7 @@ ol{padding-left:23px;margin:10px 0}li{margin:0 0 13px}code{background:#edf5ff;bo
 <p class="muted"><b>Важно:</b> текст SMS помещается во фрагмент после символа <code>#</code> и не отправляется HTTP-запросом на сервер. Но он может оставаться доступен системе, открывающей URL.</p>
 </section>
 <section class="card">
-<h2>4. Проверь приём</h2>
+<h2>5. Проверь приём</h2>
 <p>Отправь обычное SMS <code>STATUS</code> со своего зарегистрированного номера на GSM-модуль. Его ответ должен начинаться с <code>Heater:</code>.</p>
 <p>Если iOS откроет наше веб-приложение с параметрами, таймер и напряжение обновятся. Если откроется Safari отдельно от установленного приложения, данные могут оказаться в другом хранилище.</p>
 <p>На этот случай <b>ручное обновление STATUS остаётся доступным</b>: скопируй ответ SMS и нажми «Обновить статус» в LARIN COLD.</p>
@@ -148,7 +162,26 @@ document.getElementById("copyPrefix").addEventListener("click",async function(){
  try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("no clipboard");await navigator.clipboard.writeText(s);label.textContent="Основа ссылки скопирована. Добавь к ней переменную «Кодировать URL».";}
  catch(_){document.getElementById("prefix").focus();document.getElementById("prefix").select();label.textContent="Выделен текст ссылки. Нажми «Копировать» в системном меню iPhone.";}
 });
-loadDirect();render();readDb().catch(readLocal);
+async function loadIcloudInstallLink(){
+ var info=document.getElementById("readyShortcutState"),button=document.getElementById("installReadyShortcut");
+ try{
+  var response=await fetch("./setup-config.json?receive-status=1&t="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw new Error("config unavailable");
+  var cfg=await response.json();
+  var link=cfg&&typeof cfg.receiveStatusIcloudUrl==="string"?cfg.receiveStatusIcloudUrl.trim():"";
+  var parsed=link?new URL(link):null;
+  if(parsed&&parsed.protocol==="https:"&&parsed.hostname==="www.icloud.com"&&/^\/shortcuts\/[a-zA-Z0-9]{16,64}\/?$/.test(parsed.pathname)&&!parsed.search&&!parsed.hash){
+   button.href=parsed.href;
+   button.hidden=false;
+   info.textContent="Проверенная ссылка Apple iCloud доступна. Действия STATUS устанавливаются вместе с командой.";
+  }else{
+   info.textContent="Проверенная ссылка iCloud ещё не опубликована. Готовую команду нельзя установить автоматически; для эксперимента используй ручную настройку ниже.";
+  }
+ }catch(_){
+  info.textContent="Не удалось проверить ссылку iCloud. Проверь интернет или используй ручную настройку ниже.";
+ }
+}
+loadDirect();render();readDb().catch(readLocal);loadIcloudInstallLink();
 })();
 </script>
 </body></html>
