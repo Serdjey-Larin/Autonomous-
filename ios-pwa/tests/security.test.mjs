@@ -115,7 +115,7 @@ assert.doesNotMatch(index,/id="statusEntryGate"|id="statusEntryUpdate"/);
  assert.doesNotMatch(app,/\$\('app'\)\.inert=true/);
  assert.match(index,/data-action="STOP"/);
  assert.match(index,/id="currentState"[^>]+data-action="STATUS"/);
- assert.match(app,/window\.addEventListener\('pageshow',\(\)=>importStatusFromLink\('pageshow'\)\)/);
+ assert.match(app,/window\.addEventListener\('pageshow',\(\)=>\{importStatusFromLink\('pageshow'\);pollRelayPilot\(\);\}\)/);
 });
 test('STATUS overlay appears only following outbound SMS request, not on normal app opening',()=>{
 assert.match(app,/const SMS_RESPONSE_WINDOW_MS=5\*60\*1000/);
